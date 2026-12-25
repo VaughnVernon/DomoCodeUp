@@ -24,7 +24,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D5** | The reference is **Ordering** at Harborline Goods, the sample business in the dev documentation organization. BIAN's Current Account is too complex to start with. See "The reference". | 2026-12-24 |
 | **D6** | EventStorming has an Aggregate element, after Entity in the toolbar's Model menu. It is for design level; a big-picture session has little use for it. Right-click Change Type offers it too. | 2026-12-24 |
 | **D7** | An Aggregate stays an Aggregate through the Context Map to the Domain Model, from EventStorming and Event Modeling, and back. What it contains stays in the Domain Model. | 2026-12-24 |
-| **D8** | The five Ordering Threads and their rejections are what the reference code has to do. See "The reference". | 2026-12-24 |
+| **D8** | The six Ordering Threads and their rejections are what the reference code has to do. See "The reference". Revised: it was five, with Confirm Order in place of Record Reservation and Record Payment. | 2026-12-25 |
 | **D9** | CodeUp! has its own repository, `DomoCodeUp`, as CodeDig! does. | 2026-12-25 |
 | **D10** | The CLI holds the model data in memory and never writes it to disk. Claude Code works from the generated codebase and a small skill. See "What is disclosed". | 2026-12-25 |
 | **D11** | EventStorming has two kinds of swimlane: plain, and Subdomain. No Subdomain box may be inside a Subdomain swimlane. See "Subdomain swimlanes". | 2026-12-25 |
@@ -32,6 +32,11 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D13** | Every Subdomain swimlane is a Thread, with no separate step to mark it. Plain swimlanes are organization only. | 2026-12-25 |
 | **D14** | EventStorming and Event Modeling are both sources of Threads, and the user selects the models CodeUp! uses. The selection and the other decisions are kept in Domo Modeler, at the Domain and Product levels; the CLI only reads them. See "Where decisions are kept". | 2026-12-25 |
 | **D15** | Decisions are made in the dashboard, in one CodeUp! dialog per Domain and one per Product, never inside a model. Selected models get a CodeUp! badge. See "Where decisions are kept". | 2026-12-25 |
+| **D16** | An Aggregate **stores its current state** by default, and still emits its Domain Events. Event sourced is the other choice, in the Product's and Domain's settings. The reference is stored state. See "Stored state". | 2026-12-25 |
+| **D17** | A Command that reaches two Aggregates **blocks** its Thread. It is not a warning. | 2026-12-25 |
+| **D18** | An order's stages are the live models' own: Placed, Reserved, Captured, Dispatched, Canceled. "Confirmed" is not a stage: it already means the shopper's own confirmation. | 2026-12-25 |
+| **D19** | Each context names its own fact. Shipping emits **Shipment Dispatched**; Ordering then emits **Order Dispatched**. No two contexts emit an Event of the same name. | 2026-12-25 |
+| **D20** | Money is an amount in cents, in US dollars, with no currency until the future. The models and the Published Language agree. | 2026-12-25 |
 
 ### How it runs
 
@@ -395,11 +400,25 @@ No AI. The same specification gives the same files.
 - Commands, Domain Events, Value Objects, identities, Views
 - Aggregate skeletons, repository and other port interfaces, Policy and Automation skeletons
 - Contract types from the Published Language, at the pinned version
-- **One test per scenario:** Given replays events, When sends the Command, Then compares the events emitted, or
+- **One test per scenario:** Given brings the Aggregate to that point (see "Stored state"), When sends the Command, Then compares the events emitted, or
   expects a rejection and no events. A View's scenario projects the Given events and compares the View.
 
 Names follow the domain, with no pattern suffixes (`Account`, not `AccountAggregate`), as DomoBank's `ddd-naming`
 skill has it.
+
+#### Stored state
+
+What D16 means for the generated code (`domo-tactical` 0.5.1, read 2026-12-25):
+
+- **Events are still the output.** Accepting a Command changes the state and emits the Events. Both are saved in one write:
+  `DocumentStore.write(id, type, state, version, sources)` takes them together and checks the version. Policies,
+  Views and Published Language contracts work the same as when event sourced.
+- **Given cannot replay events,** since the Aggregate has nothing that applies them. The test sends the Commands that
+  lead to the Given events instead, and an event from another context goes to its Policy. The readiness report blocks a
+  scenario whose Given event no Command or Policy in the context produces.
+- **`domo-tactical` has no base class for this.** It has `EventSourcedEntity` and `CommandSourcedEntity`; `EntityActor`
+  leaves restoring to the class that extends it. The reference includes a small one. Once accepted, it belongs in
+  `domo-tactical`, so that generated projects do not each carry a copy.
 
 ### 4. Claude writes the behavior
 
@@ -463,33 +482,80 @@ LGPL while the source file header checked refers to the GPL. Customers will ask.
 **Ordering,** for Harborline Goods (dev, Ordering domain). It is familiar, small, and already says something true: its
 decision log explains why stock is reserved before payment is taken.
 
-**What the models hold today** (from `scripts/seed-docs-org.mjs`; ⚠️ the live models may since have been edited and
-have not been compared):
+**What the live models hold** (dev, all 22 models of the organization read through the API 2026-12-25, some while being
+edited; the seeding script is out of date):
 
 | Model | Holds | Missing for CodeUp! |
 | --- | --- | --- |
-| **EventStorming,** Order Fulfillment Flow | One timeline: Place Order → Order Placed → Reserve Stock → Stock Reserved → Capture Payment → Payment Captured → Shipment Dispatched | Subdomains, swimlanes, an Aggregate, a View, Fields. Its Commands belong to three contexts |
-| **Context Map** | Ordering, Inventory, Billing, Shipping, Catalog and their relationships | |
-| **Domain Model** | Order, Order Line, Money, Shipping Address, Order Status, two events, a policy | Fields; Order Line and the values are not inside Order; no failure events |
-| **Hexagonal, ADR Log** | Ports and adapters around Order; three decisions | |
-| **Event Model, Domain Story, Published Language** | Nothing | All of it |
+| **EventStorming,** Order Fulfillment Flow EventStorming | The timeline in Subdomain boxes, with an Order Aggregate and almost no arrows | It is big picture: no Threads, Views or Fields |
+| **EventStorming,** Order Fulfillment Flow Lanes | Plain lanes User, Application and Processing, with two mockups and two Views joined by arrows. One Event has no name | It is an Event Model turned sideways, so its lanes are not Threads |
+| **Context Map** | The five contexts, their Subdomains and relationships. Linked to the Domain Model | |
+| **Domain Model** | Order containing Order Line, Order Status and Shipping Address; Money; four Events; a Policy; a repository. Every one has a purpose and definition | Fields, the Commands, and the Events of two Threads |
+| **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft |
+| **Hexagonal,** Ordering Slice | Orders Resource, Orders, Order, Order Repository, PostgreSQL | The reference follows this one (D16) |
+| **ADR Log, Glossary** | Three decisions; every Domain Model term | |
+| **Event Model, Domain Story** | Nothing | All of it |
 
 **The Threads** (D8):
 
 | Thread | Command → Event | Scenarios |
 | --- | --- | --- |
-| Place Order | Place Order → Order Placed | Placed. Rejected: no lines |
-| Confirm Order | Confirm Order → Order Confirmed, by a Policy on Billing's Payment Captured | Confirmed. Rejected: already canceled |
-| Cancel Order | Cancel Order → Order Canceled, by the Shopper, or a Policy on Payment Declined | Canceled. Rejected: already dispatched |
-| Record Dispatch | Record Dispatch → Order Dispatched, by a Policy on Shipping's Shipment Dispatched | Dispatched |
-| View Order Status | The View, from the four events | One for each status |
+| Place Order | Place Order → Order Placed, by the Shopper | Placed. Rejected: no lines |
+| Record Reservation | Record Reservation → Reservation Recorded, by a Policy on Inventory's Stock Reserved | Reserved. Reserved with some lines back-ordered. Rejected: already canceled |
+| Record Payment | Record Payment → Payment Recorded, by a Policy on Billing's Payment Captured | Captured. Rejected: not yet reserved; already canceled |
+| Record Dispatch | Record Dispatch → Order Dispatched, by a Policy on Shipping's Shipment Dispatched | Dispatched. Rejected: payment not yet captured |
+| Cancel Order | Cancel Order → Order Canceled, by the Shopper, or a Policy on Billing's Payment Declined | Canceled. Rejected: already dispatched |
+| View Order Status | The View, from the five Events | One for each stage |
 
-That is one Aggregate, rejections, a View, Policies, and an event published to a second context: Order Placed, to
-Inventory, which is Phase 4's second context.
+- **Ordering asks for the stock and the payment,** as its models show, in the order ADR-0001 gives. One Policy asks
+  Inventory to reserve when an order is placed; another asks Billing to capture once the reservation is recorded. Both
+  go out through ports.
+- **Names confirmed** (Vaughn, 2026-12-25): Reservation Recorded and Payment Recorded. They say what Ordering knows; Stock
+  Reserved and Payment Captured stay the facts of Inventory and Billing. Each sets the stage in D18.
+- **Back-ordered lines** are marked on the Order Line and do not change the stage, as the Domain Model says. Splitting
+  the shipment is left out: ADR-0003 is only proposed.
+- **Left out:** the 15 minutes after which a reservation expires, which belongs to Inventory; and releasing stock or
+  refunding after a cancelation, which Inventory and Billing do on Order Canceled.
 
-**Models to add:** a Domain Story (a shopper buys; the business fulfills), the Event Model, a Published Language for
-Order Placed, and design-level EventStorming with the same Threads once Phase 1b allows it. The big-picture
-EventStorming stays as it is: it shows where a team starts.
+That is one Aggregate, rejections, a View, Policies in both directions, and Events published to other contexts.
+Inventory is Phase 4's second context: it receives the request to reserve and answers with Stock Reserved.
+
+**Models to add:** a Domain Story (a shopper buys; the business fulfills), the Event Model with the six Threads, and
+design-level EventStorming with the same Threads once Phase 1b allows it. The big-picture EventStorming stays big
+picture: it shows where a team starts.
+
+### Changes to the live models
+
+**Made on dev 2026-12-25,** and read back: the Domain Model (with a second Policy, Capture On Reservation), both
+EventStormings, the Glossary's introduction, and the Overview Flow and Cloud, Ordering Service Architecture, and the Ordering PL. In the Cloud, the existing line between the
+Ordering Service and Harborline Events now has an arrow at both ends.
+
+The Glossary is refreshed from the Domain Model. Ordering has its own copy of the Overview Cloud, *Ordering Cloud
+Architecture*, because an Architecture document draws only on models in its own Domain. The two are the same today and
+have to be kept in step by hand.
+
+**Still to do:** publish the two draft contracts in the Ordering PL; refresh the Architecture document once the image
+capture fix is deployed; and the Event Model and Domain Story.
+
+| Model | Change | Why |
+| --- | --- | --- |
+| **Domain Model,** Order Dispatched | Move it into the Ordering Context. "Emitted by Ordering when Shipping reports that the shipment has left" in place of "Emitted by Shipping" | D19 |
+| **Domain Model** | Add Shipment Dispatched, Stock Reserved and Payment Declined outside the context, beside Payment Captured. Add Reservation Recorded and Payment Recorded inside it | D8 |
+| **Domain Model** | Add Fields to Order, Order Line, the values and the Events | A Field with no type blocks a Thread |
+| **Domain Model,** Order Canceled | None to the definition: it already says that others react to it | |
+| **Glossary** | Regenerate it from the Domain Model, then correct the introduction: "`Order Dispatched` event is owned by **Shipping**" | D19 |
+| **Architecture document** | Regenerate its glossary section, which copies the same text | D19 |
+| **EventStorming,** both | Order Shipped becomes Shipment Dispatched, in Shipping | D19 |
+| **Ordering PL** | Order Canceled and Order Dispatched have a 1.1.0 draft with the Domain Model's Fields: namespace, occurred on, order number, and the reason or the shipment id. The Domain Model gained `namespace` on both, to match Order Placed. Payment Captured and Payment Confirmed are there to show that Ordering depends on them. **Open:** how to show that; see "Open questions" | Contracts belong to the context that emits them |
+| **Ordering Service Architecture** | PostgreSQL in place of KurrentDB, which is for event sourcing. Events reach Ordering through the `harborline` topic and an events subscriber, in place of a KurrentDB stream. Order Filled becomes Order Dispatched | D16, D19 |
+| **Architecture Overview,** Flow | Reserve stock before capturing payment. Rename Order Shipped to Shipment Dispatched. Add Stock Reserved, Payment Captured and Shipment Dispatched returning to Ordering | ADR-0001, D8, D19 |
+| **Architecture Overview,** Cloud | Add a line from Harborline Events to the Ordering Service | Ordering has to hear from the others |
+
+- **The Flow's script is corrected too,** `scripts/seed-harborline-tidy-models.mjs`, which replaces the model each time it
+  runs. Its Cloud still has the arrow at one end only.
+- **The database is PostgreSQL** (Vaughn, 2026-12-25), in Ordering Slice and Ordering Service Architecture; the Cloud's
+  relational Orders DB agrees. The C4 model, Orders Processor Flow and the architecture document now say PostgreSQL too.
+  All fit stored state, and the domain code is the same for each. The reference tests use the in-memory store.
 
 ⚠️ The documentation's screenshots come from this organization. New models are added beside the existing ones, and
 existing ones are changed by hand or with the seeder's `--only`, since a normal seeder run overwrites every model.
@@ -598,14 +664,21 @@ before it ships (`PLAN-POLICIES.md` §9.2).
 
 ## Open questions
 
-1. **Event sourced, or stored state?** Suggested: event sourced for the reference, since scenarios are already written
-   as events, with stored state as a later per-Aggregate choice. Harborline's Hexagonal model already names a
-   KurrentDB Order Repository, an event store.
+1. **Event sourced, or stored state?** Settled by D16: stored state.
 2. **Where is that choice recorded?** Settled by D14: a default at the Product level, which a Domain can change for
    one of its contexts. See "Where decisions are kept".
 3. **Does the readiness report need the CodeUp! add-on?** Suggested: no, include it wherever Event Modeling is. It
    improves models for everyone and shows what CodeUp! would do.
-4. **May one Command change two Aggregates?** The report blocks it, following one Aggregate per transaction. Confirm
-   that it should block and not warn.
+4. **May one Command change two Aggregates?** Settled by D17: no, it blocks the Thread.
 5. **Can an Event Model and an EventStorming feed one Context Map?** Settled by D14: not through links, which are one to
    one, but both can be selected as sources of Threads. Ordering's Event Model is selected, and stays unlinked.
+6. **How does a context show the Events it depends on from another context?** Open (Vaughn, 2026-12-25). Payment Captured
+   and Payment Confirmed are in Ordering's Published Language to show that Ordering depends on them, but Billing emits
+   them. To settle:
+   - whether a Published Language can hold another context's contracts, marked as consumed, or refers to them where
+     they are published;
+   - where the version a consumer uses is pinned, and what tells it that a newer one exists;
+   - what CodeUp! generates on the consumer's side: the contract type, a translator into Ordering's own terms, and the
+     subscriber;
+   - how this agrees with the Context Map's relationships, such as Conformist and Anticorruption Layer;
+   - whether Billing has both Events, or Payment Confirmed is another name for Payment Captured.

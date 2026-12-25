@@ -2,13 +2,14 @@
 
 Generates microservices or a modular monolith, based on Domain-Driven Design, from Domo Modeler's models.
 
-**Read `docs/working/CODEUP-PLAN.md` first.** It holds the decisions (D1 to D15), the phases and the open questions.
+**Read `docs/working/CODEUP-PLAN.md` first.** It holds the decisions (D1 to D20), the phases and the open questions.
 The other files in `docs/working/` are earlier ideas, kept for reference; where they differ, the plan wins.
 
 ## Status (2026-12-25)
 
-- No code here yet. **Next is Phase 0:** complete Ordering's models in Domo Modeler, then write by hand the code
-  CodeUp! should generate. Don't start a phase until Vaughn says to.
+- **Phase 0 is under way:** complete Ordering's models in Domo Modeler, then write by hand the code CodeUp! should
+  generate. The live models have been compared with the plan; no code here yet. Don't start another phase until Vaughn
+  says to.
 - Built in Domo Modeler: the Aggregate element, and plain and Subdomain swimlanes in EventStorming and Flow.
 
 ## What goes where
