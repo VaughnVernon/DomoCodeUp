@@ -37,6 +37,8 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D18** | An order's stages are the live models' own: Placed, Reserved, Captured, Dispatched, Canceled. "Confirmed" is not a stage: it already means the shopper's own confirmation. | 2026-12-25 |
 | **D19** | Each context names its own fact. Shipping emits **Shipment Dispatched**; Ordering then emits **Order Dispatched**. No two contexts emit an Event of the same name. | 2026-12-25 |
 | **D20** | Money is an amount in cents, in US dollars, with no currency until the future. The models and the Published Language agree. | 2026-12-25 |
+| **D21** | **The domain model recognizes a repeated message,** not the edge of the context. A Value Object in the model's own language knows what has already been done, and a Command for it is ignored: nothing changes and no Event is emitted. In Ordering that is Order Status, which knows the stages reached. There is no deduplication or resequencing in adapters. | 2026-12-25 |
+| **D22** | An Order Line holds a **Product:** product id, description and price, from the Catalog Context, as they were when the Order was placed. The browser sends the product id and quantity only. | 2026-12-25 |
 
 ### How it runs
 
@@ -416,6 +418,8 @@ What D16 means for the generated code (`domo-tactical` 0.5.1, read 2026-12-25):
 - **Given cannot replay events,** since the Aggregate has nothing that applies them. The test sends the Commands that
   lead to the Given events instead, and an event from another context goes to its Policy. The readiness report blocks a
   scenario whose Given event no Command or Policy in the context produces.
+- **A Command's scenario with an empty Then, and not Rejected, means "ignored"** (D21): the test expects no Events, no
+  error and unchanged state. The editor has no words for this yet; the scenario's name says it.
 - **`domo-tactical` has no base class for this.** It has `EventSourcedEntity` and `CommandSourcedEntity`; `EntityActor`
   leaves restoring to the class that extends it. The reference includes a small one. Once accepted, it belongs in
   `domo-tactical`, so that generated projects do not each carry a copy.
@@ -494,19 +498,22 @@ edited; the seeding script is out of date):
 | **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft |
 | **Hexagonal,** Ordering Slice | Orders Resource, Orders, Order, Order Repository, PostgreSQL | The reference follows this one (D16) |
 | **ADR Log, Glossary** | Three decisions; every Domain Model term | |
-| **Event Model, Domain Story** | Nothing | All of it |
+| **Event Model,** Ordering Event Model | The six Threads, with Fields, Mapped From and 22 scenarios with example values. Made 2026-12-25; to be reviewed | |
+| **Domain Story,** Ordering Domain Story | Ten sentences, from placing an order to following its status. Made 2026-12-25; to be reviewed | |
 
 **The Threads** (D8):
 
 | Thread | Command → Event | Scenarios |
 | --- | --- | --- |
 | Place Order | Place Order → Order Placed, by the Shopper | Placed. Rejected: no lines |
-| Record Reservation | Record Reservation → Reservation Recorded, by a Policy on Inventory's Stock Reserved | Reserved. Reserved with some lines back-ordered. Rejected: already canceled |
-| Record Payment | Record Payment → Payment Recorded, by a Policy on Billing's Payment Captured | Captured. Rejected: not yet reserved; already canceled |
-| Record Dispatch | Record Dispatch → Order Dispatched, by a Policy on Shipping's Shipment Dispatched | Dispatched. Rejected: payment not yet captured |
-| Cancel Order | Cancel Order → Order Canceled, by the Shopper, or a Policy on Billing's Payment Declined | Canceled. Rejected: already dispatched |
+| Record Reservation | Record Reservation → Reservation Recorded, from Inventory's Stock Reserved | Reserved. Reserved with some lines back-ordered. Rejected: already canceled. Ignored: already reserved, even once canceled |
+| Record Payment | Record Payment → Payment Recorded, from Billing's Payment Captured | Captured. Rejected: not yet reserved; already canceled. Ignored: already captured |
+| Record Dispatch | Record Dispatch → Order Dispatched, from Shipping's Shipment Dispatched | Dispatched. Rejected: payment not yet captured. Ignored: already dispatched |
+| Cancel Order | Cancel Order → Order Canceled, by the Shopper, or from Billing's Payment Declined | Canceled. Rejected: already dispatched. Ignored: already canceled |
 | View Order Status | The View, from the five Events | One for each stage |
 
+- **Another context's Event arrives through a Message Listener,** which translates it into Ordering's Command. It was a
+  Policy here before; Event Modeling expects a Command to come from a screen or an Automation. To be reviewed.
 - **Ordering asks for the stock and the payment,** as its models show, in the order ADR-0001 gives. One Policy asks
   Inventory to reserve when an order is placed; another asks Billing to capture once the reservation is recorded. Both
   go out through ports.
@@ -520,9 +527,8 @@ edited; the seeding script is out of date):
 That is one Aggregate, rejections, a View, Policies in both directions, and Events published to other contexts.
 Inventory is Phase 4's second context: it receives the request to reserve and answers with Stock Reserved.
 
-**Models to add:** a Domain Story (a shopper buys; the business fulfills), the Event Model with the six Threads, and
-design-level EventStorming with the same Threads once Phase 1b allows it. The big-picture EventStorming stays big
-picture: it shows where a team starts.
+**Models to add:** design-level EventStorming with the same Threads once Phase 1b allows it. The big-picture
+EventStorming stays big picture: it shows where a team starts.
 
 ### Changes to the live models
 
@@ -535,7 +541,10 @@ Architecture*, because an Architecture document draws only on models in its own 
 have to be kept in step by hand.
 
 **Still to do:** publish the two draft contracts in the Ordering PL; refresh the Architecture document once the image
-capture fix is deployed; and the Event Model and Domain Story.
+capture fix is deployed; and, once the Event Model is reviewed, add its Commands to the Domain Model.
+
+**Changed for D21 and D22:** Order Line has a Product in place of its own description and price; Order Status has the
+stages reached. The published Order and Order Line contracts do not follow yet: see "Open questions".
 
 | Model | Change | Why |
 | --- | --- | --- |
@@ -682,3 +691,7 @@ before it ships (`PLAN-POLICIES.md` §9.2).
      subscriber;
    - how this agrees with the Context Map's relationships, such as Conformist and Anticorruption Layer;
    - whether Billing has both Events, or Payment Confirmed is another name for Payment Captured.
+7. **How do the published Order and Order Line follow D22?** Open. Order 1.0.0 has a `reference` and a `description` that
+   nothing in the Domain Model fills. Order Line 1.0.0 has no product id, so Inventory cannot tell what to reserve.
+   Suggested: a Product contract, held by Order Line, and the two Fields removed from Order. That breaks the contracts, so
+   Order Line, Order and Order Placed would each become 2.0.0.
