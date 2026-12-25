@@ -1,0 +1,39 @@
+# CodeUp!
+
+Generates microservices or a modular monolith, based on Domain-Driven Design, from Domo Modeler's models.
+
+**Read `docs/working/CODEUP-PLAN.md` first.** It holds the decisions (D1 to D15), the phases and the open questions.
+The other files in `docs/working/` are earlier ideas, kept for reference; where they differ, the plan wins.
+
+## Status (2026-12-25)
+
+- No code here yet. **Next is Phase 0:** complete Ordering's models in Domo Modeler, then write by hand the code
+  CodeUp! should generate. Don't start a phase until Vaughn says to.
+- Built in Domo Modeler: the Aggregate element, and plain and Subdomain swimlanes in EventStorming and Flow.
+
+## What goes where
+
+| Repository | Holds |
+| --- | --- |
+| `DomoCodeUp` (here) | The CLI, the generator, the Claude Code skill, the reference code, the CodeUp! docs |
+| `../DomoModeler-002/domo-tools-0-01-02` | The editors, the CodeUp! dialogs and records, the assembler and its endpoint, `dcu_` keys |
+| `../DomoCodeDig` | CodeDig!, the CLI to follow for structure, packaging, keys and release |
+
+## Rules that are easy to break
+
+- **Model data stays in the CLI's memory.** It is never written to disk, and Claude Code works only from the generated
+  codebase and the skill (D10).
+- **A key is never stored.** There is no `login` command.
+- **Every Domo endpoint authenticates.** There are no exceptions, whatever the payload holds.
+- **They are Threads,** never "slices", in docs, code and the UI.
+- Treat model and customer content as private: never send it to an outside service.
+
+## Working with Vaughn
+
+- Vaughn makes the commits, runs the migrations and deploys. Never `git commit` unless asked at that moment; report
+  the changed files and stop. No branches or worktrees unless asked.
+- US English spelling.
+- No spaced em dashes. Use a colon for a definition, a semicolon between related clauses, or separate sentences.
+- "DTVC" means deployed, tested, verified, committed: that round is done.
+- Passing tests don't prove that something looks right. Say what was not checked, and leave the look to Vaughn.
+- Ground security claims in code that was read. Don't invent threats.
