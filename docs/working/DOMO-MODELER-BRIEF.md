@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 3, and 8 are built,** apart from one addition at the end of 8. Do pieces 4, 6, and 7 before piece 2: the reference is waiting for 4,
-and people are running into 6 and 7 now. They are otherwise independent. Follow that repository's own
-`CLAUDE.md` and conventions.
+numbers are given here. **Pieces 1, 3, and 8 are built,** apart from one addition at the end of 8. Do pieces 4, 6, and 7
+before piece 2: the reference is waiting for 4, and people are running into 6 and 7 now. They are otherwise independent.
+Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code, the assembler, and the readiness report are not part of this.
 
@@ -160,11 +160,11 @@ An Order Line is an Entity, but only its `backOrdered` may change. Nothing in th
 **Done when** Order Line's `id`, `product`, and `quantity` can be marked Read Only, `backOrdered` left as it is, and all of it
 saved, copied, exported, and read back unchanged.
 
-**Still to do: Commands and Domain Events are always Read Only.** All of their Fields are, by rule, so the editor should say so
+**Still to do: Commands, Domain Events, Value Objects, and Records are always Read Only.** All of their Fields are, by rule, so the editor should say so
 instead of offering a choice.
 
-- In the Traits list of a Command or Domain Event, **Read Only is shown checked and cannot be unchecked,** in every editor that
-  has those elements. Its tooltip says why: "Always so on a Command or Domain Event."
+- In the Traits list of those four, **Read Only is shown checked and cannot be unchecked,** in every editor that
+  has those elements. Its tooltip says why: "Always so on a Command, Domain Event, Value Object, or Record."
 - **Work it out from the element's type; don't store it.** Then no model has to be converted, opening one never makes it look
   changed, and an element whose type is changed doesn't keep a Trait that it was never given. A stored `readOnly` there is
   harmless.
@@ -172,4 +172,5 @@ instead of offering a choice.
 - `ElementFieldsTable` isn't told the type of the element it is editing, so it needs a new prop.
 - `docs/user/04-editor-basics.md` says that Read Only "matters most on an Aggregate or Entity". Add the rule there.
 
-**Done when** a new Field on a Command or Domain Event shows Read Only checked and fixed, with nothing stored for it.
+**Done when** a new Field on any of the four shows Read Only checked and fixed, with nothing stored for it, and one on an
+Aggregate or Entity can still be checked or not.
