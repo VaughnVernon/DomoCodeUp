@@ -48,9 +48,7 @@ not have written these lines. Each is marked `NOT YET IN THE MODELS` where it st
 | In the code | The models say | What would settle it |
 | --- | --- | --- |
 | `Stage`, for the View's `status` | An Enum in the Domain Model; `string` in the Event Model | An Event Model that can use the Domain Model's Enum (D27) |
-| `Id` | Only its name, as a type of Fields | Id as a Field type (D34) |
 | Place Order's `OrderedLine` (D37) | `OrderedLine` in the Domain Model; `OrderLine` in the Event Model | Mapped From between two lists of structures |
-| Only `backOrdered` can change on an Order Line (D38) | Nothing about which Fields can change | The ReadOnly Trait |
 | Flat Events (D35) | Flat in the Domain Model and the contract drafts; the Event Model's still hold the Order's own types | Mapped From a Field inside another |
 
 **Moved out of `generated/`:** the ports to Catalog, Inventory, and Billing, now in `src/ordering/model/ports.ts`. The
