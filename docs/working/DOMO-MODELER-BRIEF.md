@@ -1,23 +1,24 @@
 # Brief for the Domo Modeler session
 
 Eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Piece 1 is built.** Do pieces 3, 4, 6, 7, and 8 before piece 2: the reference is waiting for 3, 4, and 8,
+numbers are given here. **Pieces 1, 3, and 8 are built.** Do pieces 4, 6, and 7 before piece 2: the reference is waiting for 4,
 and people are running into 6 and 7 now. They are otherwise independent. Follow that repository's own
 `CLAUDE.md` and conventions.
 
 Generating code, the assembler, and the readiness report are not part of this.
 
-## 1. Enum, List, and Set (D27, D28): built 2026-12-26
+## 1. Enum, List, and Set (D27, D28): built 2026-12-26, 09:32
 
 **Enum,** a new Domain Model element.
 
 - It has a name, the usual purpose and definition, and an ordered list of values. A value has a name and an optional
   description. Names are unique within it.
-- Its box shows «enum», its name, and its values.
+- Its box shows its icon, its name, and its values, with no «enum» (Vaughn, 2026-12-26).
 - A Field picks it as its type like any element, through `elementLogicalId`, so a rename follows
   (`components/shared/model/field-element-options.ts`, `DM_TYPE_KINDS`).
-- To decide there: whether EventStorming and Event Modeling can pick an Enum from the Domain Model. Today a Field picks
-  only elements of its own model, and the Order Status View needs `Stage`.
+- **Decided:** EventStorming and Event Modeling don't pick an Enum from the Domain Model; it is too fine-grained for them
+  (Vaughn, 2026-12-26). So the Order Status View names its stage's type as text.
+- **Decided:** it isn't sent to the Context Map, and it can be placed inside an Aggregate.
 
 **One, List, or Set,** in place of Array on a Field.
 
@@ -51,13 +52,13 @@ Read "Where decisions are kept" in the plan: it has the levels, the records, the
 **Done when** Ordering's artifact can select its Event Model, Domain Model, and Published Language, and the choices are
 still there after a reload, for another member, and after a selected model is deleted.
 
-## 3. Id as a Field type (D34)
+## 3. Id as a Field type (D34): built 2026-12-26, 11:30
 
 - `Id` is offered by name with the types that every Field can use, such as `string` (`KNOWN_FIELD_TYPES` in
   `components/shared/model/element-fields.ts`).
 - **Choosing it checks the ID Trait.** This holds for a List or Set of Ids too, and wherever a type can be chosen or typed.
-- To decide there: whether the Trait can then be unchecked, and whether existing Fields of type `Id` gain it when read or
-  only when edited. Reading should not make an unedited model look changed.
+- **Decided:** the Trait can then be unchecked. An existing Field of type `Id` gains it only when its type is chosen again, so
+  reading a model never makes it look changed.
 - The Published Language's grammar does not change. An Id goes there as `string`.
 
 **Done when** a new Field given the type `Id` has the ID Trait without a second step, and saves and reads back that way.
@@ -138,18 +139,18 @@ often change.
 
 **Done when** an Entity can become a Value Object, and a Field that has it as a type still links to it after a reload.
 
-## 8. ReadOnly, a Field Trait (D38)
+## 8. ReadOnly, a Field Trait (D38): built 2026-12-26, 12:49
 
-An Order Line is an Entity, but only its `backOrdered` may change. Nothing in the model can say so today.
+An Order Line is an Entity, but only its `backOrdered` may change. Nothing in the model could say so before.
 
 - **Add `readOnly` to `FIELD_TRAITS` and `TRAIT_INFO`** (`components/shared/model/element-fields.ts`). Label: "Read Only".
   Meaning: "Given its value when the element is created, and never changed."
 - **On a List or Set,** it means that nothing is added or removed. An Entity in the list can still change its own Fields.
 - **ID does not imply it.** An ID Field is often another element's identity, such as a payment id, and can be filled in later.
-- **It matters on an Aggregate or Entity.** Value Objects, Records, Commands, and Events never change anyway. To decide there:
-  whether to offer it on those too. If it is, checking it there is harmless.
-- To decide there: whether carrying a Field to another element in an Event Model carries this Trait. It says how the first
-  element treats the Field, as Derived does, and Derived is left behind.
+- **It matters on an Aggregate or Entity.** Value Objects, Records, Commands, and Events never change anyway.
+  **Decided:** it is offered on every element, since checking it there is harmless.
+- **Decided:** when Map ↑ or Map ↓ copies a Field to another element in an Event Model, the copy doesn't have this Trait. It says
+  how the first element treats the Field, as Derived does, and Derived is left behind.
 - Existing Fields stay as they are: without the Trait, a Field can change.
 - **Deploy it before any model uses it.** `readFields` drops a Trait that it doesn't know, so an older open tab would remove it
   on the next save.
