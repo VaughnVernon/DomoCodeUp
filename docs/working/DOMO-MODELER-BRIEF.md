@@ -1,8 +1,8 @@
 # Brief for the Domo Modeler session
 
 Eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 3, and 8 are built,** apart from one addition at the end of 8. Do pieces 4, 6, and 7
-before piece 2: the reference is waiting for 4, and people are running into 6 and 7 now. They are otherwise independent.
+numbers are given here. **Pieces 1, 3, 6, and 8 are built.** Do pieces 4 and 7 before piece 2: the reference
+is waiting for 4, and people are running into 7 now. They are otherwise independent.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code, the assembler, and the readiness report are not part of this.
@@ -94,7 +94,7 @@ Say that both integrate equally well with standard serialization, and that flat 
 structures, such as order lines, still needs one data type in either design. Keep the rich example: it shows that the
 feature exists.
 
-## 6. One list of Field types
+## 6. One list of Field types: built 2026-12-26, 13:57
 
 Typing `Sta` in a Field's type offers nothing, even when the model has an Enum named `Stage`. The list that opens while
 typing holds only the built-in types; the model's own are behind the **…** button, which people don't think to open. So
@@ -109,8 +109,10 @@ they type `Stage` in full. It looks right, but it is only text: it has no `eleme
   Otherwise the trap remains for anyone who types without choosing.
 - It is the same table in every editor that has Fields (`components/shared/modals/element-fields-table.tsx`:
   `knownTypes` and `modelTypes`), so the change reaches them all.
-- To decide there: whether the **…** button is still needed, and whether existing Fields with unlinked names are linked
-  only when edited. Reading should not make an unedited model look changed.
+- **Decided:** the **…** button is gone, since the one list does all that it did. An existing Field with an unlinked name is
+  linked only when its type is chosen or typed again, so reading a model never makes it look changed.
+- **Decided:** the list opens at the type that the Field has, and checks it. A name that is only text has nothing checked.
+- **Decided:** a typed name links in any case, and with or without spaces, so `order stage` links to `OrderStage`.
 - `docs/user/12-domain-model.md` tells people to pick an Enum from the **…** button, so it changes too.
 
 **Done when** typing `Sta` offers `Stage` below the divider, and both choosing it and typing it in full leave a linked
@@ -139,7 +141,7 @@ often change.
 
 **Done when** an Entity can become a Value Object, and a Field that has it as a type still links to it after a reload.
 
-## 8. ReadOnly, a Field Trait (D38): built 2026-12-26, 12:49
+## 8. ReadOnly, a Field Trait (D38): built 2026-12-26, 12:49, and its addition, 13:57
 
 An Order Line is an Entity, but only its `backOrdered` may change. Nothing in the model could say so before.
 
@@ -148,7 +150,7 @@ An Order Line is an Entity, but only its `backOrdered` may change. Nothing in th
 - **On a List or Set,** it means that nothing is added or removed. An Entity in the list can still change its own Fields.
 - **ID does not imply it.** An ID Field is often another element's identity, such as a payment id, and can be filled in later.
 - **It matters on an Aggregate or Entity.** Value Objects, Records, Commands, and Events never change anyway.
-  **Decided:** it is offered on every element, since checking it there is harmless.
+  See the addition below for those.
 - **Decided:** when Map ↑ or Map ↓ copies a Field to another element in an Event Model, the copy doesn't have this Trait. It says
   how the first element treats the Field, as Derived does, and Derived is left behind.
 - Existing Fields stay as they are: without the Trait, a Field can change.
@@ -160,7 +162,7 @@ An Order Line is an Entity, but only its `backOrdered` may change. Nothing in th
 **Done when** Order Line's `id`, `product`, and `quantity` can be marked Read Only, `backOrdered` left as it is, and all of it
 saved, copied, exported, and read back unchanged.
 
-**Still to do: Commands, Domain Events, Value Objects, and Records are always Read Only.** All of their Fields are, by rule, so the editor should say so
+**Built 2026-12-26, 13:57: Commands, Domain Events, Value Objects, and Records are always Read Only.** All of their Fields are, by rule, so the editor should say so
 instead of offering a choice.
 
 - In the Traits list of those four, **Read Only is shown checked and cannot be unchecked,** in every editor that
@@ -168,7 +170,8 @@ instead of offering a choice.
 - **Work it out from the element's type; don't store it.** Then no model has to be converted, opening one never makes it look
   changed, and an element whose type is changed doesn't keep a Trait that it was never given. A stored `readOnly` there is
   harmless.
-- Leave it out of the Traits button's text on those elements, where it would repeat on every row.
+- **Decided:** the Traits button's text shows it on every named Field of those elements, as "Read Only" or "ID, Read Only"
+  (Vaughn, 2026-12-26). This replaces leaving it out.
 - `ElementFieldsTable` isn't told the type of the element it is editing, so it needs a new prop.
 - `docs/user/04-editor-basics.md` says that Read Only "matters most on an Aggregate or Entity". Add the rule there.
 
