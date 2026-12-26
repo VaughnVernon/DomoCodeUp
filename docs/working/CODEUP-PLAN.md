@@ -39,6 +39,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D20** | Money is an amount in cents, in US dollars, with no currency until the future. The models and the Published Language agree. | 2026-12-25 |
 | **D21** | **The domain model recognizes a repeated message,** not the edge of the context. A Value Object in the model's own language knows what has already been done, and a Command for it is ignored: nothing changes and no Event is emitted. In Ordering that is Order Status, which knows the stages reached. There is no deduplication or resequencing in adapters. | 2026-12-25 |
 | **D22** | An Order Line holds a **Product:** product id, description and price, from the Catalog Context, as they were when the Order was placed. The browser sends the product id and quantity only. | 2026-12-25 |
+| **D23** | **In an Event Model, another context's Event has its own Thread in its own Subdomain,** just left of the Thread that listens for it. A Message Listener there receives it. The source's Thread may show only the Event, or outline how it comes about. | 2026-12-25 |
 
 ### How it runs
 
@@ -495,10 +496,10 @@ edited; the seeding script is out of date):
 | **EventStorming,** Order Fulfillment Flow Lanes | Plain lanes User, Application and Processing, with two mockups and two Views joined by arrows. One Event has no name | It is an Event Model turned sideways, so its lanes are not Threads |
 | **Context Map** | The five contexts, their Subdomains and relationships. Linked to the Domain Model | |
 | **Domain Model** | Order containing Order Line, Order Status and Shipping Address; Money; four Events; a Policy; a repository. Every one has a purpose and definition | Fields, the Commands, and the Events of two Threads |
-| **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft |
+| **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft. For D22, drafts of Product 1.0.0, and of Order Line, Order and Order Placed 2.0.0 |
 | **Hexagonal,** Ordering Slice | Orders Resource, Orders, Order, Order Repository, PostgreSQL | The reference follows this one (D16) |
 | **ADR Log, Glossary** | Three decisions; every Domain Model term | |
-| **Event Model,** Ordering Event Model | The six Threads, with Fields, Mapped From and 22 scenarios with example values. Made 2026-12-25; to be reviewed | |
+| **Event Model,** Ordering Event Model | Ordering's six Threads, with Fields, Mapped From and 22 scenarios with example values; and four more that hold the Events of Inventory, Billing and Shipping (D23). Made 2026-12-25; to be reviewed | |
 | **Domain Story,** Ordering Domain Story | Ten sentences, from placing an order to following its status. Made 2026-12-25; to be reviewed | |
 
 **The Threads** (D8):
@@ -513,7 +514,9 @@ edited; the seeding script is out of date):
 | View Order Status | The View, from the five Events | One for each stage |
 
 - **Another context's Event arrives through a Message Listener,** which translates it into Ordering's Command. It was a
-  Policy here before; Event Modeling expects a Command to come from a screen or an Automation. To be reviewed.
+  Policy here before; Event Modeling expects a Command to come from a screen or an Automation. The Event is in its own
+  context's Thread (D23): Reserve Stock (Inventory), Capture Payment and Decline Payment (Billing), and Dispatch Shipment
+  (Shipping). CodeUp! generates nothing for those when it generates Ordering, except what Ordering needs to receive them.
 - **Ordering asks for the stock and the payment,** as its models show, in the order ADR-0001 gives. One Policy asks
   Inventory to reserve when an order is placed; another asks Billing to capture once the reservation is recorded. Both
   go out through ports.
@@ -540,11 +543,13 @@ The Glossary is refreshed from the Domain Model. Ordering has its own copy of th
 Architecture*, because an Architecture document draws only on models in its own Domain. The two are the same today and
 have to be kept in step by hand.
 
-**Still to do:** publish the two draft contracts in the Ordering PL; refresh the Architecture document once the image
+**Still to do:** publish the six draft contracts in the Ordering PL; refresh the Architecture document once the image
 capture fix is deployed; and, once the Event Model is reviewed, add its Commands to the Domain Model.
 
 **Changed for D21 and D22:** Order Line has a Product in place of its own description and price; Order Status has the
-stages reached. The published Order and Order Line contracts do not follow yet: see "Open questions".
+stages reached. The Published Language follows in drafts: a Product contract, Order Line holding it, and Order without
+`reference` and `description`. Order Placed 2.0.0 names Order 2.0.0, and Order names Order Line 2.0.0, so that a
+consumer cannot be given the new shape under an old version.
 
 | Model | Change | Why |
 | --- | --- | --- |
@@ -691,7 +696,7 @@ before it ships (`PLAN-POLICIES.md` §9.2).
      subscriber;
    - how this agrees with the Context Map's relationships, such as Conformist and Anticorruption Layer;
    - whether Billing has both Events, or Payment Confirmed is another name for Payment Captured.
-7. **How do the published Order and Order Line follow D22?** Open. Order 1.0.0 has a `reference` and a `description` that
-   nothing in the Domain Model fills. Order Line 1.0.0 has no product id, so Inventory cannot tell what to reserve.
-   Suggested: a Product contract, held by Order Line, and the two Fields removed from Order. That breaks the contracts, so
-   Order Line, Order and Order Placed would each become 2.0.0.
+7. **How do the published Order and Order Line follow D22?** Settled 2026-12-25: Product 1.0.0, and Order Line, Order and
+   Order Placed 2.0.0, in draft.
+8. **How does Shipping learn the shipping address?** Open. The Domain Model's Order has one, marked Secure, but the
+   published Order has none, so nothing tells Shipping where to send the order.
