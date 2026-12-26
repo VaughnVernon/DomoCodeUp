@@ -56,8 +56,7 @@ guesses (D29) could not have written these lines. Each is marked `NOT YET IN THE
 | In the code | The models say | What would settle it |
 | --- | --- | --- |
 | `Stage`, for the View's `status` | An Enum in the Domain Model; `string` in the Event Model | An Event Model that can use the Domain Model's Enum (D27) |
-| Place Order's `OrderedLine` (D37) | `OrderedLine` in the Domain Model; `OrderLine` in the Event Model | Mapped From between two lists of structures |
-| Flat Events (D35) | Flat in the Domain Model and the contract drafts; the Event Model's still hold the Order's own types | Mapped From a Field inside another |
+| Flat Events (D35) | Flat in the Domain Model and the contract drafts. In the Event Model, only the order lines are; the rest still hold Order Number, Buyer, and Money | Mapped From to a Value Object from flat Fields (the end of piece 4 in the brief) |
 
 **In `handlers` for the same reason:** the ports to Catalog, Inventory, and Billing, because the Policies say only in prose what
 they ask for; and the View's stage after each Event.

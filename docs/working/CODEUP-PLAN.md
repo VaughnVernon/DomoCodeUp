@@ -56,6 +56,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D37** | **An Order Line stays an Entity,** and `backOrdered` is the only one of its Fields that can change. **A Command never holds an Entity.** Place Order holds the flat Ordered Line, as Order Placed does. It has no `backOrdered`, so no caller can set that. | 2026-12-26 |
 | **D38** | **ReadOnly is a Field Trait:** the Field is given its value when the element is created, and never changes. **Every Field of a Command, Domain Event, Value Object, or Record is always ReadOnly,** by rule: nobody has to check it, and a missing Trait there is never a gap in the model. The Trait is for an Aggregate or Entity, whose Fields can otherwise change. On a List or Set, nothing is added or removed, but an Entity in it can still change its own Fields. The generated Field cannot be assigned again (`readonly` in TypeScript, `final` in Java). The ID Trait does not imply it, since a Field such as a payment id can be filled in later. | 2026-12-26 |
 | **D39** | **CodeUp! generates everything that the models can supply, in the normal directories, and the user's code goes in `handlers`** (`handler` in Java, `Handlers` in .NET), a subdirectory, package, or namespace of whatever calls it. A generated method calls the user's handler and applies what it decides. CodeUp! creates a handler that is missing, and otherwise never touches that directory. A handler that the user deletes is created again, clean. See "Files, ownership, and the manifest". Replaces a separate directory for generated files. | 2026-12-26 |
+| **D40** | **The Domain Model can declare functions** on a Value Object, Entity, or Aggregate: a name, parameters, a return type, and a description, but no body. CodeUp! generates the method, and it calls the user's handler (D39). Moved from Phase 5 to before the CodeUp! artifact, so that generated types get their behavior back and the assembler can read functions from the start. Invariants and constraints stay in Phase 5; handlers cover them until then. | 2026-12-26 |
 
 ### How it runs
 
@@ -133,7 +134,7 @@ them. A second view of the same data has nothing to keep in step.
 | `previous.*`, `current.*` | Partly: Mapped From the Aggregate, or a Derived origin. Neither says before or after |
 | `assert` | Scenarios, including Rejected with its reason |
 | Value `validation`, `mask`, `range` | **Missing** (Phase 5) |
-| State-transformation functions, such as `transactDeposit` | Handlers, which the user owns (D39). A Value Object's `Functions` are **missing** (Phase 5) |
+| State-transformation functions, such as `transactDeposit` | Handlers, which the user owns (D39). A Value Object's `Functions` are declared in the Domain Model (D40), **not built yet** |
 
 ## What each model contributes
 
@@ -351,7 +352,7 @@ appeared, it is a rename and keeps its id. When several changed at once, the use
 **Limits to settle:** the table allows names and types with spaces or punctuation, and rows with no type yet. The text
 must show all of them without losing any, by quoting a name and by writing `?` for a missing type.
 
-The same syntax is the natural home for operations and invariants in Phase 5.
+The same syntax is the natural home for functions (D40), and for invariants in Phase 5.
 
 ## Architecture
 
@@ -471,7 +472,7 @@ protected regions or markers inside files. A file the user adds elsewhere isn't 
 | One for each Command | `model` | `RecordPaymentHandler` |
 | One for each Policy | `model` | `CaptureOnReservationHandler` waits while a line is back-ordered |
 | One for each View, to apply Events | `model` | `OrderStatusViewHandler`: the models don't say which stage each Event sets |
-| Functions on Value Objects and Entities | `model` | `order-status.ts`, until the Domain Model can declare functions (Phase 5) |
+| Functions on Value Objects and Entities | `model` | `order-status.ts`, until the Domain Model can declare functions (D40); then each generated method calls its handler |
 | Making a Command that needs another context's data | `application` | `PlaceOrderRequestHandler` gets each product from the Catalog |
 | Who may see a View | `application` | `ViewOrderStatusHandler` |
 | Ports to other contexts, and their adapters | `model`, `infrastructure` | `ports.ts`; the reference has no adapters, only stand-ins in its tests |
@@ -605,8 +606,9 @@ are Deprecated, since a published release holds them and they cannot be deleted.
 Payment Confirmed use it. **To refresh:** the Glossary, then the
 Architecture document.
 
-**Changed for D37:** Place Order holds Ordered Lines in the Domain Model and in the reference. The Event Model still says Order
-Line; it follows once Mapped From can go between the two (piece 4 of the brief).
+**Changed for D37:** Place Order holds Ordered Lines in the Domain Model and in the reference. The Event
+Model follows, and maps the lines from Place Order to Order to Order Placed. Its Events are otherwise not flat yet: the View
+needs to build Value Objects from flat Fields (the end of piece 4 in the brief).
 
 | Model | Change | Why |
 | --- | --- | --- |
@@ -640,7 +642,12 @@ Each is useful alone. The order puts the least certain part first.
 Complete the models of Ordering described in "The reference", then **write by hand the code CodeUp! should produce,** in
 this repository.
 
-**Written 2026-12-26,** in `reference/`; to be reviewed. Its README says what is where.
+**Written 2026-12-26,** in `reference/`, and reviewed by Vaughn the same day: good for what the models can say now. Its README
+says what is where. What is left, in this order:
+
+1. **The rest of piece 4 of the brief,** a Value Object from flat Fields. Then the Event Model's Events are made flat.
+2. **Functions in the Domain Model** (D40), piece 9 of the brief. Then Ordering's are declared.
+3. **The reference follows:** its types get those functions as methods, which call handlers.
 
 **Done when** its tests pass and Vaughn would accept the code in review. Everything later is measured against it.
 
@@ -688,11 +695,11 @@ Integration, the in-process bus, one broker adapter, and the import rule.
 
 **Done when** both contexts pass the same tests as a monolith and as two services.
 
-### Phase 5: operations, invariants, and constraints
+### Phase 5: invariants and constraints
 
-The missing part of `.ddml`, as properties in the Domain Model: an Aggregate's operations, its invariants, and
-constraints on a Field (range, pattern, length). `CodeElementProperties` in `element-properties.ts` is reserved for
-this. Phases 0 to 4 will show which of these scenarios cannot express, so design it then.
+What is still missing of `.ddml`, as properties in the Domain Model: an Aggregate's invariants, and constraints on a Field
+(range, pattern, length). Its functions moved earlier (D40). A generated method can then check the invariants before and
+after it calls the handler. Phases 0 to 4 will show which of these scenarios cannot express, so design it then.
 
 ### Phase 6: release
 

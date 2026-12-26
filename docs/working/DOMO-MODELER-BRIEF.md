@@ -1,8 +1,8 @@
 # Brief for the Domo Modeler session
 
-Eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 3, 6, and 8 are built.** Do pieces 4 and 7 before piece 2: the reference
-is waiting for 4, and people are running into 7 now. They are otherwise independent.
+Nine pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+numbers are given here. **Pieces 1, 3, 6, and 8 are built.** Do the rest of piece 4, then piece 9, then
+piece 2: the reference is waiting for 4 and 9. Pieces 5 and 7 are independent, and can be done at any time.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code, the assembler, and the readiness report are not part of this.
@@ -63,11 +63,11 @@ still there after a reload, for another member, and after a selected model is de
 
 **Done when** a new Field given the type `Id` has the ID Trait without a second step, and saves and reads back that way.
 
-## 4. Mapped From a Field inside another (D35)
+## 4. Mapped From a Field inside another (D35): built 2026-12-26, apart from one addition
 
 Events are flat, but Commands and Aggregates hold Value Objects. So Order Placed's `buyerId` comes from the `id` inside the
-Order's `buyer`. Today Mapped From names a whole Field, and `sameType` in `completeness.ts` reports the two types as an
-error, so a flat Event cannot say where its values come from.
+Order's `buyer`. Before this, Mapped From named a whole Field, and `sameType` in `completeness.ts` reported the two types as an
+error, so a flat Event could not say where its values come from.
 
 - Mapped From can name a Field within the source Field's type, such as `Order.buyer.id`, to any depth. It is stored by
   Field id at each step, so a rename follows.
@@ -81,6 +81,24 @@ error, so a flat Event cannot say where its values come from.
 
 **Done when,** in an Event Model with no completeness error, `buyerId: Id` maps from `Order.buyer.id`, and `orderLines` maps
 from Place Order to Order to Order Placed.
+
+**Tried on Ordering's Event Model, 2026-12-26.** The order lines work both ways and are now on dev. Making the five Events fully
+flat does not work yet, because of the next step.
+
+**Still to do: a Value Object from flat Fields.** Whatever receives a flat Event builds its own types. The Order Status View
+has `buyer: Buyer`, `orderNumber: OrderNumber`, and `total: Money`, but Order Placed would have `buyerId`, `orderNumber: string`,
+and `totalInCents`. Completeness reports each as two different types. Making the View flat too only moves the problem: Cancel
+Order's `orderNumber: OrderNumber` then comes from the screen's `string`.
+
+- A Field whose type is a structure can be made from **separate Fields of the source element,** one for each Field that the
+  structure needs: `buyer.id` from `OrderPlaced.buyerId`, and `total.cents` from `OrderPlaced.totalInCents`. A structure with
+  two Fields, such as a Money with a currency, takes two.
+- Today each `parts` source is inside the one Field that `mappedFrom.fieldId` names. Here each one names its own Field.
+- The rest is as for lists: likely sources are suggested, and each Field needs a source, a default, or the Derived or
+  Functional Trait.
+
+**Done when** all five of Ordering's Events are flat in its Event Model, the View and Cancel Order keep their Value Objects, and
+there is no completeness error.
 
 ## 5. Published Language docs: flat and rich contracts (D35)
 
@@ -177,3 +195,38 @@ instead of offering a choice.
 
 **Done when** a new Field on any of the four shows Read Only checked and fixed, with nothing stored for it, and one on an
 Aggregate or Entity can still be checked or not.
+
+## 9. Functions in the Domain Model (D40)
+
+A Value Object, Entity, or Aggregate can hold data in the model but not say what it can do. So the reference's `reach` and
+`hasReached` are plain functions in the user's code, when they belong to Order Status. `.ddml` could declare them: its Money has
+`Boolean greaterThan(Money money)`.
+
+- **Functions on those three only,** in their Properties, beside Fields. Each has:
+  - a name, unique on that element, ignoring case;
+  - parameters, in order, each with a name and a type;
+  - a return type, and an optional description.
+- **There is no body.** What a function does is the user's code.
+- **Types are chosen as a Field's are:** the same list, linked by `elementLogicalId`, with One, List, or Set. Share that part of
+  `ElementFieldsTable` instead of copying it. Traits, defaults, and Mapped From do not apply.
+- **No return type means that the function changes its own element.** Only an Entity or Aggregate can do that. On a Value Object,
+  which never changes, a missing return type is marked as a problem.
+- **An Aggregate's Commands are not functions.** They are Command elements already, so don't ask for them twice.
+- Stored as `elementProperties.functions`, with a stable `id` for each function and parameter, as Fields have. `enum-values.ts` and
+  `merge-properties.ts` show what adding `values` needed: reading, comparing, copying, and syncing.
+  `CodeElementProperties` was reserved for this; use it or remove it.
+- **Deploy it before any model uses it,** for the same reason as piece 8.
+- To decide there: whether the box shows functions, and how, since Fields may not be shown on it either.
+- To decide there: what Change Type (piece 7) does with functions, when the new type can't have them.
+- They are not sent to a Published Language, which describes data. `docs/user/12-domain-model.md` needs a section.
+
+**Done when** these can be declared in Ordering, and are saved, copied, exported, and read back unchanged, following a rename of
+any type they use:
+
+| Element | Function |
+| --- | --- |
+| Order Status | `hasReached(stage: Stage): boolean` |
+| Order Status | `reach(stage: Stage): OrderStatus` |
+| Order Line | `total(): Money` |
+| Money | `plus(other: Money): Money` |
+| Money | `times(quantity: int): Money` |

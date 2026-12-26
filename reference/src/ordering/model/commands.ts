@@ -7,7 +7,6 @@ import type { Buyer, Id, OrderedLine, OrderNumber } from './values'
 export class PlaceOrder extends Command {
   constructor(
     readonly buyer: Buyer,
-    // NOT YET IN THE MODELS: as in the Domain Model. The Event Model still says `OrderLine[]`.
     readonly orderLines: readonly OrderedLine[],
   ) {
     super()
