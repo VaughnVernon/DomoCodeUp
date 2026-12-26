@@ -1,0 +1,56 @@
+import { EntityActor, StorageException, type DocumentStore, type DomainEvent } from 'domo-tactical'
+
+/**
+ * The base of an Aggregate that stores its current state, and still emits Domain Events (D16).
+ *
+ * The state and its Events are saved in one write. Neither counts as having happened until that write succeeds.
+ *
+ * This belongs in `domo-tactical`, beside `EventSourcedEntity`. It is here until it is accepted there.
+ */
+export abstract class StoredStateEntity<STATE> extends EntityActor {
+  private current: STATE | undefined
+  private version = 0
+
+  protected constructor(
+    private readonly store: DocumentStore,
+    private readonly documentType: string,
+    private readonly documentId: string,
+  ) {
+    super()
+  }
+
+  /** The state as last saved; undefined until something is saved. */
+  protected state(): STATE | undefined {
+    return this.current
+  }
+
+  /** Runs before any other message, because the mailbox delivers in order. */
+  override async start(): Promise<void> {
+    await this.restore()
+  }
+
+  protected override async restore(): Promise<void> {
+    const read = await this.store.read<STATE>(this.documentId, this.documentType)
+    if (read.outcome.success && read.state !== null) {
+      this.current = read.state
+      this.version = read.stateVersion
+      return
+    }
+    if (!read.outcome.success && read.outcome.error.result !== 'NotFound') throw read.outcome.error
+    this.current = undefined
+    this.version = 0
+  }
+
+  /** Saves the next state with the Events that explain it. */
+  protected async save(next: STATE, events: DomainEvent[]): Promise<void> {
+    const written = await this.store.write(this.documentId, this.documentType, next, this.version + 1, events)
+    if (!written.outcome.success) {
+      const error: StorageException = written.outcome.error
+      // Something else saved first. Take its state, so that the caller's next try is judged against the truth.
+      if (error.result === 'ConcurrencyViolation') await this.restore()
+      throw error
+    }
+    this.current = next
+    this.version += 1
+  }
+}

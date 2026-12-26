@@ -1,0 +1,20 @@
+{
+  "name": "codeup-reference",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The code CodeUp! should generate for Harborline Goods' Ordering, written by hand",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "domo-actors": "1.2.4",
+    "domo-tactical": "0.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

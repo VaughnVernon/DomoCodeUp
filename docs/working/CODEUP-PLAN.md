@@ -5,9 +5,9 @@ as microservices.
 
 **Status:** planned (2026-12-24). Only the Aggregate groundwork is built (D6, D7). Decisions made are under "Decisions"; the rest are open.
 
-**Where the work is:** this repository holds the CLI, the generator, the Claude Code skill, the reference code and all
-CodeUp! documents. The DomoModeler repository holds the assembler, its endpoint, the readiness report, the keys and the
-editor changes. Paths such as `components/…`, `workers/…`, `scripts/…` and `docs/user/…` are in DomoModeler.
+**Where the work is:** this repository holds the CLI, the generator, the Claude Code skill, the reference code, and all
+CodeUp! documents. The DomoModeler repository holds the assembler, its endpoint, the readiness report, the keys, and the
+editor changes. Paths such as `components/…`, `workers/…`, `scripts/…`, and `docs/user/…` are in DomoModeler.
 
 This plan replaces the pipeline proposed in [`DomoCodeUp.md`](./DomoCodeUp.md). That
 document's central idea stands: the models carry intent and structure, and Claude with the project's conventions
@@ -24,22 +24,35 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D5** | The reference is **Ordering** at Harborline Goods, the sample business in the dev documentation organization. BIAN's Current Account is too complex to start with. See "The reference". | 2026-12-24 |
 | **D6** | EventStorming has an Aggregate element, after Entity in the toolbar's Model menu. It is for design level; a big-picture session has little use for it. Right-click Change Type offers it too. | 2026-12-24 |
 | **D7** | An Aggregate stays an Aggregate through the Context Map to the Domain Model, from EventStorming and Event Modeling, and back. What it contains stays in the Domain Model. | 2026-12-24 |
-| **D8** | The six Ordering Threads and their rejections are what the reference code has to do. See "The reference". Revised: it was five, with Confirm Order in place of Record Reservation and Record Payment. | 2026-12-25 |
+| **D8** | The five Ordering Commands and the Order Status View, with their rejections, are what the reference code has to do. See "The reference". Revised: Record Reservation and Record Payment replaced Confirm Order, and the View has five Threads (D24). | 2026-12-26 |
 | **D9** | CodeUp! has its own repository, `DomoCodeUp`, as CodeDig! does. | 2026-12-25 |
 | **D10** | The CLI holds the model data in memory and never writes it to disk. Claude Code works from the generated codebase and a small skill. See "What is disclosed". | 2026-12-25 |
 | **D11** | EventStorming has two kinds of swimlane: plain, and Subdomain. No Subdomain box may be inside a Subdomain swimlane. See "Subdomain swimlanes". | 2026-12-25 |
 | **D12** | A banner runs across the top of its swimlane by default, or up the left side with the existing Name position menu. | 2026-12-25 |
 | **D13** | Every Subdomain swimlane is a Thread, with no separate step to mark it. Plain swimlanes are organization only. | 2026-12-25 |
 | **D14** | EventStorming and Event Modeling are both sources of Threads, and the user selects the models CodeUp! uses. The selection and the other decisions are kept in Domo Modeler, at the Domain and Product levels; the CLI only reads them. See "Where decisions are kept". | 2026-12-25 |
-| **D15** | Decisions are made in the dashboard, in one CodeUp! dialog per Domain and one per Product, never inside a model. Selected models get a CodeUp! badge. See "Where decisions are kept". | 2026-12-25 |
+| **D15** | Decisions are made in the dashboard, never inside a model: a Product's defaults in a dialog, and a Domain's in its CodeUp! artifact (revised by D30). Selected models get a CodeUp! badge. See "Where decisions are kept". | 2026-12-25 |
 | **D16** | An Aggregate **stores its current state** by default, and still emits its Domain Events. Event sourced is the other choice, in the Product's and Domain's settings. The reference is stored state. See "Stored state". | 2026-12-25 |
 | **D17** | A Command that reaches two Aggregates **blocks** its Thread. It is not a warning. | 2026-12-25 |
 | **D18** | An order's stages are the live models' own: Placed, Reserved, Captured, Dispatched, Canceled. "Confirmed" is not a stage: it already means the shopper's own confirmation. | 2026-12-25 |
 | **D19** | Each context names its own fact. Shipping emits **Shipment Dispatched**; Ordering then emits **Order Dispatched**. No two contexts emit an Event of the same name. | 2026-12-25 |
 | **D20** | Money is an amount in cents, in US dollars, with no currency until the future. The models and the Published Language agree. | 2026-12-25 |
 | **D21** | **The domain model recognizes a repeated message,** not the edge of the context. A Value Object in the model's own language knows what has already been done, and a Command for it is ignored: nothing changes and no Event is emitted. In Ordering that is Order Status, which knows the stages reached. There is no deduplication or resequencing in adapters. | 2026-12-25 |
-| **D22** | An Order Line holds a **Product:** product id, description and price, from the Catalog Context, as they were when the Order was placed. The browser sends the product id and quantity only. | 2026-12-25 |
+| **D22** | An Order Line holds a **Product:** SKU, description, and price, from the Catalog Context, as they were when the Order was placed. The browser sends the SKU and quantity only. | 2026-12-25 |
 | **D23** | **In an Event Model, another context's Event has its own Thread in its own Subdomain,** just left of the Thread that listens for it. A Message Listener there receives it. The source's Thread may show only the Event, or outline how it comes about. | 2026-12-25 |
+| **D24** | **In an Event Model, a View is shown again just right of each Event that updates it,** in a Thread of its own, named for the View and the stage. It is one View, not several: CodeUp! joins its Threads by the View's `logicalId`, generates one projection, and takes each Thread's scenarios as its tests. This is for clarity, and is not required: one Thread that receives every Event means the same. | 2026-12-26 |
+| **D25** | **No payment is drawn while a line is back-ordered.** Billing authorizes the full amount first (Payment Authorized), which holds it without drawing it; it is captured once the back-ordered lines are ready to ship. What tells Ordering that they are is open question 9. | 2026-12-26 |
+| **D26** | **A refused Command returns its reason; it is not thrown.** `domo-actors` treats a throw as a fault, and suspends and restarts the actor. An ignored Command succeeds with no Events. | 2026-12-26 |
+| **D27** | **Enum** is a Domain Model element with a name and a list of values. A Field uses it as its type, by `logicalId`, as it does any element. It is a type and not a Trait: a Trait says how data is used, and has no name or values to give. A Published Language still publishes it as `string`. | 2026-12-26 |
+| **D28** | **A Field holds One, a List, or a Set** of its type. This replaces Array, and is never an element of its own. `[]` means List, so existing Fields keep their meaning. In text: `List<OrderLine>`, `Set<Stage>`. No collection holds a collection. A Published Language publishes a Set as an array. | 2026-12-26 |
+| **D29** | **CodeUp! never guesses.** What the models do not say is not generated; the readiness report names it instead, with a suggestion where it can, such as "this description seems to list fixed values". If generating the code would need a guess, a modeling feature is missing, and it must be built. | 2026-12-26 |
+| **D30** | **CodeUp! is an artifact in the dashboard,** one per Domain, with its own record, as a Published Language has. It holds each Bounded Context's choices, and later its readiness report. The defaults stay with the Product. Replaces the Domain's dialog in D15. | 2026-12-26 |
+| **D31** | **A Domain Event carries the individual Fields of the Command that caused it,** not the Aggregate as one Field. What the Aggregate itself decides is added. Order Placed therefore carries the buyer and the order lines from Place Order, and the order number and total from the Order. | 2026-12-26 |
+| **D32** | **Ordering holds no shipping address.** A user identity service has it, by the buyer's id. One address for each user is supported for now; later, a shopper could choose among several registered with their account. | 2026-12-26 |
+| **D33** | **A shopper may cancel or follow only their own order.** Cancel Order, Order Canceled, and the Order Status View carry the buyer. Anyone else is told "There is no such order", as for an order that does not exist. When Billing declines a payment, no shopper is asking, and the buyer is empty. | 2026-12-26 |
+| **D34** | **Id is a Field type,** like `string`, and choosing it checks the ID Trait. A Published Language publishes it as `string`. | 2026-12-26 |
+| **D35** | **Events are flat:** their own fields are scalars and strings, such as `buyerId`, and not data types to navigate, such as `buyer.id`. A Message Listener is then easier to write. Commands, Aggregates, and Value Objects stay as they are. The Published Language's docs show both designs, since both integrate equally well. A list of structures keeps one type, which is flat too: Order Line. The reference, the Domain Model, and the contract drafts follow this. The Event Model does once Mapped From can name a Field inside another. | 2026-12-26 |
+| **D36** | **A product is identified by its `sku`,** which is Harborline's own and assigned in the Catalog. A manufacturer's code can clash with another's, so it is never the identity. If products come in variations later, the Catalog can group their SKUs under a product id, and Ordering does not change. **An Order Number is any unique string,** such as a ULID or UUID, and nothing depends on its format. | 2026-12-26 |
 
 ### How it runs
 
@@ -49,7 +62,7 @@ codebase behind; Claude Code then works on that codebase.
 | Step | Where | What happens |
 | --- | --- | --- |
 | 1. Get the key | Domo Modeler, Account › Tools | Download the CLI and create a CodeUp! key (`dcu_…`). It is shown once; only its hash is stored |
-| 2. `domo-codeup generate` | The user's own terminal, not Claude Code | Asks for the key, fetches the specification into memory, writes the code, tests, manifest and skill, and exits |
+| 2. `domo-codeup generate` | The user's own terminal, not Claude Code | Asks for the key, fetches the specification into memory, writes the code, tests, manifest, and skill, and exits |
 | 3. `/codeup Place Order` | The user's own Claude Code, in the project | Claude reads the generated code, writes the behavior, and runs the tests |
 | 4. `domo-codeup verify` | Anywhere, including by Claude | Checks that no generated file was altered. Needs no key and no network |
 
@@ -73,30 +86,30 @@ the generated codebase, which carries what the code itself needs and no more:
 
 | In the codebase, so Claude can read it | How it appears |
 | --- | --- |
-| Names of the context, Aggregates, Commands, Events, Views and Fields | Type, member and file names |
+| Names of the context, Aggregates, Commands, Events, Views, and Fields | Type, member, and file names |
 | Field types and traits; values that are fixed or defaulted | Types and code |
 | Scenarios, with their example values and rejection reasons | The tests |
 | Which Event leads to which Command | Policy and Automation skeletons |
 | Description and Specification text of a generated element | Comments on that element. A rule that no scenario covers has nowhere else to go |
-| Model element ids, names and hashes | `codeup.json`, which is what makes a rename a rename |
+| Model element ids, names, and hashes | `codeup.json`, which is what makes a rename a rename |
 
 **Not in the codebase:** the specification, the diagrams and their layout, contexts that were not generated (except a
 name or contract this one integrates with), ADR and Glossary documents, tags, comments, people, and the Domo key.
 
 - **Claude Code sends what it reads** to Anthropic or the customer's cloud provider, under the customer's account. So the
-  names, Fields, scenarios and comments above are disclosed to that provider. This is inherent in having Claude write
+  names, Fields, scenarios, and comments above are disclosed to that provider. This is inherent in having Claude write
   the code, and is no more than any codebase it works on.
 - **Domo never receives** the customer's source code, prompts, or Claude credentials.
 - **Without Claude:** stop after step 2 and write the behavior by hand. Nothing goes to Claude.
-- **The account matters.** Team, Enterprise and API data is not used for training unless the customer opts in; on Free,
-  Pro, Max and Ultra it is when that setting is on ([Data usage](https://code.claude.com/docs/en/data-usage), read
+- **The account matters.** Team, Enterprise, and API data is not used for training unless the customer opts in; on Free,
+  Pro, Max, and Ultra it is when that setting is on ([Data usage](https://code.claude.com/docs/en/data-usage), read
   2026-12-25). The user documentation recommends a commercial account.
 
 ## What changed since the first documents
 
 | Then | Now |
 | --- | --- |
-| The Domain Model is a placeholder | It exists, with containment rules, relationships and sync with a Context Map |
+| The Domain Model is a placeholder | It exists, with containment rules, relationships, and sync with a Context Map |
 | Attributes live in `node.data.metamodel` | Retired. Attributes are `elementProperties.fields` (`components/shared/model/element-fields.ts`): type, traits, Mapped From, origin |
 | No behavior beyond names | Event Modeling: Threads, Given/When/Then scenarios with rejections, a completeness check |
 | Contracts are a future idea | Published Languages: versioned schemas, compatibility rules, type generators for nine languages |
@@ -140,7 +153,7 @@ carry behavior:
 
 - The Context Map's behavior model is lists of named entries with their properties. It has no arrows.
 - An Aggregate arrives as one (D7), but not what it contains, nor the Commands it handles.
-- Specifications, Command Handlers and Application Services do not sync, by design (`event-modeling/model/sync-source.ts`).
+- Specifications, Command Handlers, and Application Services do not sync, by design (`event-modeling/model/sync-source.ts`).
 - A seeded Domain Model starts with no relationships (`seed-from-context.ts` returns `edges: []`).
 
 That is right for those models. It means CodeUp! reads the Event Model or EventStorming directly and joins it to the
@@ -160,30 +173,32 @@ any code is written.
 - A context uses the Product's default unless its Domain says otherwise.
 - Linked models are suggested, and the user can change the selection. A selected model needs no link to the Context Map:
   elements that share no `logicalId` are matched by name, and the user confirms the matches.
-- `codeup.json` records what was used: the decisions, the models and their hashes. It is a record, not a place to
+- `codeup.json` records what was used: the decisions, the models, and their hashes. It is a record, not a place to
   decide.
 - What concerns one machine or one run, such as the output folder, stays with the CLI.
 
-**Storage, suggested:** separate records that belong to a Product or a Domain, in the tenant database. Not columns on
+**Storage (D30):** separate records that belong to a Product or a Domain, in the tenant database. Not columns on
 `products` and `domains`, and not a new model type. Published Languages already work this way: a record owned by a
 Domain, with its source models in a table of their own.
 
 | Record | Belongs to | Holds |
 | --- | --- | --- |
 | Product settings | A Product, at most one | The defaults |
-| Context settings | A Domain, one per Bounded Context, by the context's `logicalId` | Whether to generate it, the Domain Model, the Published Language, and what differs from the defaults |
+| CodeUp! artifact | A Domain, at most one | Its name, and the Context Map its contexts come from |
+| Context settings | The artifact, one per Bounded Context, by the context's `logicalId` | Whether to generate it, the Domain Model, the Published Language, and what differs from the defaults |
 | Context sources | Context settings, one per model | A model that supplies Threads |
 
 No record means nothing has been decided yet, so existing Products and Domains need no change.
 
 ### How the user sets them
 
-In the dashboard, never inside a model (D15). The **⋯** menus of a Product and of a Domain each get **CodeUp!…**, for
-whoever can edit that Product or Domain. Saving writes the records above and nothing in any model.
+In the dashboard, never inside a model (D15). Whoever can edit a Domain can add and change its CodeUp! artifact, and
+whoever can edit a Product can change its defaults. Saving writes the records above and nothing in any model.
 
-**The Product's dialog** has the three defaults: language, monolith or services, event sourced or stored state.
+**The Product's dialog,** from its **⋯** menu, has the three defaults: language, monolith or services, event sourced or stored state.
 
-**The Domain's dialog** covers every Bounded Context at once:
+**The Domain's artifact** is listed in the dashboard with the Domain's models and Published Languages. Opening it shows
+every Bounded Context at once:
 
 ```
 CodeUp! for Ordering                       Context Map: [Ordering Map ▾]
@@ -197,13 +212,13 @@ Generate  Bounded Context   Threads from                    Domain Model      Pu
 
 - The rows come from the Context Map. A Domain with several has them to choose from.
 - Linked models are already selected, for each context they have something for. For a fully linked Domain, the user
-  opens the dialog, checks it and saves.
+  adds the artifact, checks it, and saves.
 - The user changes what is wrong or missing, such as adding an unlinked Event Model.
 - A context can also differ here from the Product's event sourced or stored state default.
 - Later, the readiness report shows beside each context: "Ready", or how many things are missing.
 
 **The badge:** each selected model's row in the dashboard has a small CodeUp! badge. Hovering lists the contexts that use
-the model, and clicking opens the Domain's dialog. It shows the selection and is not a switch, since one EventStorming
+the model, and clicking opens the Domain's artifact. It shows the selection and is not a switch, since one EventStorming
 can supply several contexts and the choice has to say which.
 
 ## Threads in EventStorming
@@ -231,13 +246,13 @@ is a menu, as Model and Control are:
 | | Plain swimlane | Subdomain swimlane |
 | --- | --- | --- |
 | **Icon** | Today's swimlane icon | The Subdomain icon, in its green |
-| **Banner** | Solid white, with the name | The same, and Event Modeling's Subdomain heading: icon, name and type |
+| **Banner** | Solid white, with the name | The same, and Event Modeling's Subdomain heading: icon, name, and type |
 | **Subdomain boxes inside** | Yes, as today | No. The lane is the Subdomain |
 | **Sync with the Context Map** | Only through the boxes in it, as today | Its elements belong to that Subdomain's Bounded Context |
 | **To CodeUp!** | Organization only | A Thread |
 
 - Neighboring lanes in the same Subdomain share one heading, as Threads do.
-- The menu sets the starting point. A lane's Subdomain can be added, changed or removed later. Adding one to a lane that
+- The menu sets the starting point. A lane's Subdomain can be added, changed, or removed later. Adding one to a lane that
   holds boxes is refused, with the reason.
 - Both kinds have the banner across the top, or turned up the left side (D12).
 - Flow has the same two kinds, with the same banners. Its Subdomain boxes are Domain Boundaries of kind Subdomain. A lane
@@ -264,7 +279,7 @@ What it does:
 
 A Subdomain swimlane is a Thread:
 
-- It has a status, scenarios and the completeness check.
+- It has a status, scenarios, and the completeness check.
 - **No arrow crosses into or out of a Thread.** Drawing one offers a pair of reference points instead.
 - Existing models keep their arrows. Giving a swimlane a Subdomain lists the arrows that cross it and offers to convert
   them.
@@ -365,7 +380,7 @@ interface ContextSpecification {
   views: ViewSpec[]               // fields, and the events each is projected from
   policies: PolicySpec[]          // event → command
   automations: AutomationSpec[]   // processor, message listener, process manager, saga
-  threads: ThreadSpec[]           // from either model: its name, elements and scenarios
+  threads: ThreadSpec[]           // from either model: its name, elements, and scenarios
   integrations: IntegrationSpec[] // the other context, the relationship, the contract
 }
 ```
@@ -415,12 +430,12 @@ What D16 means for the generated code (`domo-tactical` 0.5.1, read 2026-12-25):
 
 - **Events are still the output.** Accepting a Command changes the state and emits the Events. Both are saved in one write:
   `DocumentStore.write(id, type, state, version, sources)` takes them together and checks the version. Policies,
-  Views and Published Language contracts work the same as when event sourced.
+  Views, and Published Language contracts work the same as when event sourced.
 - **Given cannot replay events,** since the Aggregate has nothing that applies them. The test sends the Commands that
   lead to the Given events instead, and an event from another context goes to its Policy. The readiness report blocks a
   scenario whose Given event no Command or Policy in the context produces.
 - **A Command's scenario with an empty Then, and not Rejected, means "ignored"** (D21): the test expects no Events, no
-  error and unchanged state. The editor has no words for this yet; the scenario's name says it.
+  error, and unchanged state. The editor has no words for this yet; the scenario's name says it.
 - **`domo-tactical` has no base class for this.** It has `EventSourcedEntity` and `CommandSourcedEntity`; `EntityActor`
   leaves restoring to the class that extends it. The reference includes a small one. Once accepted, it belongs in
   `domo-tactical`, so that generated projects do not each carry a copy.
@@ -431,13 +446,13 @@ A short Claude Code skill, written by the CLI, says that this is a CodeUp! codeb
 are hand-owned, the conventions, and how to run the tests. It holds no model data. It takes one Thread at a time:
 
 1. Read the Thread's generated code and tests, and the code already there.
-2. Write the command handling, state changes and projections in the hand-owned files.
+2. Write the command handling, state changes, and projections in the hand-owned files.
 3. Run the Thread's tests and repeat until they pass.
 
 **It may not edit a generated test or type to make a test pass.** The CLI checks the hashes of generated files
 afterward. A test that seems wrong is reported as a question about the model.
 
-### 5. Files, ownership and the manifest
+### 5. Files, ownership, and the manifest
 
 | | Generated | Hand-owned |
 | --- | --- | --- |
@@ -446,7 +461,7 @@ afterward. A test that seems wrong is reported as a question about the model.
 
 There are no protected regions or markers inside files. Generated files live under their own directory.
 
-`codeup.json`, committed with the code, maps each `logicalId` to its files, symbols and content hashes, and records
+`codeup.json`, committed with the code, maps each `logicalId` to its files, symbols, and content hashes, and records
 the hash of the specification it came from. It is what makes a rename a rename: the next run knows `OrderPlaced` became
 `OrderAccepted`, updates the generated files, and lists the hand-owned places that still use the old name.
 
@@ -492,14 +507,14 @@ edited; the seeding script is out of date):
 
 | Model | Holds | Missing for CodeUp! |
 | --- | --- | --- |
-| **EventStorming,** Order Fulfillment Flow EventStorming | The timeline in Subdomain boxes, with an Order Aggregate and almost no arrows | It is big picture: no Threads, Views or Fields |
-| **EventStorming,** Order Fulfillment Flow Lanes | Plain lanes User, Application and Processing, with two mockups and two Views joined by arrows. One Event has no name | It is an Event Model turned sideways, so its lanes are not Threads |
+| **EventStorming,** Order Fulfillment Flow EventStorming | The timeline in Subdomain boxes, with an Order Aggregate and almost no arrows | It is big picture: no Threads, Views, or Fields |
+| **EventStorming,** Order Fulfillment Flow Lanes | Plain lanes User, Application, and Processing, with two mockups and two Views joined by arrows. One Event has no name | It is an Event Model turned sideways, so its lanes are not Threads |
 | **Context Map** | The five contexts, their Subdomains and relationships. Linked to the Domain Model | |
-| **Domain Model** | Order containing Order Line, Order Status and Shipping Address; Money; four Events; a Policy; a repository. Every one has a purpose and definition | Fields, the Commands, and the Events of two Threads |
-| **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft. For D22, drafts of Product 1.0.0, and of Order Line, Order and Order Placed 2.0.0 |
+| **Domain Model** | Order containing Order Line, Order Status, and (until D32) Shipping Address; Money; four Events; a Policy; a repository. Every one has a purpose and definition | Fields, the Commands, and the Events of two Threads |
+| **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line, and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft. For D22, drafts of Product 1.0.0, and of Order Line, Order, and Order Placed 2.0.0 |
 | **Hexagonal,** Ordering Slice | Orders Resource, Orders, Order, Order Repository, PostgreSQL | The reference follows this one (D16) |
 | **ADR Log, Glossary** | Three decisions; every Domain Model term | |
-| **Event Model,** Ordering Event Model | Ordering's six Threads, with Fields, Mapped From and 22 scenarios with example values; and four more that hold the Events of Inventory, Billing and Shipping (D23). Made 2026-12-25; to be reviewed | |
+| **Event Model,** Ordering Event Model | Fourteen Threads: Ordering's five Commands; View Order Status after each of their Events (D24); and four that hold the Events of Inventory, Billing, and Shipping (D23). With Fields, Mapped From, and 23 scenarios with example values. Made 2026-12-25; approved 2026-12-26 | |
 | **Domain Story,** Ordering Domain Story | Ten sentences, from placing an order to following its status. Made 2026-12-25; to be reviewed | |
 
 **The Threads** (D8):
@@ -510,8 +525,8 @@ edited; the seeding script is out of date):
 | Record Reservation | Record Reservation → Reservation Recorded, from Inventory's Stock Reserved | Reserved. Reserved with some lines back-ordered. Rejected: already canceled. Ignored: already reserved, even once canceled |
 | Record Payment | Record Payment → Payment Recorded, from Billing's Payment Captured | Captured. Rejected: not yet reserved; already canceled. Ignored: already captured |
 | Record Dispatch | Record Dispatch → Order Dispatched, from Shipping's Shipment Dispatched | Dispatched. Rejected: payment not yet captured. Ignored: already dispatched |
-| Cancel Order | Cancel Order → Order Canceled, by the Shopper, or from Billing's Payment Declined | Canceled. Rejected: already dispatched. Ignored: already canceled |
-| View Order Status | The View, from the five Events | One for each stage |
+| Cancel Order | Cancel Order → Order Canceled, by the Shopper, or from Billing's Payment Declined | Canceled. Rejected: someone else's order; already dispatched. Ignored: already canceled |
+| View Order Status: Placed, Reserved, Captured, Dispatched, Canceled | The one View, after each of the five Events (D24) | One in each Thread, for its stage |
 
 - **Another context's Event arrives through a Message Listener,** which translates it into Ordering's Command. It was a
   Policy here before; Event Modeling expects a Command to come from a screen or an Automation. The Event is in its own
@@ -543,32 +558,41 @@ The Glossary is refreshed from the Domain Model. Ordering has its own copy of th
 Architecture*, because an Architecture document draws only on models in its own Domain. The two are the same today and
 have to be kept in step by hand.
 
-**Still to do:** publish the six draft contracts in the Ordering PL; refresh the Architecture document once the image
-capture fix is deployed; and, once the Event Model is reviewed, add its Commands to the Domain Model.
+**Still to do:** publish four draft contracts in the Ordering PL, Order Line first, then the three Events, all
+2.0.0 (not the older drafts: Buyer 0.1.0, Order 2.0.0, and Order Canceled and Order Dispatched 1.1.0); refresh the Architecture document once the image
+capture fix is deployed. The Event Model is approved, and its five Commands are in the Domain Model (2026-12-26).
 
 **Changed for D21 and D22:** Order Line has a Product in place of its own description and price; Order Status has the
 stages reached. The Published Language follows in drafts: a Product contract, Order Line holding it, and Order without
-`reference` and `description`. Order Placed 2.0.0 names Order 2.0.0, and Order names Order Line 2.0.0, so that a
-consumer cannot be given the new shape under an old version.
+`reference` and `description`. Order Placed 2.0.0 names Order Line 2.0.0, so that a consumer cannot be given the new shape
+under an old version.
+
+**Changed for D31 to D33** (2026-12-26): Buyer and Order Number are Value Objects in the Domain Model, and Shipping Address is
+gone from both models. The Order Placed 2.0.0 draft has the order number, buyer, order lines, and total. **For D35 and
+D36:** the Domain Model's Events are flat, with a Record, Ordered Line, for their lines. Order Line and the three Events have
+flat 2.0.0 drafts. The Product draft is deleted. Buyer, Money, Order, Order Number, Order Status, and Shipping Address 1.0.0
+are Deprecated, since a published release holds them and they cannot be deleted. Id stays Published while Payment Captured and
+Payment Confirmed use it. **To refresh:** the Glossary, then the
+Architecture document.
 
 | Model | Change | Why |
 | --- | --- | --- |
 | **Domain Model,** Order Dispatched | Move it into the Ordering Context. "Emitted by Ordering when Shipping reports that the shipment has left" in place of "Emitted by Shipping" | D19 |
-| **Domain Model** | Add Shipment Dispatched, Stock Reserved and Payment Declined outside the context, beside Payment Captured. Add Reservation Recorded and Payment Recorded inside it | D8 |
-| **Domain Model** | Add Fields to Order, Order Line, the values and the Events | A Field with no type blocks a Thread |
+| **Domain Model** | Add Shipment Dispatched, Stock Reserved, and Payment Declined outside the context, beside Payment Captured. Add Reservation Recorded and Payment Recorded inside it | D8 |
+| **Domain Model** | Add Fields to Order, Order Line, the values, and the Events | A Field with no type blocks a Thread |
 | **Domain Model,** Order Canceled | None to the definition: it already says that others react to it | |
 | **Glossary** | Regenerate it from the Domain Model, then correct the introduction: "`Order Dispatched` event is owned by **Shipping**" | D19 |
 | **Architecture document** | Regenerate its glossary section, which copies the same text | D19 |
 | **EventStorming,** both | Order Shipped becomes Shipment Dispatched, in Shipping | D19 |
 | **Ordering PL** | Order Canceled and Order Dispatched have a 1.1.0 draft with the Domain Model's Fields: namespace, occurred on, order number, and the reason or the shipment id. The Domain Model gained `namespace` on both, to match Order Placed. Payment Captured and Payment Confirmed are there to show that Ordering depends on them. **Open:** how to show that; see "Open questions" | Contracts belong to the context that emits them |
 | **Ordering Service Architecture** | PostgreSQL in place of KurrentDB, which is for event sourcing. Events reach Ordering through the `harborline` topic and an events subscriber, in place of a KurrentDB stream. Order Filled becomes Order Dispatched | D16, D19 |
-| **Architecture Overview,** Flow | Reserve stock before capturing payment. Rename Order Shipped to Shipment Dispatched. Add Stock Reserved, Payment Captured and Shipment Dispatched returning to Ordering | ADR-0001, D8, D19 |
+| **Architecture Overview,** Flow | Reserve stock before capturing payment. Rename Order Shipped to Shipment Dispatched. Add Stock Reserved, Payment Captured, and Shipment Dispatched returning to Ordering | ADR-0001, D8, D19 |
 | **Architecture Overview,** Cloud | Add a line from Harborline Events to the Ordering Service | Ordering has to hear from the others |
 
 - **The Flow's script is corrected too,** `scripts/seed-harborline-tidy-models.mjs`, which replaces the model each time it
   runs. Its Cloud still has the arrow at one end only.
 - **The database is PostgreSQL** (Vaughn, 2026-12-25), in Ordering Slice and Ordering Service Architecture; the Cloud's
-  relational Orders DB agrees. The C4 model, Orders Processor Flow and the architecture document now say PostgreSQL too.
+  relational Orders DB agrees. The C4 model, Orders Processor Flow, and the architecture document now say PostgreSQL too.
   All fit stored state, and the domain code is the same for each. The reference tests use the in-memory store.
 
 ⚠️ The documentation's screenshots come from this organization. New models are added beside the existing ones, and
@@ -583,12 +607,15 @@ Each is useful alone. The order puts the least certain part first.
 Complete the models of Ordering described in "The reference", then **write by hand the code CodeUp! should produce,** in
 this repository.
 
+**Written 2026-12-26,** in `reference/`; to be reviewed. Its README says what is where.
+
 **Done when** its tests pass and Vaughn would accept the code in review. Everything later is measured against it.
 
 ### Phase 1: assemble and report
 
-The CodeUp! dialogs, their records and the badge ("Where decisions are kept"), then the assembler, the endpoint, and the
-readiness report, all in Domo Modeler. The dialogs come first, because the assembler reads what they save. No CLI and no
+The CodeUp! artifact, the Product's defaults, their records, and the badge ("Where decisions are kept"), then the assembler, the endpoint, and the
+readiness report, all in Domo Modeler. These come first, because the assembler reads what they save. They and the
+Enum, List, and Set (D27, D28) are described for the Domo Modeler session in `DOMO-MODELER-BRIEF.md`. No CLI and no
 code generation.
 
 Includes one fix that stands alone: **Published Language sync reads the Fields table.** Today it reads only
@@ -605,7 +632,7 @@ generate code:
   to other models. Event Modeling's scenario and completeness code is generalized, not copied.
   **Done when** the reference, modeled again in EventStorming, assembles to the same Threads.
 
-**Done when** the reference assembles with no gaps, and removing any one scenario, Field or link is reported.
+**Done when** the reference assembles with no gaps, and removing any one scenario, Field, or link is reported.
 
 ### Phase 2: the CLI and rule-based generation
 
@@ -628,7 +655,7 @@ Integration, the in-process bus, one broker adapter, and the import rule.
 
 **Done when** both contexts pass the same tests as a monolith and as two services.
 
-### Phase 5: operations, invariants and constraints
+### Phase 5: operations, invariants, and constraints
 
 The missing part of `.ddml`, as properties in the Domain Model: an Aggregate's operations, its invariants, and
 constraints on a Field (range, pattern, length). `CodeElementProperties` in `element-properties.ts` is reserved for
@@ -642,7 +669,7 @@ before it ships (`PLAN-POLICIES.md` §9.2).
 
 ### Phase 7: afterward, in no set order
 
-- **Java and C#.** A target is a set of templates, conventions and one reference context.
+- **Java and C#.** A target is a set of templates, conventions, and one reference context.
 - **Drift.** Compare the manifest with the code. CodeDig! can supply the code side for Java and C#; it mints ids from
   source identity, so the manifest is what connects them to a model's `logicalId`.
 - **Architecture links,** so Hexagonal and C4 models join by identity instead of by choice.
@@ -652,7 +679,7 @@ before it ships (`PLAN-POLICIES.md` §9.2).
 
 - The endpoint authenticates every request and checks access to **each** model it assembles. A model the user cannot
   view is named as missing, and its content is not included.
-- Model text is untrusted input to Claude. It reaches Claude as names, tests and comments in the
+- Model text is untrusted input to Claude. It reaches Claude as names, tests, and comments in the
   code, and the skill says to treat those as data.
 - Generated paths and identifiers come from model names, so they are sanitized, and the CLI refuses to write outside
   the project directory.
@@ -696,7 +723,27 @@ before it ships (`PLAN-POLICIES.md` §9.2).
      subscriber;
    - how this agrees with the Context Map's relationships, such as Conformist and Anticorruption Layer;
    - whether Billing has both Events, or Payment Confirmed is another name for Payment Captured.
-7. **How do the published Order and Order Line follow D22?** Settled 2026-12-25: Product 1.0.0, and Order Line, Order and
+7. **How do the published Order and Order Line follow D22?** Replaced by D35. Settled first on 2026-12-25: Product 1.0.0, and Order Line, Order, and
    Order Placed 2.0.0, in draft.
-8. **How does Shipping learn the shipping address?** Open. The Domain Model's Order has one, marked Secure, but the
-   published Order has none, so nothing tells Shipping where to send the order.
+8. **How does Shipping learn the shipping address?** Settled 2026-12-26 by D32: it asks the user identity service, by the
+   buyer's id, which Order Placed publishes. That service is only pretended for now: a stand-in that answers with one of 5
+   to 10 fake addresses, chosen at random. It is built with Shipping, which is what calls it (Phase 4).
+9. **What happens when a back-ordered line becomes ready to ship?** Open; it follows from D25. Nothing in the models says
+   that it is, so today such an order stays Reserved and is never captured or dispatched. A second Stock Reserved would
+   be ignored, since the order has already reached Reserved (D21). To settle: the Event that says so, and whether the
+   lines in stock ship first, which is ADR-0003 (still only proposed).
+10. **What the reference code found missing in the models.** Open:
+    - No rule says that a quantity is at least one. A negative quantity would lower the total, so the code refuses it;
+      the Event Model needs the scenario.
+    - No scenario covers a dispatch reported for a canceled order. The code refuses it.
+    - A scenario compares Events only, so it cannot see a change that no Event shows.
+    - What a Policy asks of another context is only prose, so its port is written by hand. A Command in that context's
+      Thread, beside the Event already there, would say it.
+    - The rest is in `reference/README.md`, under "What the models do not say yet".
+11. **What `domo-tactical` and `domo-actors` need.** Open:
+    - `StoredStateEntity`, now in `reference/`;
+    - a reader for the Events that the document store saves with the state (`document_sources`), so that none is lost
+      between saving and delivery;
+    - `domo-actors`: after `stage().close()`, the root supervisor is not created again, so an actor that faults later
+      stays suspended.
+12. **What identifies a product, and what is `pimId`?** Settled 2026-12-26 by D36: `sku`, and `pimId` is gone.
