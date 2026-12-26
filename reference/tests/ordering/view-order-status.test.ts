@@ -8,9 +8,9 @@ import {
   PaymentRecorded,
   ReservationRecorded,
   type OrderEvent,
-} from '../../../src/ordering/generated/events'
-import type { OrderStatusView } from '../../../src/ordering/generated/views'
-import { project } from '../../../src/ordering/model/order-status-view'
+} from '../../src/ordering/model/events'
+import type { OrderStatusView } from '../../src/ordering/model/views'
+import { OrderStatusViewHandler } from '../../src/ordering/model/handlers/OrderStatusViewHandler'
 import { buyer, orderNumber, orderedLines } from './examples'
 
 const { value } = orderNumber
@@ -21,7 +21,7 @@ const paid = new PaymentRecorded(value, 'payment-1')
 const dispatched = new OrderDispatched(value, 'shipment-1')
 const canceled = new OrderCanceled(value, buyer.id, 'Changed my mind')
 
-const after = (...events: OrderEvent[]) => events.reduce<OrderStatusView | undefined>(project, undefined)
+const after = (...events: OrderEvent[]) => events.reduce<OrderStatusView | undefined>(OrderStatusViewHandler.handle, undefined)
 const common = { orderNumber, buyer, total, placedOn: placed.occurredOn, backOrderedLines: [] }
 
 // One View, in five Threads of the Event Model.

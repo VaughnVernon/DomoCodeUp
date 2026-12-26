@@ -19,9 +19,12 @@ export abstract class StoredStateEntity<STATE> extends EntityActor {
     super()
   }
 
-  /** The state as last saved; undefined until something is saved. */
+  /**
+   * A copy of the state as last saved; undefined until something is saved. A handler may change the copy freely:
+   * nothing it does counts until `save`.
+   */
   protected state(): STATE | undefined {
-    return this.current
+    return structuredClone(this.current)
   }
 
   /** Runs before any other message, because the mailbox delivers in order. */

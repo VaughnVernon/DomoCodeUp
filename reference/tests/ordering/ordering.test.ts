@@ -1,12 +1,12 @@
 import { stage } from 'domo-actors'
 import { InMemoryDocumentStore, type DocumentStore } from 'domo-tactical'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CancelOrder } from '../../src/ordering/generated/commands'
-import type { PublishedEvent } from '../../src/ordering/generated/published-language'
-import type { OrderFields, OrderNumberFields } from '../../src/ordering/generated/values'
+import { CancelOrder } from '../../src/ordering/model/commands'
+import type { PublishedEvent } from '../../src/ordering/contracts/published-language'
+import type { OrderState, OrderNumber } from '../../src/ordering/model/values'
 import { ordering } from '../../src/ordering/ordering'
 import { DocumentOrderRepository } from '../../src/ordering/infrastructure/DocumentOrderRepository'
-import { buyer, orderLines } from './generated/examples'
+import { buyer, orderLines } from './examples'
 
 /** Ordering as a whole, with stand-ins for the other contexts. */
 describe('Ordering', () => {
@@ -43,7 +43,7 @@ describe('Ordering', () => {
       { sku: 'tote-bag', quantity: 2 },
     ],
   }
-  const place = async (): Promise<OrderNumberFields> => {
+  const place = async (): Promise<OrderNumber> => {
     const placed = await context.orders.placeOrder(buyer, request)
     if (placed.isFailure()) throw new Error(placed.error.reason)
     return placed.value
@@ -60,7 +60,7 @@ describe('Ordering', () => {
     await listeners.paymentCaptured.receive({ orderNumber, paymentId: 'p-1' })
     await listeners.shipmentDispatched.receive({ orderNumber, shipmentId: 's-1' })
 
-    expect(await orders.statusOf(buyer, orderNumber)).toMatchObject({ status: 'Dispatched', shipmentId: 's-1', total: { cents: 4827 } })
+    expect(await orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Dispatched', shipmentId: 's-1', total: { cents: 4827 } })
     expect(published.map(({ type, version }) => `${type} ${version}`)).toEqual(['OrderPlaced 2.0.0', 'OrderDispatched 2.0.0'])
     expect(undelivered).not.toHaveBeenCalled()
   })
@@ -74,7 +74,7 @@ describe('Ordering', () => {
 
   it('marks a back-ordered line on the Order, and draws no payment for it yet', async () => {
     const orderNumber = await place()
-    const stored = async () => (await store.read<OrderFields>(orderNumber.value, 'Order')).state!.orderLines
+    const stored = async () => (await store.read<OrderState>(orderNumber.value, 'Order')).state!.orderLines
     const [book, toteBag] = structuredClone(await stored())
 
     await context.listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1', backOrderedLines: [toteBag!.id] })
@@ -87,7 +87,7 @@ describe('Ordering', () => {
   it('cancels when the payment is declined', async () => {
     const orderNumber = await place()
     await context.listeners.paymentDeclined.receive({ orderNumber, reason: 'Payment declined' })
-    expect(await context.orders.statusOf(buyer, orderNumber)).toMatchObject({ status: 'Canceled', canceledBecause: 'Payment declined' })
+    expect(await context.orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Canceled', canceledBecause: 'Payment declined' })
   })
 
   it("shows and cancels an order only for the shopper who placed it", async () => {
@@ -98,8 +98,8 @@ describe('Ordering', () => {
 
     expect(refused.isFailure() && refused.error.reason).toBe('There is no such order.')
     expect(unknown.isFailure() && unknown.error.reason).toBe('There is no such order.')
-    expect(await context.orders.statusOf(other, orderNumber)).toBeUndefined()
-    expect(await context.orders.statusOf(buyer, orderNumber)).toMatchObject({ status: 'Placed' })
+    expect(await context.orders.viewOrderStatus(other, orderNumber)).toBeUndefined()
+    expect(await context.orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Placed' })
   })
 
   it('does not reveal that the order of someone else is already canceled', async () => {
@@ -132,7 +132,7 @@ describe('Ordering', () => {
     inventory.reserve.mockRejectedValueOnce(new Error('Inventory is down'))
     const orderNumber = await place()
     expect(undelivered).toHaveBeenCalledOnce()
-    expect(await context.orders.statusOf(buyer, orderNumber)).toMatchObject({ status: 'Placed' })
+    expect(await context.orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Placed' })
   })
 
   it('restores an Order from its stored state', async () => {
@@ -155,5 +155,21 @@ describe('Ordering', () => {
     await expect(here.cancelOrder(cancel)).rejects.toThrow('Version conflict')
     const again = await here.cancelOrder(cancel)
     expect(again.isSuccess() && again.value).toEqual([])
+  })
+
+  it('leaves an Order as it was when it cannot be saved', async () => {
+    const orderNumber = await place()
+    let down = true
+    const failing = new Proxy(store, {
+      get: (target, name) =>
+        name === 'write' && down ? () => Promise.reject(new Error('The store is down')) : Reflect.get(target, name).bind(target),
+    })
+    const order = await new DocumentOrderRepository(failing).orderOf(orderNumber)
+    const cancel = new CancelOrder(orderNumber, buyer, 'x')
+
+    await expect(order.cancelOrder(cancel)).rejects.toThrow('The store is down')
+    down = false
+    const again = await order.cancelOrder(cancel)
+    expect(again.isSuccess() && again.value).toHaveLength(1)
   })
 })

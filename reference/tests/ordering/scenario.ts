@@ -3,11 +3,11 @@
 import { stage } from 'domo-actors'
 import { InMemoryDocumentStore, type DocumentStore, type DomainEvent } from 'domo-tactical'
 import { afterAll, beforeEach, expect } from 'vitest'
-import { CancelOrder, PlaceOrder, RecordDispatch, RecordPayment, RecordReservation } from '../../../src/ordering/generated/commands'
-import type { OrderEvent } from '../../../src/ordering/generated/events'
-import type { Decision, Order } from '../../../src/ordering/generated/Order'
-import type { OrderFields } from '../../../src/ordering/generated/values'
-import { DocumentOrderRepository } from '../../../src/ordering/infrastructure/DocumentOrderRepository'
+import { CancelOrder, PlaceOrder, RecordDispatch, RecordPayment, RecordReservation } from '../../src/ordering/model/commands'
+import type { OrderEvent } from '../../src/ordering/model/events'
+import type { Decision, Order } from '../../src/ordering/model/Order'
+import type { OrderState } from '../../src/ordering/model/values'
+import { DocumentOrderRepository } from '../../src/ordering/infrastructure/DocumentOrderRepository'
 import { cancelOrder, orderNumber, placeOrder, recordDispatch, recordPayment, recordReservation } from './examples'
 
 type Command = PlaceOrder | RecordReservation | RecordPayment | RecordDispatch | CancelOrder
@@ -24,7 +24,7 @@ const leadingTo = {
 let documents: DocumentStore & { getSources(id: string): Promise<DomainEvent[]> }
 let order: Order
 let decision: Decision
-let before: { state: OrderFields | null; events: number }
+let before: { state: OrderState | null; events: number }
 
 beforeEach(async () => {
   documents = stage().actorFor({
@@ -46,7 +46,7 @@ const tell = (command: Command): Promise<Decision> => {
 }
 
 const saved = async () => ({
-  state: (await documents.read<OrderFields>(orderNumber.value, 'Order')).state,
+  state: (await documents.read<OrderState>(orderNumber.value, 'Order')).state,
   events: (await documents.getSources(orderNumber.value)).length,
 })
 

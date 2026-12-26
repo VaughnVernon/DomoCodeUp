@@ -55,6 +55,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D36** | **A product is identified by its `sku`,** which is Harborline's own and assigned in the Catalog. A manufacturer's code can clash with another's, so it is never the identity. If products come in variations later, the Catalog can group their SKUs under a product id, and Ordering does not change. **An Order Number is any unique string,** such as a ULID or UUID, and nothing depends on its format. | 2026-12-26 |
 | **D37** | **An Order Line stays an Entity,** and `backOrdered` is the only one of its Fields that can change. **A Command never holds an Entity.** Place Order holds the flat Ordered Line, as Order Placed does. It has no `backOrdered`, so no caller can set that. | 2026-12-26 |
 | **D38** | **ReadOnly is a Field Trait:** the Field is given its value when the element is created, and never changes. **Every Field of a Command, Domain Event, Value Object, or Record is always ReadOnly,** by rule: nobody has to check it, and a missing Trait there is never a gap in the model. The Trait is for an Aggregate or Entity, whose Fields can otherwise change. On a List or Set, nothing is added or removed, but an Entity in it can still change its own Fields. The generated Field cannot be assigned again (`readonly` in TypeScript, `final` in Java). The ID Trait does not imply it, since a Field such as a payment id can be filled in later. | 2026-12-26 |
+| **D39** | **CodeUp! generates everything that the models can supply, in the normal directories, and the user's code goes in `handlers`** (`handler` in Java, `Handlers` in .NET), a subdirectory, package, or namespace of whatever calls it. A generated method calls the user's handler and applies what it decides. CodeUp! creates a handler that is missing, and otherwise never touches that directory. A handler that the user deletes is created again, clean. See "Files, ownership, and the manifest". Replaces a separate directory for generated files. | 2026-12-26 |
 
 ### How it runs
 
@@ -132,7 +133,7 @@ them. A second view of the same data has nothing to keep in step.
 | `previous.*`, `current.*` | Partly: Mapped From the Aggregate, or a Derived origin. Neither says before or after |
 | `assert` | Scenarios, including Rejected with its reason |
 | Value `validation`, `mask`, `range` | **Missing** (Phase 5) |
-| State-transformation functions | **Missing** (Phase 5) |
+| State-transformation functions, such as `transactDeposit` | Handlers, which the user owns (D39). A Value Object's `Functions` are **missing** (Phase 5) |
 
 ## What each model contributes
 
@@ -418,7 +419,8 @@ rather than repeating its rules.
 No AI. The same specification gives the same files.
 
 - Commands, Domain Events, Value Objects, identities, Views
-- Aggregate skeletons, repository and other port interfaces, Policy and Automation skeletons
+- Aggregates, repositories, Policies, Message Listeners, translation to the Published Language, and wiring, complete except
+  for what each handler decides (D39)
 - Contract types from the Published Language, at the pinned version
 - **One test per scenario:** Given brings the Aggregate to that point (see "Stored state"), When sends the Command, Then compares the events emitted, or
   expects a rejection and no events. A View's scenario projects the Given events and compares the View.
@@ -444,11 +446,11 @@ What D16 means for the generated code (`domo-tactical` 0.5.1, read 2026-12-25):
 
 ### 4. Claude writes the behavior
 
-A short Claude Code skill, written by the CLI, says that this is a CodeUp! codebase, which files are generated and which
-are hand-owned, the conventions, and how to run the tests. It holds no model data. It takes one Thread at a time:
+A short Claude Code skill, written by the CLI, says that this is a CodeUp! codebase, which files are generated, that
+`handlers` is the user's, the conventions, and how to run the tests. It holds no model data. It takes one Thread at a time:
 
 1. Read the Thread's generated code and tests, and the code already there.
-2. Write the command handling, state changes, and projections in the hand-owned files.
+2. Write the Thread's handlers, and whatever functions they need, in `handlers`.
 3. Run the Thread's tests and repeat until they pass.
 
 **It may not edit a generated test or type to make a test pass.** The CLI checks the hashes of generated files
@@ -456,16 +458,42 @@ afterward. A test that seems wrong is reported as a question about the model.
 
 ### 5. Files, ownership, and the manifest
 
-| | Generated | Hand-owned |
-| --- | --- | --- |
-| **What** | Messages, value types, ports, contracts, scenario tests | Aggregate behavior, adapters, wiring |
-| **Next run** | Rewritten | Never touched; created once if missing |
+**In `handlers`, everything is the user's. Outside it, everything that CodeUp! generated is CodeUp!'s** (D39). There are no
+protected regions or markers inside files. A file the user adds elsewhere isn't in the manifest, so CodeUp! leaves it alone.
 
-There are no protected regions or markers inside files. Generated files live under their own directory.
+| | Generated | The user's, in `handlers` |
+| --- | --- | --- |
+| **What** | Messages, value types, Aggregates, repositories, Policies, listeners, contracts, wiring, scenario tests | What the models can't fully supply: see below |
+| **Next run** | Rewritten. If its hash shows that someone edited it, CodeUp! stops and says so | Never touched; created if missing |
+
+| Handler | Beside | Example in the reference |
+| --- | --- | --- |
+| One for each Command | `model` | `RecordPaymentHandler` |
+| One for each Policy | `model` | `CaptureOnReservationHandler` waits while a line is back-ordered |
+| One for each View, to apply Events | `model` | `OrderStatusViewHandler`: the models don't say which stage each Event sets |
+| Functions on Value Objects and Entities | `model` | `order-status.ts`, until the Domain Model can declare functions (Phase 5) |
+| Making a Command that needs another context's data | `application` | `PlaceOrderRequestHandler` gets each product from the Catalog |
+| Who may see a View | `application` | `ViewOrderStatusHandler` |
+| Ports to other contexts, and their adapters | `model`, `infrastructure` | `ports.ts`; the reference has no adapters, only stand-ins in its tests |
+
+**How a Command is handled:**
+
+- **One handler for each Command,** in its own file: `RecordPaymentHandler.handle(order, command)`. A single class for the
+  Aggregate would be off limits once created, so a new Command could not be added to it.
+- **It is given the state and the Command,** and also the Aggregate's identity when the Command does not carry it, as with Place
+  Order. A Field added to the Command does not change the signature.
+- **It returns accepted,** with the next state and the Events; **ignored** (D21); **or refused,** with the reason (D26). It does no I/O.
+- **The state is a copy.** The generated method saves before anything counts as changed, so a handler can change what is not
+  ReadOnly (D38), and neither a refusal nor a failed save leaves a trace.
+- **A new handler throws "not written yet"** and lists its scenarios in a comment. Its scenario tests fail until it is written.
+  One that decides who may see something therefore shows nothing until then.
+
+**When the model changes:** a handler whose Command was renamed or removed is reported, never moved or deleted. When a type
+changes, the compiler points to the handlers that need attention.
 
 `codeup.json`, committed with the code, maps each `logicalId` to its files, symbols, and content hashes, and records
 the hash of the specification it came from. It is what makes a rename a rename: the next run knows `OrderPlaced` became
-`OrderAccepted`, updates the generated files, and lists the hand-owned places that still use the old name.
+`OrderAccepted`, updates the generated files, and lists the handlers that still use the old name.
 
 ## Microservices or a monolith
 
@@ -644,14 +672,14 @@ generate code:
 `domo-codeup`, in this repository: `check` (the readiness report), `generate`, and `verify`. Offer `dcu_` keys in
 Account › Tools and accept them on the server, with the same live membership and entitlement checks CodeDig! gets, plus View access to every model read.
 
-**Done when** the generated files match the reference's, a second run changes nothing, and hand-owned files survive a
-regeneration.
+**Done when** the generated files match the reference's, a second run changes nothing, handlers survive a regeneration, and a
+deleted one is created again.
 
 ### Phase 3: Claude writes the behavior
 
 The skill, the conventions, and the check that generated files were not altered.
 
-**Done when** the reference's tests pass from an empty hand-owned directory, on several runs in a row, with no person
+**Done when** the reference's tests pass from newly created handlers, on several runs in a row, with no person
 editing code. Record how often it succeeds and what it costs; that decides whether Phase 4 starts.
 
 ### Phase 4: a second context
@@ -698,7 +726,7 @@ before it ships (`PLAN-POLICIES.md` §9.2).
 | Fields as text | Round trips over generated field sets: names with spaces, missing types, every trait and origin; renames keep their mappings |
 | Threads | The same context as an Event Model and as an EventStorming gives equal `ThreadSpec`s |
 | Generator | Compared with the reference, **and compiled and run**. Text comparison alone would accept code that does not build |
-| Ownership | Regenerate over edited files; rename an element; delete one |
+| Ownership | Regenerate over an edited generated file, which stops; over edited handlers, which are untouched; after deleting a handler; rename an element; delete one |
 | Claude step | Repeated runs on the reference, scored by its tests. Not part of the deploy gate: it costs money and varies |
 
 ## Not in this plan

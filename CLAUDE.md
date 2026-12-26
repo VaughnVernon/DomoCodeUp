@@ -2,7 +2,7 @@
 
 Generates microservices or a modular monolith, based on Domain-Driven Design, from Domo Modeler's models.
 
-**Read `docs/working/CODEUP-PLAN.md` first.** It holds the decisions (D1 to D38), the phases, and the open questions.
+**Read `docs/working/CODEUP-PLAN.md` first.** It holds the decisions (D1 to D39), the phases, and the open questions.
 The other files in `docs/working/` are earlier ideas, kept for reference; where they differ, the plan wins.
 
 ## Status (2026-12-26)
@@ -25,6 +25,7 @@ The other files in `docs/working/` are earlier ideas, kept for reference; where 
   codebase and the skill (D10).
 - **A key is never stored.** There is no `login` command.
 - **Every Domo endpoint authenticates.** There are no exceptions, whatever the payload holds.
+- **`handlers` is the user's** (`handler` in Java, `Handlers` in .NET). CodeUp! only creates what is missing there (D39).
 - **They are Threads,** never "slices", in docs, code, and the UI.
 - Treat model and customer content as private: never send it to an outside service.
 
