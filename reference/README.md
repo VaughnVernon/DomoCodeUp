@@ -50,15 +50,15 @@ Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers
 
 ## What the models do not say yet
 
-The Commands, Events, values, and View were checked line by line against the live models on 2026-12-26. A generator that never
-guesses (D29) could not have written these lines. Each is marked `NOT YET IN THE MODELS` where it stands.
+The Commands, Events, values, and View match the live models (2026-12-26). A generator that never guesses (D29) still could not
+know two things, because a Field can have only one Mapped From (D42, piece 10 of the brief):
 
-| In the code | The models say | What would settle it |
-| --- | --- | --- |
-| `Stage`, for the View's `status` | An Enum in the Domain Model; `string` in the Event Model | An Event Model that can use the Domain Model's Enum (D27) |
-| Flat Events (D35) | Flat in the Domain Model and the contract drafts. In the Event Model, only the order lines are; the rest still hold Order Number, Buyer, and Money | Mapped From to a Value Object from flat Fields (the end of piece 4 in the brief) |
+| In the code | The models say |
+| --- | --- |
+| Every Event finds its Order Status View by `orderNumber` (`OrderStatusProjectionActor`) | Only that Order Placed supplies it |
+| Payment Declined supplies Cancel Order's `orderNumber` and `reason` (`listeners.ts`) | Only that the screen does |
 
-**In `handlers` for the same reason:** the ports to Catalog, Inventory, and Billing, because the Policies say only in prose what
+**In `handlers`, because the models don't say them:** the ports to Catalog, Inventory, and Billing, because the Policies say only in prose what
 they ask for; and the View's stage after each Event.
 
 **To confirm when the generator is written:** that the models say enough to know that Place Order needs the Catalog, and which

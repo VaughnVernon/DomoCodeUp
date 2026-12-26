@@ -51,12 +51,14 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D32** | **Ordering holds no shipping address.** A user identity service has it, by the buyer's id. One address for each user is supported for now; later, a shopper could choose among several registered with their account. | 2026-12-26 |
 | **D33** | **A shopper may cancel or follow only their own order.** Cancel Order, Order Canceled, and the Order Status View carry the buyer. Anyone else is told "There is no such order", as for an order that does not exist. When Billing declines a payment, no shopper is asking, and the buyer is empty. | 2026-12-26 |
 | **D34** | **Id is a Field type,** like `string`, and choosing it checks the ID Trait. A Published Language publishes it as `string`. | 2026-12-26 |
-| **D35** | **Events are flat:** their own fields are scalars and strings, such as `buyerId`, and not data types to navigate, such as `buyer.id`. A Message Listener is then easier to write. Commands, Aggregates, and Value Objects stay as they are. The Published Language's docs show both designs, since both integrate equally well. A list of structures keeps one type, which is flat too: Order Line. The reference, the Domain Model, and the contract drafts follow this. The Event Model does once Mapped From can name a Field inside another. | 2026-12-26 |
+| **D35** | **Events are flat:** their own fields are scalars and strings, such as `buyerId`, and not data types to navigate, such as `buyer.id`. A Message Listener is then easier to write. Commands, Aggregates, and Value Objects stay as they are. The Published Language's docs show both designs, since both integrate equally well. A list of structures keeps one type, which is flat too: Order Line. The reference, the Domain Model, the Event Model, and the contract drafts follow this. | 2026-12-26 |
 | **D36** | **A product is identified by its `sku`,** which is Harborline's own and assigned in the Catalog. A manufacturer's code can clash with another's, so it is never the identity. If products come in variations later, the Catalog can group their SKUs under a product id, and Ordering does not change. **An Order Number is any unique string,** such as a ULID or UUID, and nothing depends on its format. | 2026-12-26 |
 | **D37** | **An Order Line stays an Entity,** and `backOrdered` is the only one of its Fields that can change. **A Command never holds an Entity.** Place Order holds the flat Ordered Line, as Order Placed does. It has no `backOrdered`, so no caller can set that. | 2026-12-26 |
 | **D38** | **ReadOnly is a Field Trait:** the Field is given its value when the element is created, and never changes. **Every Field of a Command, Domain Event, Value Object, or Record is always ReadOnly,** by rule: nobody has to check it, and a missing Trait there is never a gap in the model. The Trait is for an Aggregate or Entity, whose Fields can otherwise change. On a List or Set, nothing is added or removed, but an Entity in it can still change its own Fields. The generated Field cannot be assigned again (`readonly` in TypeScript, `final` in Java). The ID Trait does not imply it, since a Field such as a payment id can be filled in later. | 2026-12-26 |
 | **D39** | **CodeUp! generates everything that the models can supply, in the normal directories, and the user's code goes in `handlers`** (`handler` in Java, `Handlers` in .NET), a subdirectory, package, or namespace of whatever calls it. A generated method calls the user's handler and applies what it decides. CodeUp! creates a handler that is missing, and otherwise never touches that directory. A handler that the user deletes is created again, clean. See "Files, ownership, and the manifest". Replaces a separate directory for generated files. | 2026-12-26 |
 | **D40** | **The Domain Model can declare functions** on a Value Object, Entity, or Aggregate: a name, parameters, a return type, and a description, but no body. CodeUp! generates the method, and it calls the user's handler (D39). Moved from Phase 5 to before the CodeUp! artifact, so that generated types get their behavior back and the assembler can read functions from the start. Invariants and constraints stay in Phase 5; handlers cover them until then. | 2026-12-26 |
+| **D41** | **On a screen's Field, a Mapped From together with a Session origin means that the two must match.** The Order Status Screen's `buyer` comes from the View's `buyer` and from the session, so the View is shown only to its own Buyer; anyone else is told what they would be told if it did not exist. CodeUp! generates that check, on the server. **A Command still takes the person from the session only,** never from a screen, since a browser could send someone else's id. | 2026-12-26 |
+| **D42** | **A Field can have more than one Mapped From,** each from a different element. The View finds the order that each Event is about by that Event's `orderNumber`, and Cancel Order's Fields come from the screen or from the Payment Declined listener. Without this, CodeUp! would have to guess. | 2026-12-26 |
 
 ### How it runs
 
@@ -474,7 +476,7 @@ protected regions or markers inside files. A file the user adds elsewhere isn't 
 | One for each View, to apply Events | `model` | `OrderStatusViewHandler`: the models don't say which stage each Event sets |
 | Functions on Value Objects and Entities | `model` | `order-status.ts`, until the Domain Model can declare functions (D40); then each generated method calls its handler |
 | Making a Command that needs another context's data | `application` | `PlaceOrderRequestHandler` gets each product from the Catalog |
-| Who may see a View | `application` | `ViewOrderStatusHandler` |
+| Who may see a View, unless D41 says it | `application` | `ViewOrderStatusHandler`, until the reference follows D41 |
 | Ports to other contexts, and their adapters | `model`, `infrastructure` | `ports.ts`; the reference has no adapters, only stand-ins in its tests |
 
 **How a Command is handled:**
@@ -607,8 +609,8 @@ Payment Confirmed use it. **To refresh:** the Glossary, then the
 Architecture document.
 
 **Changed for D37:** Place Order holds Ordered Lines in the Domain Model and in the reference. The Event
-Model follows, and maps the lines from Place Order to Order to Order Placed. Its Events are otherwise not flat yet: the View
-needs to build Value Objects from flat Fields (the end of piece 4 in the brief).
+Model follows, and maps the lines from Place Order to Order to Order Placed. Its five Events are flat,
+and the View builds its Value Objects from their Fields.
 
 | Model | Change | Why |
 | --- | --- | --- |
@@ -645,9 +647,11 @@ this repository.
 **Written 2026-12-26,** in `reference/`, and reviewed by Vaughn the same day: good for what the models can say now. Its README
 says what is where. What is left, in this order:
 
-1. **The rest of piece 4 of the brief,** a Value Object from flat Fields. Then the Event Model's Events are made flat.
+1. **The rest of piece 4 of the brief,** a Value Object from flat Fields: done 2026-12-26, and the Event Model's Events are flat.
 2. **Functions in the Domain Model** (D40), piece 9 of the brief. Then Ordering's are declared.
-3. **The reference follows:** its types get those functions as methods, which call handlers.
+3. **More than one Mapped From** (D42), piece 10 of the brief. Then the View and Cancel Order get their other sources.
+4. **The reference follows:** its types get those functions as methods, which call handlers, and the check of who may see the
+   Order Status View is generated (D41).
 
 **Done when** its tests pass and Vaughn would accept the code in review. Everything later is measured against it.
 

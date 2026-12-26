@@ -8,7 +8,6 @@ export interface OrderStatusView {
   /** Only this shopper may see it. */
   readonly buyer: Buyer
   /** The stage the latest Event sets. */
-  // NOT YET IN THE MODELS: the Domain Model has the Enum, but an Event Model cannot use it yet and says `string`.
   readonly status: Stage
   readonly total: Money
   readonly placedOn: Timestamp
