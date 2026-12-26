@@ -31,12 +31,23 @@ export interface ProductFields {
 }
 
 /** What was actually bought, and at what price. */
+// NOT YET IN THE MODELS: awaits the ReadOnly Trait, for every Field here but `backOrdered`.
 export interface OrderLineFields {
   readonly id: Id
   /** As it was in the Catalog when the Order was placed. */
   readonly product: ProductFields
   readonly quantity: number
-  readonly backOrdered: boolean
+  /** The only Field that can change. */
+  backOrdered: boolean
+}
+
+/** An Order Line as Place Order and Order Placed carry it. A list needs a type of its own, but that type is flat too. */
+export interface OrderedLine {
+  readonly lineId: Id
+  readonly sku: string
+  readonly description: string
+  readonly priceInCents: number
+  readonly quantity: number
 }
 
 export type Stage = 'Placed' | 'Reserved' | 'Captured' | 'Dispatched' | 'Canceled'

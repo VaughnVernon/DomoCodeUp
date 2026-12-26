@@ -53,6 +53,8 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D34** | **Id is a Field type,** like `string`, and choosing it checks the ID Trait. A Published Language publishes it as `string`. | 2026-12-26 |
 | **D35** | **Events are flat:** their own fields are scalars and strings, such as `buyerId`, and not data types to navigate, such as `buyer.id`. A Message Listener is then easier to write. Commands, Aggregates, and Value Objects stay as they are. The Published Language's docs show both designs, since both integrate equally well. A list of structures keeps one type, which is flat too: Order Line. The reference, the Domain Model, and the contract drafts follow this. The Event Model does once Mapped From can name a Field inside another. | 2026-12-26 |
 | **D36** | **A product is identified by its `sku`,** which is Harborline's own and assigned in the Catalog. A manufacturer's code can clash with another's, so it is never the identity. If products come in variations later, the Catalog can group their SKUs under a product id, and Ordering does not change. **An Order Number is any unique string,** such as a ULID or UUID, and nothing depends on its format. | 2026-12-26 |
+| **D37** | **An Order Line stays an Entity,** and `backOrdered` is the only one of its Fields that can change. **A Command never holds an Entity.** Place Order holds the flat Ordered Line, as Order Placed does. It has no `backOrdered`, so no caller can set that. | 2026-12-26 |
+| **D38** | **ReadOnly is a Field Trait:** the Field is given its value when the element is created, and never changes. It matters on an Aggregate or Entity; Value Objects, Records, Commands, and Events never change anyway. On a List or Set, nothing is added or removed, but an Entity in it can still change its own Fields. The generated Field cannot be assigned again (`readonly` in TypeScript, `final` in Java). The ID Trait does not imply it, since a Field such as a payment id can be filled in later. | 2026-12-26 |
 
 ### How it runs
 
@@ -405,7 +407,7 @@ it is the first thing to ship.
 | Severity | Examples |
 | --- | --- |
 | **Blocks the Thread** | No element handles the Command. A Command reaches two Aggregates. A Field has no type |
-| **Warns** | A Command has no scenario, or no Rejected one. No Field has the ID trait. An Aggregate is an Entity in the Domain Model. A scenario has no example values |
+| **Warns** | A Command has no scenario, or no Rejected one. No Field has the ID trait. An Aggregate is an Entity in the Domain Model. A Command holds an Entity (D37). A scenario has no example values |
 | **Informs** | An element is in one model only |
 
 Information completeness is already checked in Event Modeling (`completeness.ts`); the report includes its results
@@ -574,6 +576,9 @@ flat 2.0.0 drafts. The Product draft is deleted. Buyer, Money, Order, Order Numb
 are Deprecated, since a published release holds them and they cannot be deleted. Id stays Published while Payment Captured and
 Payment Confirmed use it. **To refresh:** the Glossary, then the
 Architecture document.
+
+**Changed for D37:** Place Order holds Ordered Lines in the Domain Model and in the reference. The Event Model still says Order
+Line; it follows once Mapped From can go between the two (piece 4 of the brief).
 
 | Model | Change | Why |
 | --- | --- | --- |

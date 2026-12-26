@@ -4,7 +4,7 @@ import { CancelOrder, PlaceOrder, type RecordDispatch, type RecordPayment, type 
 import type { OrderEvent } from '../generated/events'
 import { Rejection, type Decision, type Order } from '../generated/Order'
 import type { OrderRepository, OrderStatusViews } from '../generated/ports'
-import type { BuyerFields, OrderLineFields, OrderNumberFields } from '../generated/values'
+import type { BuyerFields, OrderedLine, OrderNumberFields } from '../generated/values'
 import type { OrderStatusView } from '../generated/views'
 import type { Catalog } from '../model/ports'
 
@@ -26,11 +26,12 @@ export class Orders {
 
   /** `buyer` comes from the session, not from the request. */
   async placeOrder(buyer: BuyerFields, request: OrderRequest): Promise<Outcome<Rejection, OrderNumberFields>> {
-    const orderLines: OrderLineFields[] = []
+    const orderLines: OrderedLine[] = []
     for (const { sku, quantity } of request.orderLines) {
       const product = await this.catalog.productOf(sku)
       if (!product) return Outcome.failure(new Rejection('The Catalog does not have that product.'))
-      orderLines.push({ id: randomUUID(), product, quantity, backOrdered: false })
+      const { description, price } = product
+      orderLines.push({ lineId: randomUUID(), sku: product.sku, description, priceInCents: price.cents, quantity })
     }
     const orderNumber = await this.repository.nextOrderNumber()
     const command = new PlaceOrder(buyer, orderLines)

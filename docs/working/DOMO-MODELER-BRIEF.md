@@ -1,8 +1,8 @@
 # Brief for the Domo Modeler session
 
-Six pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Piece 1 is built.** Do pieces 3, 4, and 6 before piece 2: the reference is waiting for 3 and 4,
-and 6 is a trap that people fall into now. They are otherwise independent. Follow that repository's own
+Eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+numbers are given here. **Piece 1 is built.** Do pieces 3, 4, 6, 7, and 8 before piece 2: the reference is waiting for 3, 4, and 8,
+and people are running into 6 and 7 now. They are otherwise independent. Follow that repository's own
 `CLAUDE.md` and conventions.
 
 Generating code, the assembler, and the readiness report are not part of this.
@@ -71,10 +71,15 @@ error, so a flat Event cannot say where its values come from.
 - Mapped From can name a Field within the source Field's type, such as `Order.buyer.id`, to any depth. It is stored by
   Field id at each step, so a rename follows.
 - Completeness compares the types at the end of the path.
+- **A list of one structure can come from a list of another** (D37). Place Order and Order Placed hold `List<OrderedLine>`,
+  which is flat, and Order holds `List<OrderLine>`, which has a Product inside. So the mapping goes both ways: Order's
+  lines are made from the Command's, and the Event's from Order's. Each Field of the one names its source in the other,
+  such as `OrderedLine.sku` from `OrderLine.product.sku`. A Field with no source needs a default, such as `backOrdered`.
 - To decide there: an Event Model names types such as `Buyer`, but the Value Object is in the Domain Model, so the path has
   to be found there. The Enum question in piece 1 is the same one.
 
-**Done when** `buyerId: Id` maps from `Order.buyer.id` in an Event Model with no completeness error.
+**Done when,** in an Event Model with no completeness error, `buyerId: Id` maps from `Order.buyer.id`, and `orderLines` maps
+from Place Order to Order to Order Placed.
 
 ## 5. Published Language docs: flat and rich contracts (D35)
 
@@ -109,3 +114,47 @@ they type `Stage` in full. It looks right, but it is only text: it has no `eleme
 
 **Done when** typing `Sta` offers `Stage` below the divider, and both choosing it and typing it in full leave a linked
 type that follows a rename.
+
+## 7. Change Type in the other editors
+
+Only EventStorming has Change Type in an element's context menu
+(`components/event-storming-model/context-menu/submenus/change-type-submenu.tsx`). Elsewhere, people have to delete the
+element and add another. That gives it a new `logicalId`, so every Field that uses it as a type loses its link, and its
+connections go with it. **Do the Domain Model first:** choosing between an Entity and a Value Object is a decision that people
+often change.
+
+- **The element stays the same one:** its `logicalId`, name, properties, Fields, position, and connections are kept, along with
+  every Field elsewhere that has it as a type.
+- **It is one step to undo,** and it is not offered to someone who can only view.
+- **Only types allowed where the element stands** are offered. `canContainChild` decides that in the Domain Model. An
+  Aggregate or Module that holds others cannot become something that can't hold them.
+- **Nothing is lost silently.** An Enum has values where others have Fields, so changing to or from one that has any needs a
+  warning, or is not offered.
+- **An element drawn more than once** changes everywhere, not only where it was clicked.
+- **Then look at each of the others:** Event Modeling, Context Map, Domain Story, C4, Flow, Cloud, Hexagonal, Mind Map, and UI
+  Mockup. Add it where one kind of element can sensibly become another, and note where it can't and why. In Event
+  Modeling, for example, the lane limits what an element can be.
+- Share the submenu instead of copying it. `docs/user/` needs it for each editor that gains it.
+
+**Done when** an Entity can become a Value Object, and a Field that has it as a type still links to it after a reload.
+
+## 8. ReadOnly, a Field Trait (D38)
+
+An Order Line is an Entity, but only its `backOrdered` may change. Nothing in the model can say so today.
+
+- **Add `readOnly` to `FIELD_TRAITS` and `TRAIT_INFO`** (`components/shared/model/element-fields.ts`). Label: "Read Only".
+  Meaning: "Given its value when the element is created, and never changed."
+- **On a List or Set,** it means that nothing is added or removed. An Entity in the list can still change its own Fields.
+- **ID does not imply it.** An ID Field is often another element's identity, such as a payment id, and can be filled in later.
+- **It matters on an Aggregate or Entity.** Value Objects, Records, Commands, and Events never change anyway. To decide there:
+  whether to offer it on those too. If it is, checking it there is harmless.
+- To decide there: whether carrying a Field to another element in an Event Model carries this Trait. It says how the first
+  element treats the Field, as Derived does, and Derived is left behind.
+- Existing Fields stay as they are: without the Trait, a Field can change.
+- **Deploy it before any model uses it.** `readFields` drops a Trait that it doesn't know, so an older open tab would remove it
+  on the next save.
+- The Published Language's grammar does not change, since Traits are not part of it. `docs/user/` needs the new Trait
+  wherever it describes Traits.
+
+**Done when** Order Line's `id`, `product`, and `quantity` can be marked Read Only, `backOrdered` left as it is, and all of it
+saved, copied, exported, and read back unchanged.

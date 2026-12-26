@@ -31,7 +31,7 @@ export class OrderActor extends StoredStateEntity<OrderFields> implements Order 
     if (!orderLines.every(({ quantity }) => Number.isSafeInteger(quantity) && quantity >= 1))
       return refused('A quantity is a whole number of at least one.')
 
-    const lines = orderLines.map((line) => new OrderLine(line))
+    const lines = orderLines.map((line) => OrderLine.of(line))
     const total = lines.reduce((sum, line) => sum.plus(line.total()), Money.ZERO)
 
     const { value } = this.orderNumber
@@ -48,9 +48,9 @@ export class OrderActor extends StoredStateEntity<OrderFields> implements Order 
     if (status.hasReached('Reserved')) return ignored()
     if (status.hasReached('Canceled')) return refused('The order is canceled.')
 
-    const orderLines = order.orderLines
-      .map((line) => new OrderLine(line))
-      .map((line) => (backOrderedLines.includes(line.id) ? line.onBackOrder() : line))
+    // Copies: the Order's own state changes only when `accept` has stored it.
+    const orderLines = order.orderLines.map((line) => new OrderLine(line))
+    orderLines.filter((line) => backOrderedLines.includes(line.id)).forEach((line) => line.markBackOrdered())
 
     const { value } = this.orderNumber
     return this.accept(

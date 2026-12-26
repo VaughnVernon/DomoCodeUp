@@ -3,19 +3,10 @@
 
 import { randomUUID } from 'node:crypto'
 import { DomainEvent } from 'domo-tactical'
-import type { Id, Timestamp } from './values'
+import type { Id, OrderedLine, Timestamp } from './values'
 
 /** The Published Language's namespace for what Ordering emits. */
 export const NAMESPACE = 'HarborlineGoods.Orders'
-
-/** An Order Line as an Event carries it. A list needs a type of its own, but that type is flat too. */
-export interface OrderedLine {
-  readonly lineId: Id
-  readonly sku: string
-  readonly description: string
-  readonly priceInCents: number
-  readonly quantity: number
-}
 
 abstract class OrderingEvent extends DomainEvent {
   // The model's `id`. `Source` already has a method of that name, which returns it.

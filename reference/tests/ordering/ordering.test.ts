@@ -75,11 +75,12 @@ describe('Ordering', () => {
   it('marks a back-ordered line on the Order, and draws no payment for it yet', async () => {
     const orderNumber = await place()
     const stored = async () => (await store.read<OrderFields>(orderNumber.value, 'Order')).state!.orderLines
-    const [, toteBag] = await stored()
+    const [book, toteBag] = structuredClone(await stored())
 
     await context.listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1', backOrderedLines: [toteBag!.id] })
 
-    expect((await stored()).map((line) => line.backOrdered)).toEqual([false, true])
+    // Only `backOrdered` differs.
+    expect(await stored()).toEqual([book, { ...toteBag, backOrdered: true }])
     expect(billing.capture).not.toHaveBeenCalled()
   })
 
