@@ -63,7 +63,7 @@ still there after a reload, for another member, and after a selected model is de
 
 **Done when** a new Field given the type `Id` has the ID Trait without a second step, and saves and reads back that way.
 
-## 4. Mapped From a Field inside another (D35): built 2026-12-26, apart from one addition
+## 4. Mapped From a Field inside another (D35): built 2026-12-26, 14:51, apart from one addition
 
 Events are flat, but Commands and Aggregates hold Value Objects. So Order Placed's `buyerId` comes from the `id` inside the
 Order's `buyer`. Before this, Mapped From named a whole Field, and `sameType` in `completeness.ts` reported the two types as an
@@ -76,8 +76,9 @@ error, so a flat Event could not say where its values come from.
   which is flat, and Order holds `List<OrderLine>`, which has a Product inside. So the mapping goes both ways: Order's
   lines are made from the Command's, and the Event's from Order's. Each Field of the one names its source in the other,
   such as `OrderedLine.sku` from `OrderLine.product.sku`. A Field with no source needs a default, such as `backOrdered`.
-- To decide there: an Event Model names types such as `Buyer`, but the Value Object is in the Domain Model, so the path has
-  to be found there. The Enum question in piece 1 is the same one.
+- **Decided:** an Event Model looks up types such as `Buyer` by name in every Domain Model of its Domain, and only reads them.
+  If two have a type of that name, the older model's is used. If one can't be read, completeness warns and reports no error.
+- **Decided:** a path does not go through a List or Set. Those are mapped Field by Field, in `mappedFrom.parts`.
 
 **Done when,** in an Event Model with no completeness error, `buyerId: Id` maps from `Order.buyer.id`, and `orderLines` maps
 from Place Order to Order to Order Placed.
