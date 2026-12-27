@@ -92,7 +92,7 @@ export class OrderDispatched extends OrderingEvent {
   }
 }
 
-/** Captures the fact that a customer canceled their specific order. */
+/** Announces that an Order is canceled, by its shopper or because its payment was declined. */
 export class OrderCanceled extends OrderingEvent {
   readonly type = 'OrderCanceled'
   readonly namespace = NAMESPACE

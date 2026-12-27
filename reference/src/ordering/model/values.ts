@@ -74,6 +74,7 @@ export interface OrderedLine {
   readonly quantity: number
 }
 
+/** One step in an Order's life. */
 export type Stage = 'Placed' | 'Reserved' | 'Captured' | 'Dispatched' | 'Canceled'
 
 /** The one place an order's stage is named. */

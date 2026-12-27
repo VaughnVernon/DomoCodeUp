@@ -1,11 +1,12 @@
 # Brief for the Domo Modeler session
 
-Ten pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 3, 4, 6, 8, 9, and 10 are built.** Piece 2 is next, when Vaughn says
-to start Phase 1. Pieces 5 and 7 are independent, and can be done at any time.
+Seventeen pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+numbers are given here. **Pieces 1, 3, 4, 6, 8, 9, and 10 are built.** Phase 1 has started
+(Vaughn, 2026-12-26), so piece 2 is next, then 12 and 13. Pieces 5, 7, 11, 14, 15, and
+16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
-Generating code, the assembler, and the readiness report are not part of this.
+Generating code is not part of this.
 
 ## 1. Enum, List, and Set (D27, D28): built 2026-12-26, 09:32
 
@@ -40,6 +41,16 @@ Read "Where decisions are kept" in the plan: it has the levels, the records, the
 - **Nearest example:** `published_languages` and `published_language_sources`, a record owned by a Domain and a table of
   the models it draws from. For something that belongs to a Product or a Domain, see `external_tools`.
 - **Product defaults:** target language, monolith or services, event sourced or stored state.
+- **Which box is the context** (added 2026-12-26). The Context Map's Ordering and the Domain Model's Ordering Context are different
+  elements, with different `logicalId`s and names, and one Domain Model can hold several contexts. So a context's settings
+  also hold the `logicalId` of its Bounded Context in the Domain Model. Suggest the one with the same `logicalId`, or else the same
+  name, with or without "Context" at the end. The user can change it.
+- **Confirmed matches** (added 2026-12-26). Elements that share no `logicalId` are matched by name only when the user says so, once.
+  Leave a place in the context's settings for pairs of ids. Piece 13 fills it; for example, the Order Placed contract isn't linked
+  to its Event.
+- **ADR Logs and Glossary** (D51, added 2026-12-26). The artifact itself, not a context, selects any number of ADR Logs and Glossaries of
+  the Domain. Linked ones are selected to start with. Beside them it says: "These are written into the generated codebase, for
+  your team and Claude Code to read."
 - **The badge** on each selected model names the contexts that use it, and opens the artifact.
 - **Deleting a model** takes its selection with it and leaves the artifact. Deleting a Domain takes the artifact.
 - **Access, at every endpoint:** signed in, a member of the organization, and access to that Domain or Product, at edit
@@ -239,7 +250,7 @@ any type they use:
 | Money | `plus(other: Money): Money` |
 | Money | `times(quantity: int): Money` |
 
-## 10. More than one Mapped From (D42): built 2026-12-26
+## 10. More than one Mapped From (D42): built 2026-12-26, 17:56
 
 **Checked in Ordering's Event Model:** all ten sources were suggested and added, with no errors, and the seven warnings are gone.
 
@@ -274,9 +285,130 @@ yet", each for a Field that is in fact used:
 - **Map ↓** adds a source when the Field already has one from another element. Today it can only add a Field or map an unmapped one.
 - **A Command can be mapped from a Policy.** Ordering no longer needs it, since D44 changed, but it stays right for a Policy within one context. The check accepts it today where an arrow joins them, but the table of sources in
   `docs/user/22-event-modeling.md` and `MAPPING_SOURCES` don't list it, and the Command's hint doesn't mention it. Add it to all three.
-- To decide there: how it is stored. A model with one source must read back unchanged, and must not look changed when opened.
+- **Decided:** the first source stays in `mappedFrom`, and the others are a list in `alsoFrom`, each stored as `mappedFrom` is. The
+  list is absent when there are none, so a model with one source reads back unchanged, and doesn't look changed when opened.
 - **Deploy it before any model uses it,** for the same reason as piece 8.
 - `docs/user/22-event-modeling.md` and `04-editor-basics.md` need it.
 
 **Done when** the Fields above have all their sources in Ordering's Event Model, with no completeness error, and those seven
 warnings are gone.
+
+## 11. A Policy's kind and its functions (D48)
+
+**Kind.** A Policy is a plain one, a **Rule**, or a **Projection,** chosen in its Properties, wherever a Policy can be drawn.
+
+| Kind | Meaning to show |
+| --- | --- |
+| Policy | Whenever an Event happens, a Command follows |
+| Rule | A business rule or constraint that has to hold, such as a Specification |
+| Projection | How Events become the Fields of a View |
+
+- **It is stored as a tag alone,** `Rule` or `Projection`, and a plain Policy has neither. A tag travels by name to the Context Map
+  and the Domain Model, as an Automation's kind does (`AUTOMATION_KIND_TAG` in `event-modeling/model/elements.ts`). Don't also store the
+  kind on the element, since the two could come to differ.
+- Choosing a kind swaps its tag and leaves the others, as `withAutomationKind` does. A Policy has at most one of the two.
+- No tag for Constraint or Specification: Rule covers both. A user can still add their own.
+- An Event → Projection → View arrow is a suggested one in Event Modeling.
+
+**Functions,** in the Domain Model, as a Value Object has (piece 9), such as `isSatisfiedBy(order: Order): boolean`. Every one returns
+something (`canHaveFunctions` and `mustReturn` in `components/shared/model/element-functions.ts`).
+
+**Done when** a Rule with a function made in the Domain Model reads back the same, a Policy made a Rule in an Event Model or
+EventStorming arrives as one in the Context Map and the Domain Model, and every existing Policy reads as a plain one.
+
+## 12. The assembler
+
+Turns the models that a context's artifact selects into its Context Specification. Read `docs/SPECIFICATION-FORMAT.md` in this
+repository first; it is the contract.
+
+- **A pure module,** beside the readers it uses: model contents and settings in, `AssembledContext` out. It reads Fields, scenarios,
+  functions, and contracts with the code that the editors already use, never with its own.
+- **Copy `ContextSpecification.ts` and `problems.ts` as they are,** with a note of where they came from. A change starts here.
+- **Joining:** by `logicalId`, then by a confirmed match. A name alone is only a suggestion, for the report. A Field's type typed as
+  text that matches exactly one element of the context is that element.
+- **A Thread's context** is its Subdomain's, which the Context Map names on each Bounded Context.
+- **Deterministic:** compare by code unit, not by locale. Hash what was read, without positions.
+- **Never a guess** (D29). What can't be worked out makes that Thread unready, with an item that says why.
+
+**Done when** Ordering's live models give exactly `samples/ordering.specification.json`, except for the hashes; the same models with
+their nodes and edges shuffled give the same bytes; and `problemsIn` finds nothing for any model in the tests.
+
+**The Domain's documents** (D51) are assembled beside it, as `DomainDocuments`: see "The Domain's documents" in the format. Use
+`adr-markdown.ts` and `glossaryToMarkdown`, so that there is one export. `decisionToMarkdown` and `decisionLogToIndex` always write a
+date, so make it optional, and leave it out here. Leave out a Glossary's `generatedAt` too,
+and give it the Type column by name alone, since a `domo-icon:` image is broken anywhere else. **Done when** Ordering's log and Glossary give exactly `samples/ordering.documents.json`.
+
+## 13. The readiness report (D45, D46)
+
+Read "The readiness report" in the plan. It is short, puts what is ready first, and offers a fix wherever there is one right answer.
+
+- **One endpoint,** for the browser: the report alone. **It never returns the specification,** which is only for the CLI, with a key and
+  the purchase. That endpoint comes in Phase 2.
+- **Access:** signed in, a member, and View access to the Domain **and to every model that is read**. If one can't be opened, the answer
+  is that something selected isn't available, without its name. Any plan, Guest included.
+- **It includes Event Modeling's completeness results** and uses their fixes. A warning dismissed there stays dismissed here.
+- **Draft contracts** (D49) are one suggestion for the context, never needed: "The reminder about Drafts" in the plan has the words. Order
+  them so that a contract comes after those it uses, and name the contexts that receive them. It opens the Published
+  Language and has no Fix. Dismissed, it comes back only when another contract is a Draft.
+- **A function that is a Command already** (D52), on an Aggregate, by name and ignoring case:
+  - *parameters agree* (the Command itself, or its Fields' names and types in order): a suggestion. Its Fix removes the function, and
+    gives the Command its description if the Command has no Definition.
+  - *parameters disagree:* needed, with three choices: keep the Command's, open the Command to change it, or rename the function.
+  - *no such Command, and the function returns nothing,* so it changes the Aggregate: a suggestion. Its Fix makes the Command, with
+    the parameters as its Fields, and removes the function.
+- **A selected Glossary that no longer matches its Domain Model** is a suggestion, and its Fix is the Glossary's own refresh. Ordering's
+  was one until 2026-12-26: it still listed Shipping Address and two Policies that were gone. Terms with no Purpose or Definition are
+  one suggestion too, as the Glossary's own warning is. Nothing about a document is ever needed.
+- **Nothing is changed by opening it.** A fix shows what it will change, needs Edit access to that model, and can be undone.
+
+**Done when** Ordering reports nothing needed, removing any one scenario, Field, or link is reported once, and each of those that has one
+right answer is put back by its Fix.
+
+**Also, in the Domain Model** (D52): under Show Behaviors, an Aggregate's function with the name of a Command in the same context has a
+quiet note, "Place Order is already a Command." It never stops a Save, since either one may have been made first.
+
+## 14. Generate Subdomain swimlanes from the big picture
+
+In an EventStorming that has Subdomain boxes, make the Subdomain swimlanes below them: a design-level copy, ready for
+detail. "From big picture to design level" in the plan has the reasons.
+
+- **Started by a person,** from the menu, and undone in one step. It first shows the lanes that it would make.
+- **It copies.** The big picture isn't changed. A copy keeps its `logicalId`, so a rename reaches both, and the Context Map sees one
+  element.
+- **One lane for each Command in a Subdomain,** named by the Command, with what leads to it and what follows from it inside that
+  Subdomain, in the arrows' order. A Subdomain with no Command gets one lane, with its name. An element that no arrow reaches goes in the
+  Subdomain's first lane, so that nothing is lost without a word.
+- **Subdomain boxes with the same name are one Subdomain,** so their lanes are together, under one heading.
+- **An arrow between Subdomains isn't drawn.** It is listed when the lanes are made, since reference points don't exist yet.
+- **Running it again adds only what is new.** A lane is known by its Subdomain and its Command's `logicalId`. One that exists is never
+  changed, moved, or removed.
+
+**Done when** Harborline's *Order Fulfillment Flow EventStorming* gives four lanes: Place Order in Ordering, Reserve Stock in
+Inventory, Capture Payment in Billing, and Shipping, which has no Command. Every element of its Subdomain boxes is in one, a second run changes nothing, and a synced Context Map is the same before and after.
+
+## 15. Published Language sync reads the Fields table
+
+Today sync reads only declarations written in the Specification Markdown, and
+`components/shared/schema-registry/sync/source-elements.ts` leaves out `fields`. So a contract for an Event with Fields has to be
+typed again.
+
+- Fields are the source when there are any. Otherwise the Markdown is read as it is today.
+- `Id` is written `string`, an Enum `string`, and a List or Set an array. A structured type refers to its contract, or is
+  inlined as piece 5 decides.
+- It only ever proposes a Draft. A Published version never changes.
+
+**Done when** syncing Ordering's Order Placed proposes what its 2.0.0 draft says, and a model with no Fields syncs as before.
+
+## 16. Fields as text
+
+Read "Fields as text" in the plan, which has the syntax and the rules.
+
+**Done when** any set of Fields survives table to text to table unchanged, ids and mappings included.
+
+## 17. Scenarios and the completeness check in EventStorming
+
+A Subdomain swimlane is a Thread, so it has a status, Given/When/Then scenarios, and the completeness check, as "Threads in
+EventStorming" in the plan describes. Generalize Event Modeling's `specifications.ts` and `completeness.ts`; don't copy them.
+Reference points come after this, as pieces of their own.
+
+**Done when** Ordering, modeled again in swimlanes, has the same scenarios as its Event Model, and the check finds the same things.

@@ -26,7 +26,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D7** | An Aggregate stays an Aggregate through the Context Map to the Domain Model, from EventStorming and Event Modeling, and back. What it contains stays in the Domain Model. | 2026-12-24 |
 | **D8** | The five Ordering Commands and the Order Status View, with their rejections, are what the reference code has to do. See "The reference". Revised: Record Reservation and Record Payment replaced Confirm Order, and the View has five Threads (D24). | 2026-12-26 |
 | **D9** | CodeUp! has its own repository, `DomoCodeUp`, as CodeDig! does. | 2026-12-25 |
-| **D10** | The CLI holds the model data in memory and never writes it to disk. Claude Code works from the generated codebase and a small skill. See "What is disclosed". | 2026-12-25 |
+| **D10** | The CLI holds the model data in memory and never writes it to disk. Claude Code works from the generated codebase and a small skill. The decisions and the Glossary are documents, and are written (D51). See "What is disclosed". | 2026-12-25 |
 | **D11** | EventStorming has two kinds of swimlane: plain, and Subdomain. No Subdomain box may be inside a Subdomain swimlane. See "Subdomain swimlanes". | 2026-12-25 |
 | **D12** | A banner runs across the top of its swimlane by default, or up the left side with the existing Name position menu. | 2026-12-25 |
 | **D13** | Every Subdomain swimlane is a Thread, with no separate step to mark it. Plain swimlanes are organization only. | 2026-12-25 |
@@ -64,6 +64,11 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D45** | **Anyone, on any plan, can configure a CodeUp! artifact and see its readiness report.** Only generating code needs Pro and the CodeUp! add-on: the CLI, its keys, and the specification it reads. The server checks the purchase, not only the plan. | 2026-12-26 |
 | **D46** | **The readiness report helps; it never sells and never scares.** It is short, says what is ready first, and fixes what it can with one click. It is the same on every plan, and what a plan lacks is never one of its items. See "The readiness report". | 2026-12-26 |
 | **D47** | **Partial shipments come later, as a test of regeneration.** For now an order ships whole, and Inventory keeps the lines it holds while any other is back-ordered (added to ADR-0001). Once CodeUp! can generate and regenerate Ordering, the change is made in the models, with the user's handlers already written. See "Partial shipments". | 2026-12-26 |
+| **D48** | **What a Policy becomes** (Vaughn). *Between contexts,* a Message Listener where the action is (D44). Within one, its tag says which kind it is. **No tag:** a reaction, from an Event to a Command, with a handler that says whether to act. **Rule:** a business rule, which covers a constraint and a Specification too, since those differ in how the rule is written, not in what is needed. It can declare functions, such as `isSatisfiedBy(order: Order): boolean`, and is then a class of its own beside the Aggregate, with a handler for each; without any, it is a rule that the Command's own handler carries out. **Projection:** how Events become a View's Fields. The View's Mapped Froms already say so, so drawing one is optional, and adds its name and Definition to the generated projection. | 2026-12-26 |
+| **D49** | **Code is generated from a contract's newest version that isn't Deprecated,** a Draft included, since contracts and code are often written together (Vaughn). **A Draft brings a friendly reminder to publish,** and never blocks: in the readiness report, at the end of `generate`, and in the comment on the generated contract. | 2026-12-26 |
+| **D50** | **The specification holds only Threads that are ready,** so the CLI never meets anything unfinished. The others are named, and what was generated for one earlier is kept. | 2026-12-26 |
+| **D51** | **The Domain's ADR Logs and Glossary are written into the codebase** (Vaughn), as Markdown in `docs/adr/` and `docs/glossary/`, so that people and Claude Code know why the code is as it is and what its words mean. The artifact selects them: a linked one is selected to start with, and can be taken out. They are generated files, so a change is made in Domo Modeler. Every decision is there with its status, and only an Accepted one is to be followed. | 2026-12-26 |
+| **D52** | **An Aggregate's Commands and functions can be mixed, but one action is not declared twice** (Vaughn; until experience says otherwise). A function named as a Command that the Aggregate handles, ignoring case, is that Command, and the Command wins: its Fields' sources, scenarios, and Events depend on it. If the parameters agree, being the Command or its Fields in order, the report suggests removing the function. If they disagree, the Thread waits until the user keeps the Command's, changes the Command, or renames the function. A function that changes the Aggregate and has no Command is suggested as one. The editor notes it and never blocks. The generated method takes the Command, so a new Field doesn't change its signature. | 2026-12-26 |
 
 ### How it runs
 
@@ -102,14 +107,17 @@ the generated codebase, which carries what the code itself needs and no more:
 | Scenarios, with their example values and rejection reasons | The tests |
 | Which Event leads to which Command | Policy and Automation skeletons |
 | Description and Specification text of a generated element | Comments on that element. A rule that no scenario covers has nowhere else to go |
+| The selected ADR Logs and Glossary, in full (D51) | Markdown in `docs/` |
 | Model element ids, names, and hashes | `codeup.json`, which is what makes a rename a rename |
 
 **Not in the codebase:** the specification, the diagrams and their layout, contexts that were not generated (except a
-name or contract this one integrates with), ADR and Glossary documents, tags, comments, people, and the Domo key.
+name or contract this one integrates with), tags, comments, people, and the Domo key.
 
 - **Claude Code sends what it reads** to Anthropic or the customer's cloud provider, under the customer's account. So the
   names, Fields, scenarios, and comments above are disclosed to that provider. This is inherent in having Claude write
   the code, and is no more than any codebase it works on.
+- **A decision can say more than code does,** such as a cost, a supplier, or a person's name that someone wrote in it. So the artifact says
+  that whatever is selected goes into the codebase, and a log or glossary can be left out.
 - **Domo never receives** the customer's source code, prompts, or Claude credentials.
 - **Without Claude:** stop after step 2 and write the behavior by hand. Nothing goes to Claude.
 - **The account matters.** Team, Enterprise, and API data is not used for training unless the customer opts in; on Free,
@@ -153,7 +161,7 @@ them. A second view of the same data has nothing to keep in step.
 | **Domain Model** | Structure: Modules, Aggregates and what they contain, Entities, Value Objects, Domain Services |
 | **Published Language** | The versioned contracts between contexts |
 | **Hexagonal, C4** | Hints: ports, adapters, technologies. Read by a person's choice, since they have no link to the others yet |
-| **ADR Log, Glossary** | Not read by the generator (D10). A team can put a decision in its own `CLAUDE.md` |
+| **ADR Log, Glossary** | Documents in the codebase (D51). No code is generated from them |
 | **Domain Storytelling** | Discovery. It reaches CodeUp! through the Context Map; alone it gives a skeleton |
 | **Code Dig** | Drift detection, later (Phase 7) |
 
@@ -195,7 +203,7 @@ Domain, with its source models in a table of their own.
 | Record | Belongs to | Holds |
 | --- | --- | --- |
 | Product settings | A Product, at most one | The defaults |
-| CodeUp! artifact | A Domain, at most one | Its name, and the Context Map its contexts come from |
+| CodeUp! artifact | A Domain, at most one | Its name, the Context Map its contexts come from, and the ADR Logs and Glossary to include |
 | Context settings | The artifact, one per Bounded Context, by the context's `logicalId` | Whether to generate it, the Domain Model, the Published Language, and what differs from the defaults |
 | Context sources | Context settings, one per model | A model that supplies Threads |
 
@@ -376,25 +384,8 @@ Published ───┘                                            ▼
 ### 1. The Context Specification
 
 One JSON document per Bounded Context: the whole input to generation. It is **compiled, never edited**, and held only in
-the CLI's memory (D10). To change it, change a model.
-
-```ts
-interface ContextSpecification {
-  formatVersion: string
-  context: { logicalId: string; name: string; subdomainType?: string }
-  sources: { modelId: string; type: string; seq?: number; contentHash: string }[]
-  modules: ModuleSpec[]
-  aggregates: AggregateSpec[]     // state, members, commands handled, events emitted
-  valueObjects: ValueObjectSpec[]
-  commands: MessageSpec[]
-  events: MessageSpec[]           // internal, or published with a Published Language version
-  views: ViewSpec[]               // fields, and the events each is projected from
-  policies: PolicySpec[]          // event → command
-  automations: AutomationSpec[]   // processor, message listener, process manager, saga
-  threads: ThreadSpec[]           // from either model: its name, elements, and scenarios
-  integrations: IntegrationSpec[] // the other context, the relationship, the contract
-}
-```
+the CLI's memory (D10). To change it, change a model. `docs/SPECIFICATION-FORMAT.md` describes it, and
+`src/specification/ContextSpecification.ts` defines it.
 
 - **Joining is by `logicalId`,** which already travels Event Model → Context Map → Domain Model.
 - **Threads of both kinds become the same `ThreadSpec`,** so nothing after the assembler knows which model it came from.
@@ -426,7 +417,7 @@ that they are close:
 | Kind | Examples |
 | --- | --- |
 | **Needed,** before this Thread can be generated | Nothing handles the Command. A Command reaches two Aggregates (D17). A Field has no type |
-| **Suggested:** it can be generated, and this would make it better | A Command has no scenario, or none where it is refused. A scenario has no example values |
+| **Suggested:** it can be generated, and this would make it better | A Command has no scenario, or none where it is refused. A scenario has no example values. A contract is still a Draft (D49) |
 
 **It fixes what it can.** Each item offers the most that is certain, since CodeUp! never guesses (D29):
 
@@ -439,6 +430,15 @@ that they are close:
 - **A fix shows what it will change first, and can be undone.** Nothing is changed by opening the report.
 - **It needs Edit access to that model.** With View access, the item says what to change and who can.
 - **A suggestion can be dismissed,** as a completeness warning can.
+
+**The reminder about Drafts** (D49) is one item, however many there are. It says who relies on them, and puts what others are made from
+first, since a contract should not be published before what it uses:
+
+> Ordering's code uses 6 contracts that are still Drafts. When your team is happy with them, publish Order Line, then Order Placed,
+> Reservation Recorded, Back-Order Fill Recorded, Order Dispatched, and Order Canceled. Billing and Inventory receive some of these,
+> and can count on them once they are published.
+
+It opens the Published Language. It has no Fix, since publishing is the team's decision and can't be taken back.
 
 Information completeness is already checked in Event Modeling (`completeness.ts`), with suggestions, Map all, and Undo. The report
 includes its results and uses its fixes, rather than repeating either.
@@ -478,9 +478,12 @@ What D16 means for the generated code (`domo-tactical` 0.5.1, read 2026-12-25):
 A short Claude Code skill, written by the CLI, says that this is a CodeUp! codebase, which files are generated, that
 `handlers` is the user's, the conventions, and how to run the tests. It holds no model data. It takes one Thread at a time:
 
-1. Read the Thread's generated code and tests, and the code already there.
+1. Read the Thread's generated code and tests, the code already there, the Accepted decisions in `docs/adr/`, and the Glossary.
 2. Write the Thread's handlers, and whatever functions they need, in `handlers`.
 3. Run the Thread's tests and repeat until they pass.
+
+**Only an Accepted decision is followed.** A Proposed one isn't settled, and a Deprecated or Superseded one is history. When a
+decision and a scenario disagree, the scenario is what the tests check, so Claude says so instead of choosing.
 
 **It may not edit a generated test or type to make a test pass.** The CLI checks the hashes of generated files
 afterward. A test that seems wrong is reported as a question about the model.
@@ -656,7 +659,7 @@ gone from both models. The Order Placed 2.0.0 draft has the order number, buyer,
 D36:** the Domain Model's Events are flat, with a Record, Ordered Line, for their lines. Order Line and the three Events have
 flat 2.0.0 drafts. The Product draft is deleted. Buyer, Money, Order, Order Number, Order Status, and Shipping Address 1.0.0
 are Deprecated, since a published release holds them and they cannot be deleted. Id stays Published while Payment Captured and
-Payment Confirmed use it. **To refresh:** the Glossary, then the
+Payment Confirmed use it. **To refresh:** the Glossary (done 2026-12-26), then the
 Architecture document.
 
 **Changed for D37:** Place Order holds Ordered Lines in the Domain Model and in the reference. The Event
@@ -703,6 +706,30 @@ Pieces 4, 9, and 10 of the brief were built for it.
 
 ### Phase 1: assemble and report
 
+**Started 2026-12-26, and not complete.** The pieces are those of `DOMO-MODELER-BRIEF.md`.
+
+| Part | Piece | State |
+| --- | --- | --- |
+| The specification format, its checks, and the Ordering samples | here | **Done 2026-12-26** |
+| Enum, List, and Set | 1 | **Built 2026-12-26** |
+| The CodeUp! artifact, the Product's defaults, and the badge | 2 | Next |
+| The assembler | 12 | After 2 |
+| The readiness report and its endpoint | 13 | After 12. Completes Phase 1 |
+| Published Language sync reads the Fields table | 15 | Not started. Independent |
+| *Beside it, 1a:* Fields as text | 16 | Not started. Independent |
+| *Beside it, 1b:* the two kinds of swimlane | | **Built 2026-12-25** |
+| *Beside it, 1b:* generating Subdomain swimlanes from the big picture | 14 | Not started. Independent |
+| *Beside it, 1b:* scenarios and the check in EventStorming | 17 | Not started |
+| *Beside it, 1b:* reference points, within a model and then to others | | Not started. No piece yet |
+
+The format is written and checked: a trial assembled Ordering from its live models, with its 6 Commands, 6
+Events, and 31 scenarios, all as the reference has them. The trial found these, for the assembler and the report:
+
+- **A context has different elements in each model.** The Context Map's Ordering and the Domain Model's Ordering Context share no
+  `logicalId`, and an Event Model has only a Subdomain. So the artifact records which box in the Domain Model is which context.
+- **Order Placed's contract isn't linked to its Event,** though the names match. The user confirms it once, and that is recorded too.
+- **The models agree** on every type they share. They differ only in Traits, so both models' Traits count.
+
 The CodeUp! artifact, the Product's defaults, their records, and the badge ("Where decisions are kept"), then the assembler, the endpoint, and the
 readiness report, all in Domo Modeler. These come first, because the assembler reads what they save. They and the
 Enum, List, and Set (D27, D28) are described for the Domo Modeler session in `DOMO-MODELER-BRIEF.md`. No CLI and no
@@ -733,6 +760,10 @@ Account › Tools and accept them on the server, with the same live membership a
 ⚠️ **The entitlement check must look at the purchase** (D45). `can(env, orgId, "codeup")` in Domo Modeler reads `plan_features` only, so
 it is true for every Pro organization, whether or not it bought the add-on. What was bought is in the subscription's `addons`.
 Nobody can buy it yet: it is "coming soon" in `addon-availability.ts` and `COMING_SOON_ADDONS`, which are emptied when CodeUp! ships.
+
+**`generate` ends with a line about any Drafts** (D49), after what it wrote: "Ordering uses 6 Draft contracts. Publish them when your team is
+ready." It exits normally. `codeup.json` records each contract's version and status, so a Draft that changed or was published since
+the last run is mentioned too.
 
 **Done when** the generated files match the reference's, a second run changes nothing, handlers survive a regeneration, and a
 deleted one is created again.

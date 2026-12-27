@@ -1,0 +1,16 @@
+{
+  "name": "domo-codeup",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Domo CodeUp!: generates microservices or a modular monolith from Domo Modeler's models",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

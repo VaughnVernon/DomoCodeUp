@@ -1,0 +1,4953 @@
+{
+  "format": "domo-codeup/context",
+  "formatVersion": "1.0",
+  "context": {
+    "logicalId": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+    "name": "Ordering",
+    "subdomain": {
+      "name": "Ordering",
+      "type": "core"
+    }
+  },
+  "settings": {
+    "language": "typescript",
+    "deployment": "monolith",
+    "persistence": "stored-state"
+  },
+  "sources": [
+    {
+      "modelId": "model_docs_cm_v41851",
+      "type": "context-map",
+      "name": "Harborline Context Map",
+      "contentHash": "sha256:9942bf28f56fc895d32b6f57c58a3eed0ac69812b70fb0d40f497fae370e6015"
+    },
+    {
+      "modelId": "model_docs_dm_v41851",
+      "type": "domain-model",
+      "name": "Ordering Domain Model",
+      "contentHash": "sha256:6963cadff82bfffaa15753c3b7893538af49869c1ce16d7845672abc14501fce"
+    },
+    {
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "type": "event-modeling",
+      "name": "Ordering Event Model",
+      "contentHash": "sha256:952b76362e62ea749a6436702ed8006c19c75e5920341c36ed334770d42f7e34"
+    },
+    {
+      "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
+      "type": "published-language",
+      "name": "Ordering PL",
+      "contentHash": "sha256:176f93a98d68403546ac822cc435d8c20d9427350478dc317cead3b5cef35a47"
+    }
+  ],
+  "otherContexts": [
+    {
+      "logicalId": "logical-01MAN0R3TQQZ97DTTJ4HPDM849",
+      "name": "Billing",
+      "relationship": {
+        "patterns": [
+          "customerSupplier",
+          "openHost",
+          "publishedLanguage"
+        ],
+        "role": "upstream"
+      }
+    },
+    {
+      "logicalId": "logical-01MAN0R3TQTMXJ4KZVY4DJTE59",
+      "name": "Catalog",
+      "relationship": {
+        "patterns": [
+          "publishedLanguage"
+        ],
+        "role": "upstream"
+      }
+    },
+    {
+      "logicalId": "logical-01MAN0R3TQVXAQ8VP9WMJEGEYW",
+      "name": "Inventory",
+      "relationship": {
+        "patterns": [
+          "customerSupplier"
+        ],
+        "role": "upstream"
+      }
+    },
+    {
+      "logicalId": "logical-01MAN0R3TQEW25XV4WXYZQWWXX",
+      "name": "Shipping",
+      "relationship": {
+        "patterns": [
+          "customerSupplier"
+        ],
+        "role": "downstream"
+      }
+    }
+  ],
+  "types": [
+    {
+      "logicalId": "logical-01MASKQ4QE6HYV0S9B25VEJSZ6",
+      "name": "Buyer",
+      "purpose": "The shopper who placed the Order.",
+      "definition": "Known by identity only. A shopper may cancel or follow only their own Orders.",
+      "kind": "valueObject",
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "fields": [
+        {
+          "id": "fld_buyer_id",
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "id",
+            "readOnly"
+          ]
+        }
+      ],
+      "functions": []
+    },
+    {
+      "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7",
+      "name": "Money",
+      "purpose": "A monetary value currently with an implied US dollar currency.\n\n*Future:* Keeps an amount and its currency inseparable.",
+      "definition": "An amount in cents. It's currently assumed that all Money amounts are in US dollars.\n\n*Future:* In the future an amount in cents will be paired with a currency. When currency is established, arithmetic across currencies is refused rather than silently converted.",
+      "kind": "valueObject",
+      "fields": [
+        {
+          "id": "fld_my3eznadqrvkuq",
+          "name": "cents",
+          "description": "US dollars, until a currency is added.",
+          "type": {
+            "kind": "primitive",
+            "name": "long"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "id": "fun_money_plus",
+          "name": "plus",
+          "description": "The sum of the two amounts.",
+          "parameters": [
+            {
+              "id": "prm_money_plus_other",
+              "name": "other",
+              "type": {
+                "kind": "element",
+                "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+              },
+              "holds": "one"
+            }
+          ],
+          "returns": {
+            "type": {
+              "kind": "element",
+              "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+            },
+            "holds": "one"
+          }
+        },
+        {
+          "id": "fun_money_times",
+          "name": "times",
+          "description": "The amount for that many.",
+          "parameters": [
+            {
+              "id": "prm_money_times_quantity",
+              "name": "quantity",
+              "type": {
+                "kind": "primitive",
+                "name": "int"
+              },
+              "holds": "one"
+            }
+          ],
+          "returns": {
+            "type": {
+              "kind": "element",
+              "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+            },
+            "holds": "one"
+          }
+        }
+      ]
+    },
+    {
+      "logicalId": "logical-01M08DK3X9HR20K3388X8BYWN3",
+      "name": "OrderLine",
+      "purpose": "What was actually bought, and at what price.",
+      "definition": "One product and quantity within an Order, carrying the price agreed at placement rather than today's price. May be marked *back-ordered.*",
+      "kind": "entity",
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "fields": [
+        {
+          "id": "fld_my3eznadk4wuv5",
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "id",
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_my3mrefs1va3z7",
+          "name": "product",
+          "description": "As it was in the Catalog when the Order was placed.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MAQR1B511B357ADV3WYDR7JP"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_my3eznadmxi0d4",
+          "name": "quantity",
+          "type": {
+            "kind": "primitive",
+            "name": "int"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_my3eznado2vwyu",
+          "name": "backOrdered",
+          "type": {
+            "kind": "primitive",
+            "name": "boolean"
+          },
+          "holds": "one",
+          "traits": [],
+          "defaultValue": false
+        }
+      ],
+      "functions": [
+        {
+          "id": "fun_orderLine_total",
+          "name": "total",
+          "description": "The product's price times the quantity.",
+          "parameters": [],
+          "returns": {
+            "type": {
+              "kind": "element",
+              "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+            },
+            "holds": "one"
+          }
+        }
+      ]
+    },
+    {
+      "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG",
+      "name": "OrderNumber",
+      "purpose": "The identity of an Order.",
+      "definition": "Assigned when the Order is placed, and never changed.",
+      "kind": "valueObject",
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "fields": [
+        {
+          "id": "fld_orderNumber_value",
+          "name": "value",
+          "description": "Any unique string. Nothing depends on its format.",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        }
+      ],
+      "functions": []
+    },
+    {
+      "logicalId": "logical-01KYTEQTRC2NT72G7FCW1G7GW5",
+      "name": "OrderStatus",
+      "purpose": "The one place an order's stage is named.",
+      "definition": "Placed, Reserved, Captured, Dispatched, or Canceled. Back-ordered lines do not change it; the line carries that. It also knows every stage the Order has reached, so a report of one already reached changes nothing.",
+      "kind": "valueObject",
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "fields": [
+        {
+          "id": "fld_my3eznadp7qy8f",
+          "name": "code",
+          "description": "Placed, Reserved, Captured, Dispatched, or Canceled.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly",
+            "status"
+          ]
+        },
+        {
+          "id": "fld_my3mreft2k7n0s",
+          "name": "stagesReached",
+          "description": "Every stage reached so far. A Command for one already here is ignored: nothing changes and no Event is emitted.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ"
+          },
+          "holds": "set",
+          "traits": [
+            "readOnly"
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "id": "fun_orderStatus_hasReached",
+          "name": "hasReached",
+          "description": "Whether the Order has ever been at the stage, whatever has happened since.",
+          "parameters": [
+            {
+              "id": "prm_orderStatus_hasReached_stage",
+              "name": "stage",
+              "type": {
+                "kind": "element",
+                "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ"
+              },
+              "holds": "one"
+            }
+          ],
+          "returns": {
+            "type": {
+              "kind": "primitive",
+              "name": "boolean"
+            },
+            "holds": "one"
+          }
+        },
+        {
+          "id": "fun_orderStatus_reach",
+          "name": "reach",
+          "description": "The status at the stage, which is added to those reached.",
+          "parameters": [
+            {
+              "id": "prm_orderStatus_reach_stage",
+              "name": "stage",
+              "type": {
+                "kind": "element",
+                "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ"
+              },
+              "holds": "one"
+            }
+          ],
+          "returns": {
+            "type": {
+              "kind": "element",
+              "logicalId": "logical-01KYTEQTRC2NT72G7FCW1G7GW5"
+            },
+            "holds": "one"
+          }
+        }
+      ]
+    },
+    {
+      "logicalId": "logical-01MASP52RKYCX54M00KTM0E8FX",
+      "name": "OrderedLine",
+      "purpose": "An Order Line as Place Order and Order Placed carry it.",
+      "definition": "Flat, so that a listener can map it without knowing Ordering's own types. Published as Order Line.",
+      "kind": "record",
+      "fields": [
+        {
+          "id": "fld_orderedLine_lineId",
+          "name": "lineId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "id",
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_orderedLine_sku",
+          "name": "sku",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_orderedLine_description",
+          "name": "description",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_orderedLine_priceInCents",
+          "name": "priceInCents",
+          "description": "US dollars, until a currency is added.",
+          "type": {
+            "kind": "primitive",
+            "name": "long"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_orderedLine_quantity",
+          "name": "quantity",
+          "type": {
+            "kind": "primitive",
+            "name": "int"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        }
+      ],
+      "functions": []
+    },
+    {
+      "logicalId": "logical-01MAQR1B511B357ADV3WYDR7JP",
+      "name": "Product",
+      "purpose": "What the Catalog said about a product when the Order was placed.",
+      "definition": "A product's SKU, description, and price, taken from the **Catalog Context.** The price is the one agreed at placement; a later change in the Catalog does not change it.",
+      "kind": "valueObject",
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "fields": [
+        {
+          "id": "fld_my3mdi1h2jheele",
+          "name": "sku",
+          "description": "Harborline's own, assigned in the Catalog Context. Never a manufacturer's, which another manufacturer may also use.",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_my3mdwpi35gdmpf",
+          "name": "description",
+          "description": "From Catalog Context",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_my3meabo3pbumtp",
+          "name": "price",
+          "description": "From Catalog Context",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        }
+      ],
+      "functions": []
+    },
+    {
+      "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ",
+      "name": "Stage",
+      "purpose": "One step in an Order's life.",
+      "definition": "Placed, Reserved, Captured, Dispatched, or Canceled.",
+      "kind": "enum",
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "values": [
+        {
+          "id": "val_my4pauu426k0qn",
+          "name": "Placed"
+        },
+        {
+          "id": "val_my4pb0n230fgke",
+          "name": "Reserved"
+        },
+        {
+          "id": "val_my4pb8g64k69c7",
+          "name": "Captured"
+        },
+        {
+          "id": "val_my4pbfmi5gikm2",
+          "name": "Dispatched"
+        },
+        {
+          "id": "val_my4pbkeb61m4xm",
+          "name": "Canceled"
+        }
+      ]
+    }
+  ],
+  "aggregates": [
+    {
+      "logicalId": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "name": "Order",
+      "purpose": "The consistency boundary for a purchase, and the only thing that may change order state.",
+      "definition": "A shopper's confirmed intent to buy, priced at the moment it is placed. Immutable once dispatched.",
+      "fields": [
+        {
+          "id": "fld_my3eznadeylgg2",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "id",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "generated"
+          }
+        },
+        {
+          "id": "fld_my3eznadfoofy7",
+          "name": "buyer",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QE6HYV0S9B25VEJSZ6"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J026CKTAMDSKV9TXY6",
+              "path": [
+                "fld_placeOrder_buyer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_my3eznadgtmdgu",
+          "name": "status",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01KYTEQTRC2NT72G7FCW1G7GW5"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "status"
+          ],
+          "origin": {
+            "kind": "decided"
+          }
+        },
+        {
+          "id": "fld_my3eznadhk2ook",
+          "name": "orderLines",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01M08DK3X9HR20K3388X8BYWN3"
+          },
+          "holds": "list",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J026CKTAMDSKV9TXY6",
+              "parts": [
+                {
+                  "to": [
+                    "fld_my3eznadk4wuv5"
+                  ],
+                  "from": [
+                    "fld_placeOrder_orderLines",
+                    "fld_orderedLine_lineId"
+                  ]
+                },
+                {
+                  "to": [
+                    "fld_my3mrefs1va3z7",
+                    "fld_my3mdi1h2jheele"
+                  ],
+                  "from": [
+                    "fld_placeOrder_orderLines",
+                    "fld_orderedLine_sku"
+                  ]
+                },
+                {
+                  "to": [
+                    "fld_my3mrefs1va3z7",
+                    "fld_my3mdwpi35gdmpf"
+                  ],
+                  "from": [
+                    "fld_placeOrder_orderLines",
+                    "fld_orderedLine_description"
+                  ]
+                },
+                {
+                  "to": [
+                    "fld_my3mrefs1va3z7",
+                    "fld_my3meabo3pbumtp",
+                    "fld_my3eznadqrvkuq"
+                  ],
+                  "from": [
+                    "fld_placeOrder_orderLines",
+                    "fld_orderedLine_priceInCents"
+                  ]
+                },
+                {
+                  "to": [
+                    "fld_my3eznadmxi0d4"
+                  ],
+                  "from": [
+                    "fld_placeOrder_orderLines",
+                    "fld_orderedLine_quantity"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_my3eznadjaimm5",
+          "name": "total",
+          "description": "The sum of each line's product price times its quantity.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "calculated"
+          }
+        }
+      ],
+      "functions": [],
+      "identity": "fld_my3eznadeylgg2",
+      "repository": {
+        "logicalId": "logical-01M08DK3X9VZ2P0004RTXZ4SNK",
+        "name": "OrderRepository",
+        "purpose": "Manages order persistence.",
+        "definition": "Stores and loads whole Orders by identity. Clients never reach an Order Line except through its Order."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "logicalId": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+      "name": "CancelOrder",
+      "purpose": "Asks Ordering to stop an order before it is dispatched.",
+      "definition": "Issued by the shopper who placed the Order, or when Billing declines the payment. Refused once the Order is dispatched.",
+      "fields": [
+        {
+          "id": "fld_cancelOrder_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0Q3CRXJRRNCAM4P63",
+              "path": [
+                "fld_statusScreen_orderNumber"
+              ]
+            },
+            {
+              "element": "logical-01MAQS48J0FQ2NQCZW4PJ4RC6W",
+              "path": [
+                "fld_declinedListener_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_cancelOrder_buyer",
+          "name": "buyer",
+          "description": "The shopper who asked. Empty when Billing declined the payment.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QE6HYV0S9B25VEJSZ6"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "optional",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "session"
+          }
+        },
+        {
+          "id": "fld_cancelOrder_reason",
+          "name": "reason",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0Q3CRXJRRNCAM4P63",
+              "path": [
+                "fld_statusScreen_reason"
+              ]
+            },
+            {
+              "element": "logical-01MAQS48J0FQ2NQCZW4PJ4RC6W",
+              "path": [
+                "fld_declinedListener_reason"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "identifiedBy": "fld_cancelOrder_orderNumber",
+      "emits": [
+        "logical-01KZ1651QRPCDMASZNH43BVA4S"
+      ]
+    },
+    {
+      "logicalId": "logical-01MAQS48J026CKTAMDSKV9TXY6",
+      "name": "PlaceOrder",
+      "purpose": "Asks Ordering to accept a purchase.",
+      "definition": "Carries the shopper and the lines to buy, at the Catalog's prices. Refused without at least one line, or with a quantity below one.",
+      "fields": [
+        {
+          "id": "fld_placeOrder_buyer",
+          "name": "buyer",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QE6HYV0S9B25VEJSZ6"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "session"
+          }
+        },
+        {
+          "id": "fld_placeOrder_orderLines",
+          "name": "orderLines",
+          "description": "The browser sends each line's sku and quantity. Its Product, with the description and price, comes from the Catalog Context, never from the browser.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASP52RKYCX54M00KTM0E8FX"
+          },
+          "holds": "list",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J07TWTKWSF57WP3R7N",
+              "path": [
+                "fld_checkout_orderLines"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "emits": [
+        "logical-01M08DK3X9B0GHG14SWARNW9GR"
+      ]
+    },
+    {
+      "logicalId": "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+      "name": "RecordBackOrderFill",
+      "purpose": "Tells the Order which of its back-ordered lines now have stock.",
+      "definition": "Issued when Inventory reports Back-Order Filled. The lines it names are no longer back-ordered.",
+      "fields": [
+        {
+          "id": "fld_recordFill_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MATDWWDE6KWKV2YGH113Y9NH",
+              "path": [
+                "fld_fillListener_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_recordFill_filledLines",
+          "name": "filledLines",
+          "description": "The lines that now have stock.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MATDWWDE6KWKV2YGH113Y9NH",
+              "path": [
+                "fld_fillListener_filledLines"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "identifiedBy": "fld_recordFill_orderNumber",
+      "emits": [
+        "logical-01MATDWWD7N65K1BA0Q42AGEQW"
+      ]
+    },
+    {
+      "logicalId": "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+      "name": "RecordDispatch",
+      "purpose": "Tells the Order that its shipment has left.",
+      "definition": "Issued when Shipping reports Shipment Dispatched. The Order becomes Dispatched. Refused until it is paid for.",
+      "fields": [
+        {
+          "id": "fld_recordDispatch_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0PF7YYXSG9NHYNYA5",
+              "path": [
+                "fld_shipListener_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_recordDispatch_shipmentId",
+          "name": "shipmentId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0PF7YYXSG9NHYNYA5",
+              "path": [
+                "fld_shipListener_shipmentId"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "identifiedBy": "fld_recordDispatch_orderNumber",
+      "emits": [
+        "logical-01KZ16HD5J5AZK48CTFNSDX6F9"
+      ]
+    },
+    {
+      "logicalId": "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+      "name": "RecordPayment",
+      "purpose": "Tells the Order that it has been paid for.",
+      "definition": "Issued when Billing reports Payment Captured. The Order becomes Captured. Refused until its stock is reserved.",
+      "fields": [
+        {
+          "id": "fld_recordPayment_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0D8PJ7AHH5GCCA979",
+              "path": [
+                "fld_payListener_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_recordPayment_paymentId",
+          "name": "paymentId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0D8PJ7AHH5GCCA979",
+              "path": [
+                "fld_payListener_paymentId"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "identifiedBy": "fld_recordPayment_orderNumber",
+      "emits": [
+        "logical-01MAQCKEN6HMQXCAMBG6GZEBBH"
+      ]
+    },
+    {
+      "logicalId": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+      "name": "RecordReservation",
+      "purpose": "Tells the Order that its stock is held, and which lines are not.",
+      "definition": "Issued when Inventory reports Stock Reserved. The Order becomes Reserved, and any lines not held are marked *back-ordered.*",
+      "fields": [
+        {
+          "id": "fld_recordReservation_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0GKV048GAE05GNT00",
+              "path": [
+                "fld_stockListener_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_recordReservation_reservationId",
+          "name": "reservationId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0GKV048GAE05GNT00",
+              "path": [
+                "fld_stockListener_reservationId"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_recordReservation_backOrderedLines",
+          "name": "backOrderedLines",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "optional",
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0GKV048GAE05GNT00",
+              "path": [
+                "fld_stockListener_backOrderedLines"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "identifiedBy": "fld_recordReservation_orderNumber",
+      "emits": [
+        "logical-01MAQCKEN6AS3YZE760QJ7VNMB"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "logicalId": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+      "name": "BackOrderFillRecorded",
+      "purpose": "Announces that back-ordered lines of an Order now have stock.",
+      "definition": "Emitted when Ordering records the lines that Inventory has filled. The Order stays Reserved. When no line is back-ordered any longer, its payment can be captured.",
+      "fields": [
+        {
+          "id": "fld_fillRecorded_id",
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "id",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "generated"
+          }
+        },
+        {
+          "id": "fld_fillRecorded_namespace",
+          "name": "namespace",
+          "type": {
+            "kind": "primitive",
+            "name": "type"
+          },
+          "holds": "one",
+          "traits": [
+            "functional",
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_fillRecorded_occurredOn",
+          "name": "occurredOn",
+          "type": {
+            "kind": "primitive",
+            "name": "timestamp"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "clock"
+          }
+        },
+        {
+          "id": "fld_fillRecorded_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+              "path": [
+                "fld_recordFill_orderNumber",
+                "fld_orderNumber_value"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_fillRecorded_filledLines",
+          "name": "filledLines",
+          "description": "The lines that now have stock.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+              "path": [
+                "fld_recordFill_filledLines"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_fillRecorded_backOrderedLines",
+          "name": "backOrderedLines",
+          "description": "The lines still back-ordered. Empty when every line is held.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "derived",
+            "optional",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "calculated",
+            "note": "The Order's lines that are still back-ordered"
+          }
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "receivedBy": [
+        "logical-01MAN0R3TQQZ97DTTJ4HPDM849"
+      ],
+      "contract": {
+        "name": "BackOrderFillRecorded",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "logicalId": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+      "name": "OrderCanceled",
+      "purpose": "Announces that an Order is canceled, by its shopper or because its payment was declined.",
+      "definition": "Emitted when an Order has been canceled, which triggers the reversal of inventory product reservation, payment, and shipping preparation.",
+      "fields": [
+        {
+          "id": "fld_my3eznad6imoi9",
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "id",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "generated"
+          }
+        },
+        {
+          "id": "fld_my3ggraa1yqzc7",
+          "name": "namespace",
+          "type": {
+            "kind": "primitive",
+            "name": "type"
+          },
+          "holds": "one",
+          "traits": [
+            "functional",
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_my3eznad72yrjv",
+          "name": "occurredOn",
+          "type": {
+            "kind": "primitive",
+            "name": "timestamp"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "clock"
+          }
+        },
+        {
+          "id": "fld_my3eznad8nqj75",
+          "name": "orderNumber",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+              "path": [
+                "fld_cancelOrder_orderNumber",
+                "fld_orderNumber_value"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_orderCanceled_buyer",
+          "name": "buyerId",
+          "description": "The shopper who asked. Empty when Billing declined the payment.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "id",
+            "optional",
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+              "path": [
+                "fld_cancelOrder_buyer",
+                "fld_buyer_id"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_my3eznad5lrebr",
+          "name": "reason",
+          "description": "Such as the shopper's request, or a declined payment.",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+              "path": [
+                "fld_cancelOrder_reason"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "receivedBy": [],
+      "contract": {
+        "name": "OrderCanceled",
+        "version": "2.0.0"
+      }
+    },
+    {
+      "logicalId": "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+      "name": "OrderDispatched",
+      "purpose": "Announces that an Order has left for its customer.",
+      "definition": "Emitted by Ordering when Shipping reports that the shipment has left the fulfillment center. From then on the Order can't change or be canceled.",
+      "fields": [
+        {
+          "id": "fld_my3eznad20emyx",
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "id",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "generated"
+          }
+        },
+        {
+          "id": "fld_my3ggraa2yhi9n",
+          "name": "namespace",
+          "type": {
+            "kind": "primitive",
+            "name": "type"
+          },
+          "holds": "one",
+          "traits": [
+            "functional",
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_my3eznad35tzqc",
+          "name": "occurredOn",
+          "type": {
+            "kind": "primitive",
+            "name": "timestamp"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "clock"
+          }
+        },
+        {
+          "id": "fld_my3eznad4k7456",
+          "name": "orderNumber",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+              "path": [
+                "fld_recordDispatch_orderNumber",
+                "fld_orderNumber_value"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_my3eznad1v3edn",
+          "name": "shipmentId",
+          "description": "Shipping's identity for the shipment. Ordering holds the reference only.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+              "path": [
+                "fld_recordDispatch_shipmentId"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "receivedBy": [],
+      "contract": {
+        "name": "OrderDispatched",
+        "version": "2.0.0"
+      }
+    },
+    {
+      "logicalId": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+      "name": "OrderPlaced",
+      "purpose": "Announces a sale as a fact so other contexts can react.",
+      "definition": "Emitted once an Order is accepted. Inventory reserves against it and Billing authorizes payment.",
+      "specification": "```domo\nid: string\nnamespace: type\noccurredOn: timestamp\norderNumber: string\nbuyerId: string\norderLines: OrderLine[]\ntotalInCents: long\n```",
+      "fields": [
+        {
+          "id": "fld_my3eznad9ci45i",
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "id",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "generated"
+          }
+        },
+        {
+          "id": "fld_my3eznadakfmmr",
+          "name": "namespace",
+          "type": {
+            "kind": "primitive",
+            "name": "type"
+          },
+          "holds": "one",
+          "traits": [
+            "functional",
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_my3eznadbxjecp",
+          "name": "occurredOn",
+          "type": {
+            "kind": "primitive",
+            "name": "timestamp"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "clock"
+          }
+        },
+        {
+          "id": "fld_orderPlaced_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+              "path": [
+                "fld_my3eznadeylgg2",
+                "fld_orderNumber_value"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_my3eznadcqlzc2",
+          "name": "buyerId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "id",
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+              "path": [
+                "fld_my3eznadfoofy7",
+                "fld_buyer_id"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_orderPlaced_orderLines",
+          "name": "orderLines",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASP52RKYCX54M00KTM0E8FX"
+          },
+          "holds": "list",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+              "parts": [
+                {
+                  "to": [
+                    "fld_orderedLine_lineId"
+                  ],
+                  "from": [
+                    "fld_my3eznadhk2ook",
+                    "fld_my3eznadk4wuv5"
+                  ]
+                },
+                {
+                  "to": [
+                    "fld_orderedLine_sku"
+                  ],
+                  "from": [
+                    "fld_my3eznadhk2ook",
+                    "fld_my3mrefs1va3z7",
+                    "fld_my3mdi1h2jheele"
+                  ]
+                },
+                {
+                  "to": [
+                    "fld_orderedLine_description"
+                  ],
+                  "from": [
+                    "fld_my3eznadhk2ook",
+                    "fld_my3mrefs1va3z7",
+                    "fld_my3mdwpi35gdmpf"
+                  ]
+                },
+                {
+                  "to": [
+                    "fld_orderedLine_priceInCents"
+                  ],
+                  "from": [
+                    "fld_my3eznadhk2ook",
+                    "fld_my3mrefs1va3z7",
+                    "fld_my3meabo3pbumtp",
+                    "fld_my3eznadqrvkuq"
+                  ]
+                },
+                {
+                  "to": [
+                    "fld_orderedLine_quantity"
+                  ],
+                  "from": [
+                    "fld_my3eznadhk2ook",
+                    "fld_my3eznadmxi0d4"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_orderPlaced_total",
+          "name": "totalInCents",
+          "description": "The sum of each line's product price times its quantity.",
+          "type": {
+            "kind": "primitive",
+            "name": "long"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+              "path": [
+                "fld_my3eznadjaimm5",
+                "fld_my3eznadqrvkuq"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "receivedBy": [
+        "logical-01MAN0R3TQVXAQ8VP9WMJEGEYW"
+      ],
+      "contract": {
+        "name": "OrderPlaced",
+        "version": "2.0.0"
+      }
+    },
+    {
+      "logicalId": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+      "name": "PaymentRecorded",
+      "purpose": "Announces that an Order is paid for and may be fulfilled.",
+      "definition": "Emitted when Ordering records the payment that Billing captured. The Order becomes Captured. Until then, nothing may be dispatched.",
+      "fields": [
+        {
+          "id": "fld_my3eznae133ug7e",
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "id",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "generated"
+          }
+        },
+        {
+          "id": "fld_my3eznae14trqot",
+          "name": "occurredOn",
+          "type": {
+            "kind": "primitive",
+            "name": "timestamp"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "clock"
+          }
+        },
+        {
+          "id": "fld_my3eznae15wypg2",
+          "name": "orderNumber",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+              "path": [
+                "fld_recordPayment_orderNumber",
+                "fld_orderNumber_value"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_my3eznae12w5x5r",
+          "name": "paymentId",
+          "description": "Billing's identity for the payment. Ordering holds the reference only.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+              "path": [
+                "fld_recordPayment_paymentId"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "receivedBy": []
+    },
+    {
+      "logicalId": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+      "name": "ReservationRecorded",
+      "purpose": "Announces that the stock for an Order is held.",
+      "definition": "Emitted when Ordering records the reservation that Inventory made. The Order becomes Reserved. Lines that could not be reserved are marked *back-ordered.*",
+      "fields": [
+        {
+          "id": "fld_my3eznaezi82pt",
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "id",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "generated"
+          }
+        },
+        {
+          "id": "fld_reservationRecorded_namespace",
+          "name": "namespace",
+          "type": {
+            "kind": "primitive",
+            "name": "type"
+          },
+          "holds": "one",
+          "traits": [
+            "functional",
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_my3eznae1021cis",
+          "name": "occurredOn",
+          "type": {
+            "kind": "primitive",
+            "name": "timestamp"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "clock"
+          }
+        },
+        {
+          "id": "fld_my3eznae11wf3kn",
+          "name": "orderNumber",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+              "path": [
+                "fld_recordReservation_orderNumber",
+                "fld_orderNumber_value"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_my3eznaexs7mhr",
+          "name": "reservationId",
+          "description": "Inventory's identity for the reservation. Ordering holds the reference only.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+              "path": [
+                "fld_recordReservation_reservationId"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_my3eznaeycr3zs",
+          "name": "backOrderedLines",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "optional",
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+              "path": [
+                "fld_recordReservation_backOrderedLines"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "receivedBy": [
+        "logical-01MAN0R3TQQZ97DTTJ4HPDM849"
+      ],
+      "contract": {
+        "name": "ReservationRecorded",
+        "version": "1.0.0"
+      }
+    }
+  ],
+  "consumedEvents": [
+    {
+      "logicalId": "logical-01MATDWWD77A85XPP7TABPW7PV",
+      "name": "BackOrderFilled",
+      "purpose": "Inventory Context: The signal that back-ordered lines of an Order now have stock.",
+      "definition": "Emitted by Inventory when stock arrives for lines that it could not reserve before. Names the lines it now holds.",
+      "fields": [
+        {
+          "id": "fld_backOrderFilled_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Inventory"
+          }
+        },
+        {
+          "id": "fld_backOrderFilled_filledLines",
+          "name": "filledLines",
+          "description": "The lines that now have stock.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Inventory"
+          }
+        }
+      ],
+      "from": "logical-01MAN0R3TQVXAQ8VP9WMJEGEYW"
+    },
+    {
+      "logicalId": "logical-01KYTF039C2WK69SVEAG20TGDN",
+      "name": "PaymentCaptured",
+      "purpose": "Billing Context: The signal that an Order becomes fulfillable.",
+      "definition": "Emitted by Billing when a previously authorized payment is taken. Until it arrives, nothing may be dispatched.",
+      "fields": [
+        {
+          "id": "fld_captured_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_captured_paymentId",
+          "name": "paymentId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Billing"
+          }
+        }
+      ],
+      "from": "logical-01MAN0R3TQQZ97DTTJ4HPDM849"
+    },
+    {
+      "logicalId": "logical-01MAQCKEN6BHGNNX01G17SHGRG",
+      "name": "PaymentDeclined",
+      "purpose": "Billing Context: The signal that an Order can't be paid for.",
+      "definition": "Emitted by Billing when a payment is refused. Ordering cancels the Order.",
+      "fields": [
+        {
+          "id": "fld_declined_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Billing"
+          }
+        },
+        {
+          "id": "fld_declined_reason",
+          "name": "reason",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Billing"
+          }
+        }
+      ],
+      "from": "logical-01MAN0R3TQQZ97DTTJ4HPDM849"
+    },
+    {
+      "logicalId": "logical-01MAQCKEN6ZQ8JW072WMEHXDNW",
+      "name": "ShipmentDispatched",
+      "purpose": "Shipping Context: The signal that an Order has left.",
+      "definition": "Emitted by Shipping when an Order's items leave the fulfillment center for delivery to the customer.",
+      "fields": [
+        {
+          "id": "fld_shipped_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Shipping"
+          }
+        },
+        {
+          "id": "fld_shipped_shipmentId",
+          "name": "shipmentId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Shipping"
+          }
+        }
+      ],
+      "from": "logical-01MAN0R3TQEW25XV4WXYZQWWXX"
+    },
+    {
+      "logicalId": "logical-01MAQCKEN6W4PFQQ9FGQR81KJN",
+      "name": "StockReserved",
+      "purpose": "Inventory Context: The signal that an Order's stock is held.",
+      "definition": "Emitted by Inventory when it has reserved the lines of an Order. Names any lines that could not be reserved.",
+      "fields": [
+        {
+          "id": "fld_stockReserved_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_stockReserved_reservationId",
+          "name": "reservationId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Inventory"
+          }
+        },
+        {
+          "id": "fld_stockReserved_backOrderedLines",
+          "name": "backOrderedLines",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "derived",
+            "optional",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Inventory"
+          }
+        }
+      ],
+      "from": "logical-01MAN0R3TQVXAQ8VP9WMJEGEYW"
+    }
+  ],
+  "views": [
+    {
+      "logicalId": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+      "name": "OrderStatusView",
+      "purpose": "What a shopper is told about an order: its stage, and what goes with it.",
+      "fields": [
+        {
+          "id": "fld_statusView_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [
+            "id"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "parts": [
+                {
+                  "to": [
+                    "fld_orderNumber_value"
+                  ],
+                  "from": [
+                    "fld_orderPlaced_orderNumber"
+                  ]
+                }
+              ]
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "parts": [
+                {
+                  "to": [
+                    "fld_orderNumber_value"
+                  ],
+                  "from": [
+                    "fld_my3eznae11wf3kn"
+                  ]
+                }
+              ]
+            },
+            {
+              "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+              "parts": [
+                {
+                  "to": [
+                    "fld_orderNumber_value"
+                  ],
+                  "from": [
+                    "fld_fillRecorded_orderNumber"
+                  ]
+                }
+              ]
+            },
+            {
+              "element": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+              "parts": [
+                {
+                  "to": [
+                    "fld_orderNumber_value"
+                  ],
+                  "from": [
+                    "fld_my3eznae15wypg2"
+                  ]
+                }
+              ]
+            },
+            {
+              "element": "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+              "parts": [
+                {
+                  "to": [
+                    "fld_orderNumber_value"
+                  ],
+                  "from": [
+                    "fld_my3eznad4k7456"
+                  ]
+                }
+              ]
+            },
+            {
+              "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+              "parts": [
+                {
+                  "to": [
+                    "fld_orderNumber_value"
+                  ],
+                  "from": [
+                    "fld_my3eznad8nqj75"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusView_buyer",
+          "name": "buyer",
+          "description": "Only this shopper may see it.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QE6HYV0S9B25VEJSZ6"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "parts": [
+                {
+                  "to": [
+                    "fld_buyer_id"
+                  ],
+                  "from": [
+                    "fld_my3eznadcqlzc2"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusView_status",
+          "name": "status",
+          "description": "Placed, Reserved, Captured, Dispatched, or Canceled.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "status"
+          ],
+          "origin": {
+            "kind": "calculated",
+            "note": "The stage the latest Event sets"
+          }
+        },
+        {
+          "id": "fld_statusView_total",
+          "name": "total",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "parts": [
+                {
+                  "to": [
+                    "fld_my3eznadqrvkuq"
+                  ],
+                  "from": [
+                    "fld_orderPlaced_total"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusView_placedOn",
+          "name": "placedOn",
+          "type": {
+            "kind": "primitive",
+            "name": "timestamp"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "path": [
+                "fld_my3eznadbxjecp"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusView_backOrderedLines",
+          "name": "backOrderedLines",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "path": [
+                "fld_my3eznaeycr3zs"
+              ]
+            },
+            {
+              "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+              "path": [
+                "fld_fillRecorded_backOrderedLines"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusView_shipmentId",
+          "name": "shipmentId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+              "path": [
+                "fld_my3eznad1v3edn"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusView_canceledBecause",
+          "name": "canceledBecause",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+              "path": [
+                "fld_my3eznad5lrebr"
+              ]
+            }
+          ]
+        }
+      ],
+      "projectedFrom": [
+        "logical-01KZ1651QRPCDMASZNH43BVA4S",
+        "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+        "logical-01M08DK3X9B0GHG14SWARNW9GR",
+        "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+        "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+        "logical-01MATDWWD7N65K1BA0Q42AGEQW"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "logicalId": "logical-01MAQS48J07TWTKWSF57WP3R7N",
+      "name": "OrderCheckout",
+      "purpose": "Where the shopper reviews the order and places it.",
+      "fields": [
+        {
+          "id": "fld_checkout_orderLines",
+          "name": "orderLines",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASP52RKYCX54M00KTM0E8FX"
+          },
+          "holds": "list",
+          "traits": []
+        }
+      ],
+      "shows": [],
+      "issues": [
+        "logical-01MAQS48J026CKTAMDSKV9TXY6"
+      ],
+      "usedBy": [
+        "Shopper"
+      ]
+    },
+    {
+      "logicalId": "logical-01MAQS48J0Q3CRXJRRNCAM4P63",
+      "name": "OrderStatusScreen",
+      "purpose": "Where the shopper follows an order, and can cancel it.",
+      "fields": [
+        {
+          "id": "fld_statusScreen_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+              "path": [
+                "fld_statusView_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusScreen_buyer",
+          "name": "buyer",
+          "description": "The signed-in shopper. The View is shown only when its buyer is this one.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QE6HYV0S9B25VEJSZ6"
+          },
+          "holds": "one",
+          "traits": [
+            "derived"
+          ],
+          "origin": {
+            "kind": "session"
+          },
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+              "path": [
+                "fld_statusView_buyer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusScreen_status",
+          "name": "status",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ"
+          },
+          "holds": "one",
+          "traits": [
+            "status"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+              "path": [
+                "fld_statusView_status"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusScreen_total",
+          "name": "total",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+              "path": [
+                "fld_statusView_total"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusScreen_placedOn",
+          "name": "placedOn",
+          "type": {
+            "kind": "primitive",
+            "name": "timestamp"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+              "path": [
+                "fld_statusView_placedOn"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusScreen_backOrderedLines",
+          "name": "backOrderedLines",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+              "path": [
+                "fld_statusView_backOrderedLines"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusScreen_shipmentId",
+          "name": "shipmentId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+              "path": [
+                "fld_statusView_shipmentId"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusScreen_canceledBecause",
+          "name": "canceledBecause",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+              "path": [
+                "fld_statusView_canceledBecause"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_statusScreen_reason",
+          "name": "reason",
+          "description": "What the shopper gives when canceling.",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "optional"
+          ]
+        }
+      ],
+      "shows": [
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "issues": [
+        "logical-01MAQS48J0GPRP408F3DYABE2Z"
+      ],
+      "usedBy": [
+        "Shopper"
+      ]
+    }
+  ],
+  "automations": [
+    {
+      "logicalId": "logical-01MATDWWDE6KWKV2YGH113Y9NH",
+      "name": "BackOrderFilledListener",
+      "purpose": "Receives Inventory's Back-Order Filled and translates it into Record Back-Order Fill.",
+      "kind": "messageListener",
+      "fields": [
+        {
+          "id": "fld_fillListener_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MATDWWD77A85XPP7TABPW7PV",
+              "path": [
+                "fld_backOrderFilled_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_fillListener_filledLines",
+          "name": "filledLines",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MATDWWD77A85XPP7TABPW7PV",
+              "path": [
+                "fld_backOrderFilled_filledLines"
+              ]
+            }
+          ]
+        }
+      ],
+      "receives": [
+        "logical-01MATDWWD77A85XPP7TABPW7PV"
+      ],
+      "issues": [
+        "logical-01MATDWWD6RNNQ7H54JR5PECA5"
+      ]
+    },
+    {
+      "logicalId": "logical-01MAQS48J0D8PJ7AHH5GCCA979",
+      "name": "PaymentCapturedListener",
+      "purpose": "Receives Billing's Payment Captured and translates it into Record Payment.",
+      "kind": "messageListener",
+      "fields": [
+        {
+          "id": "fld_payListener_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01KYTF039C2WK69SVEAG20TGDN",
+              "path": [
+                "fld_captured_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_payListener_paymentId",
+          "name": "paymentId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01KYTF039C2WK69SVEAG20TGDN",
+              "path": [
+                "fld_captured_paymentId"
+              ]
+            }
+          ]
+        }
+      ],
+      "receives": [
+        "logical-01KYTF039C2WK69SVEAG20TGDN"
+      ],
+      "issues": [
+        "logical-01MAQS48J0JN2RAD5RM7C8AJPB"
+      ]
+    },
+    {
+      "logicalId": "logical-01MAQS48J0FQ2NQCZW4PJ4RC6W",
+      "name": "PaymentDeclinedListener",
+      "purpose": "Receives Billing's Payment Declined and translates it into Cancel Order.",
+      "kind": "messageListener",
+      "fields": [
+        {
+          "id": "fld_declinedListener_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQCKEN6BHGNNX01G17SHGRG",
+              "path": [
+                "fld_declined_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_declinedListener_reason",
+          "name": "reason",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQCKEN6BHGNNX01G17SHGRG",
+              "path": [
+                "fld_declined_reason"
+              ]
+            }
+          ]
+        }
+      ],
+      "receives": [
+        "logical-01MAQCKEN6BHGNNX01G17SHGRG"
+      ],
+      "issues": [
+        "logical-01MAQS48J0GPRP408F3DYABE2Z"
+      ]
+    },
+    {
+      "logicalId": "logical-01MAQS48J0PF7YYXSG9NHYNYA5",
+      "name": "ShipmentDispatchedListener",
+      "purpose": "Receives Shipping's Shipment Dispatched and translates it into Record Dispatch.",
+      "kind": "messageListener",
+      "fields": [
+        {
+          "id": "fld_shipListener_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQCKEN6ZQ8JW072WMEHXDNW",
+              "path": [
+                "fld_shipped_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_shipListener_shipmentId",
+          "name": "shipmentId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQCKEN6ZQ8JW072WMEHXDNW",
+              "path": [
+                "fld_shipped_shipmentId"
+              ]
+            }
+          ]
+        }
+      ],
+      "receives": [
+        "logical-01MAQCKEN6ZQ8JW072WMEHXDNW"
+      ],
+      "issues": [
+        "logical-01MAQS48J0CXWVW1HABFW0ZN10"
+      ]
+    },
+    {
+      "logicalId": "logical-01MAQS48J0GKV048GAE05GNT00",
+      "name": "StockReservedListener",
+      "purpose": "Receives Inventory's Stock Reserved and translates it into Record Reservation.",
+      "kind": "messageListener",
+      "fields": [
+        {
+          "id": "fld_stockListener_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MASKQ4QEHQZJQYGG7BDJNXRG"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQCKEN6W4PFQQ9FGQR81KJN",
+              "path": [
+                "fld_stockReserved_orderNumber"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_stockListener_reservationId",
+          "name": "reservationId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQCKEN6W4PFQQ9FGQR81KJN",
+              "path": [
+                "fld_stockReserved_reservationId"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_stockListener_backOrderedLines",
+          "name": "backOrderedLines",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQCKEN6W4PFQQ9FGQR81KJN",
+              "path": [
+                "fld_stockReserved_backOrderedLines"
+              ]
+            }
+          ]
+        }
+      ],
+      "receives": [
+        "logical-01MAQCKEN6W4PFQQ9FGQR81KJN"
+      ],
+      "issues": [
+        "logical-01MAQS48J0X4JK1VACKHKA6DH7"
+      ]
+    }
+  ],
+  "policies": [],
+  "contracts": [
+    {
+      "name": "BackOrderFillRecorded",
+      "version": "1.0.0",
+      "category": "event",
+      "status": "Draft",
+      "namespace": "HarborlineGoods.Orders",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "namespace",
+          "type": {
+            "primitive": "type"
+          },
+          "many": false
+        },
+        {
+          "name": "occurredOn",
+          "type": {
+            "primitive": "timestamp"
+          },
+          "many": false
+        },
+        {
+          "name": "orderNumber",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "backOrderedLines",
+          "type": {
+            "primitive": "string"
+          },
+          "many": true
+        }
+      ]
+    },
+    {
+      "name": "OrderCanceled",
+      "version": "2.0.0",
+      "category": "event",
+      "status": "Draft",
+      "namespace": "HarborlineGoods.Orders",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "namespace",
+          "type": {
+            "primitive": "type"
+          },
+          "many": false
+        },
+        {
+          "name": "occurredOn",
+          "type": {
+            "primitive": "timestamp"
+          },
+          "many": false
+        },
+        {
+          "name": "orderNumber",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "reason",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        }
+      ]
+    },
+    {
+      "name": "OrderDispatched",
+      "version": "2.0.0",
+      "category": "event",
+      "status": "Draft",
+      "namespace": "HarborlineGoods.Orders",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "namespace",
+          "type": {
+            "primitive": "type"
+          },
+          "many": false
+        },
+        {
+          "name": "occurredOn",
+          "type": {
+            "primitive": "timestamp"
+          },
+          "many": false
+        },
+        {
+          "name": "orderNumber",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "shipmentId",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        }
+      ]
+    },
+    {
+      "name": "OrderLine",
+      "version": "2.0.0",
+      "category": "data",
+      "status": "Draft",
+      "namespace": "HarborlineGoods.Orders",
+      "fields": [
+        {
+          "name": "lineId",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "sku",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "description",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "priceInCents",
+          "type": {
+            "primitive": "long"
+          },
+          "many": false
+        },
+        {
+          "name": "quantity",
+          "type": {
+            "primitive": "int"
+          },
+          "many": false
+        }
+      ]
+    },
+    {
+      "name": "OrderPlaced",
+      "version": "2.0.0",
+      "category": "event",
+      "status": "Draft",
+      "namespace": "HarborlineGoods.Orders",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "namespace",
+          "type": {
+            "primitive": "type"
+          },
+          "many": false
+        },
+        {
+          "name": "occurredOn",
+          "type": {
+            "primitive": "timestamp"
+          },
+          "many": false
+        },
+        {
+          "name": "orderNumber",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "buyerId",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "orderLines",
+          "type": {
+            "contract": {
+              "name": "OrderLine",
+              "version": "2.0.0"
+            }
+          },
+          "many": true
+        },
+        {
+          "name": "totalInCents",
+          "type": {
+            "primitive": "long"
+          },
+          "many": false
+        }
+      ]
+    },
+    {
+      "name": "ReservationRecorded",
+      "version": "1.0.0",
+      "category": "event",
+      "status": "Draft",
+      "namespace": "HarborlineGoods.Orders",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "namespace",
+          "type": {
+            "primitive": "type"
+          },
+          "many": false
+        },
+        {
+          "name": "occurredOn",
+          "type": {
+            "primitive": "timestamp"
+          },
+          "many": false
+        },
+        {
+          "name": "orderNumber",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "backOrderedLines",
+          "type": {
+            "primitive": "string"
+          },
+          "many": true
+        }
+      ]
+    }
+  ],
+  "threads": [
+    {
+      "id": "thread_place",
+      "name": "Place Order",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01M08DK3X9B0GHG14SWARNW9GR",
+        "logical-01MAQS48J026CKTAMDSKV9TXY6",
+        "logical-01MAQS48J07TWTKWSF57WP3R7N"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_1",
+          "name": "Places an order",
+          "kind": "command",
+          "given": [],
+          "when": {
+            "element": "logical-01MAQS48J026CKTAMDSKV9TXY6",
+            "values": {
+              "fld_placeOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_placeOrder_orderLines": [
+                {
+                  "lineId": "line-1",
+                  "sku": "book-iddd",
+                  "description": "Implementing Domain-Driven Design",
+                  "priceInCents": 3999,
+                  "quantity": 1
+                },
+                {
+                  "lineId": "line-2",
+                  "sku": "tote-bag",
+                  "description": "Harborline tote bag",
+                  "priceInCents": 414,
+                  "quantity": 2
+                }
+              ]
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+                "values": {
+                  "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                  "fld_my3eznadcqlzc2": "buyer-1",
+                  "fld_orderPlaced_orderLines": [
+                    {
+                      "lineId": "line-1",
+                      "sku": "book-iddd",
+                      "description": "Implementing Domain-Driven Design",
+                      "priceInCents": 3999,
+                      "quantity": 1
+                    },
+                    {
+                      "lineId": "line-2",
+                      "sku": "tote-bag",
+                      "description": "Harborline tote bag",
+                      "priceInCents": 414,
+                      "quantity": 2
+                    }
+                  ],
+                  "fld_orderPlaced_total": 4827
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "scenario_2",
+          "name": "Refuses an order with no lines",
+          "kind": "command",
+          "given": [],
+          "when": {
+            "element": "logical-01MAQS48J026CKTAMDSKV9TXY6",
+            "values": {
+              "fld_placeOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_placeOrder_orderLines": []
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "An order has at least one line."
+          }
+        },
+        {
+          "id": "scenario_24",
+          "name": "Refuses a quantity below one",
+          "kind": "command",
+          "given": [],
+          "when": {
+            "element": "logical-01MAQS48J026CKTAMDSKV9TXY6",
+            "values": {
+              "fld_placeOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_placeOrder_orderLines": [
+                {
+                  "lineId": "line-1",
+                  "sku": "book-iddd",
+                  "description": "Implementing Domain-Driven Design",
+                  "priceInCents": 3999,
+                  "quantity": 1
+                },
+                {
+                  "lineId": "line-2",
+                  "sku": "tote-bag",
+                  "description": "Harborline tote bag",
+                  "priceInCents": 414,
+                  "quantity": 0
+                }
+              ]
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "A quantity is a whole number of at least one."
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_view_placed",
+      "name": "View Order Status: Placed",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01MAQS48J0Q3CRXJRRNCAM4P63",
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_18",
+          "name": "Placed",
+          "kind": "view",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "then": {
+            "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+            "values": {
+              "fld_statusView_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_statusView_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_statusView_status": "Placed",
+              "fld_statusView_total": {
+                "cents": 4827
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_reserve",
+      "name": "Record Reservation",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+        "logical-01MAQS48J0GKV048GAE05GNT00",
+        "logical-01MAQS48J0X4JK1VACKHKA6DH7"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_3",
+          "name": "Records a reservation",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+            "values": {
+              "fld_recordReservation_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordReservation_reservationId": "reservation-1"
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+                "values": {
+                  "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                  "fld_my3eznaexs7mhr": "reservation-1"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "scenario_4",
+          "name": "Records a reservation with a line back-ordered",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+            "values": {
+              "fld_recordReservation_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordReservation_reservationId": "reservation-1",
+              "fld_recordReservation_backOrderedLines": [
+                "line-2"
+              ]
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+                "values": {
+                  "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                  "fld_my3eznaexs7mhr": "reservation-1",
+                  "fld_my3eznaeycr3zs": [
+                    "line-2"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "scenario_5",
+          "name": "Refuses a canceled order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+              "values": {
+                "fld_my3eznad8nqj75": "HQ799-3714-5580",
+                "fld_orderCanceled_buyer": "buyer-1",
+                "fld_my3eznad5lrebr": "Changed my mind"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+            "values": {
+              "fld_recordReservation_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordReservation_reservationId": "reservation-1"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order is canceled."
+          }
+        },
+        {
+          "id": "scenario_6",
+          "name": "Ignores a reservation already recorded",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+            "values": {
+              "fld_recordReservation_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordReservation_reservationId": "reservation-1"
+            }
+          },
+          "then": {
+            "outcome": "ignored"
+          }
+        },
+        {
+          "id": "scenario_7",
+          "name": "Ignores one already recorded, even once canceled",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            },
+            {
+              "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+              "values": {
+                "fld_my3eznad8nqj75": "HQ799-3714-5580",
+                "fld_orderCanceled_buyer": "buyer-1",
+                "fld_my3eznad5lrebr": "Changed my mind"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+            "values": {
+              "fld_recordReservation_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordReservation_reservationId": "reservation-1"
+            }
+          },
+          "then": {
+            "outcome": "ignored"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_view_reserved",
+      "name": "View Order Status: Reserved",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01MAQS48J0Q3CRXJRRNCAM4P63",
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_19",
+          "name": "Reserved, with a line back-ordered",
+          "kind": "view",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1",
+                "fld_my3eznaeycr3zs": [
+                  "line-2"
+                ]
+              }
+            }
+          ],
+          "then": {
+            "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+            "values": {
+              "fld_statusView_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_statusView_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_statusView_status": "Reserved",
+              "fld_statusView_total": {
+                "cents": 4827
+              },
+              "fld_statusView_backOrderedLines": [
+                "line-2"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_fill",
+      "name": "Record Back-Order Fill",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+        "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+        "logical-01MATDWWDE6KWKV2YGH113Y9NH"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_26",
+          "name": "Records the last back-ordered line filled",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1",
+                "fld_my3eznaeycr3zs": [
+                  "line-2"
+                ]
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+            "values": {
+              "fld_recordFill_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordFill_filledLines": [
+                "line-2"
+              ]
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+                "values": {
+                  "fld_fillRecorded_orderNumber": "HQ799-3714-5580",
+                  "fld_fillRecorded_filledLines": [
+                    "line-2"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "scenario_27",
+          "name": "Records one back-ordered line of two filled",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1",
+                "fld_my3eznaeycr3zs": [
+                  "line-1",
+                  "line-2"
+                ]
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+            "values": {
+              "fld_recordFill_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordFill_filledLines": [
+                "line-1"
+              ]
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+                "values": {
+                  "fld_fillRecorded_orderNumber": "HQ799-3714-5580",
+                  "fld_fillRecorded_filledLines": [
+                    "line-1"
+                  ],
+                  "fld_fillRecorded_backOrderedLines": [
+                    "line-2"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "scenario_28",
+          "name": "Refuses an order not yet reserved",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+            "values": {
+              "fld_recordFill_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordFill_filledLines": [
+                "line-2"
+              ]
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order's stock is not reserved."
+          }
+        },
+        {
+          "id": "scenario_29",
+          "name": "Refuses a canceled order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1",
+                "fld_my3eznaeycr3zs": [
+                  "line-2"
+                ]
+              }
+            },
+            {
+              "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+              "values": {
+                "fld_my3eznad8nqj75": "HQ799-3714-5580",
+                "fld_orderCanceled_buyer": "buyer-1",
+                "fld_my3eznad5lrebr": "Changed my mind"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+            "values": {
+              "fld_recordFill_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordFill_filledLines": [
+                "line-2"
+              ]
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order is canceled."
+          }
+        },
+        {
+          "id": "scenario_30",
+          "name": "Ignores a line already recorded as filled",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1",
+                "fld_my3eznaeycr3zs": [
+                  "line-2"
+                ]
+              }
+            },
+            {
+              "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+              "values": {
+                "fld_fillRecorded_orderNumber": "HQ799-3714-5580",
+                "fld_fillRecorded_filledLines": [
+                  "line-2"
+                ]
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+            "values": {
+              "fld_recordFill_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordFill_filledLines": [
+                "line-2"
+              ]
+            }
+          },
+          "then": {
+            "outcome": "ignored"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_view_filled",
+      "name": "View Order Status: Back-Order Filled",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01MAQS48J0Q3CRXJRRNCAM4P63",
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_31",
+          "name": "Back-order filled",
+          "kind": "view",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1",
+                "fld_my3eznaeycr3zs": [
+                  "line-2"
+                ]
+              }
+            },
+            {
+              "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+              "values": {
+                "fld_fillRecorded_orderNumber": "HQ799-3714-5580",
+                "fld_fillRecorded_filledLines": [
+                  "line-2"
+                ]
+              }
+            }
+          ],
+          "then": {
+            "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+            "values": {
+              "fld_statusView_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_statusView_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_statusView_status": "Reserved",
+              "fld_statusView_total": {
+                "cents": 4827
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_pay",
+      "name": "Record Payment",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+        "logical-01MAQS48J0D8PJ7AHH5GCCA979",
+        "logical-01MAQS48J0JN2RAD5RM7C8AJPB"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_8",
+          "name": "Records a payment",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+            "values": {
+              "fld_recordPayment_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordPayment_paymentId": "payment-1"
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+                "values": {
+                  "fld_my3eznae15wypg2": "HQ799-3714-5580",
+                  "fld_my3eznae12w5x5r": "payment-1"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "scenario_9",
+          "name": "Refuses an order not yet reserved",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+            "values": {
+              "fld_recordPayment_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordPayment_paymentId": "payment-1"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order's stock is not reserved."
+          }
+        },
+        {
+          "id": "scenario_10",
+          "name": "Refuses a canceled order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            },
+            {
+              "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+              "values": {
+                "fld_my3eznad8nqj75": "HQ799-3714-5580",
+                "fld_orderCanceled_buyer": "buyer-1",
+                "fld_my3eznad5lrebr": "Changed my mind"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+            "values": {
+              "fld_recordPayment_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordPayment_paymentId": "payment-1"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order is canceled."
+          }
+        },
+        {
+          "id": "scenario_11",
+          "name": "Ignores a payment already recorded",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+              "values": {
+                "fld_my3eznae15wypg2": "HQ799-3714-5580",
+                "fld_my3eznae12w5x5r": "payment-1"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+            "values": {
+              "fld_recordPayment_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordPayment_paymentId": "payment-1"
+            }
+          },
+          "then": {
+            "outcome": "ignored"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_view_captured",
+      "name": "View Order Status: Captured",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01MAQS48J0Q3CRXJRRNCAM4P63",
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_20",
+          "name": "Captured",
+          "kind": "view",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+              "values": {
+                "fld_my3eznae15wypg2": "HQ799-3714-5580",
+                "fld_my3eznae12w5x5r": "payment-1"
+              }
+            }
+          ],
+          "then": {
+            "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+            "values": {
+              "fld_statusView_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_statusView_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_statusView_status": "Captured",
+              "fld_statusView_total": {
+                "cents": 4827
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_dispatch",
+      "name": "Record Dispatch",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+        "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+        "logical-01MAQS48J0PF7YYXSG9NHYNYA5"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_12",
+          "name": "Records a dispatch",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+              "values": {
+                "fld_my3eznae15wypg2": "HQ799-3714-5580",
+                "fld_my3eznae12w5x5r": "payment-1"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+            "values": {
+              "fld_recordDispatch_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordDispatch_shipmentId": "shipment-1"
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+                "values": {
+                  "fld_my3eznad4k7456": "HQ799-3714-5580",
+                  "fld_my3eznad1v3edn": "shipment-1"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "scenario_13",
+          "name": "Refuses an order not yet paid for",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+            "values": {
+              "fld_recordDispatch_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordDispatch_shipmentId": "shipment-1"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order's payment is not captured."
+          }
+        },
+        {
+          "id": "scenario_25",
+          "name": "Refuses a canceled order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+              "values": {
+                "fld_my3eznae15wypg2": "HQ799-3714-5580",
+                "fld_my3eznae12w5x5r": "payment-1"
+              }
+            },
+            {
+              "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+              "values": {
+                "fld_my3eznad8nqj75": "HQ799-3714-5580",
+                "fld_orderCanceled_buyer": "buyer-1",
+                "fld_my3eznad5lrebr": "Changed my mind"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+            "values": {
+              "fld_recordDispatch_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordDispatch_shipmentId": "shipment-1"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order is canceled."
+          }
+        },
+        {
+          "id": "scenario_14",
+          "name": "Ignores a dispatch already recorded",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+              "values": {
+                "fld_my3eznae15wypg2": "HQ799-3714-5580",
+                "fld_my3eznae12w5x5r": "payment-1"
+              }
+            },
+            {
+              "element": "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+              "values": {
+                "fld_my3eznad4k7456": "HQ799-3714-5580",
+                "fld_my3eznad1v3edn": "shipment-1"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+            "values": {
+              "fld_recordDispatch_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordDispatch_shipmentId": "shipment-1"
+            }
+          },
+          "then": {
+            "outcome": "ignored"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_view_dispatched",
+      "name": "View Order Status: Dispatched",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01MAQS48J0Q3CRXJRRNCAM4P63",
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_21",
+          "name": "Dispatched",
+          "kind": "view",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+              "values": {
+                "fld_my3eznae15wypg2": "HQ799-3714-5580",
+                "fld_my3eznae12w5x5r": "payment-1"
+              }
+            },
+            {
+              "element": "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+              "values": {
+                "fld_my3eznad4k7456": "HQ799-3714-5580",
+                "fld_my3eznad1v3edn": "shipment-1"
+              }
+            }
+          ],
+          "then": {
+            "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+            "values": {
+              "fld_statusView_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_statusView_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_statusView_status": "Dispatched",
+              "fld_statusView_total": {
+                "cents": 4827
+              },
+              "fld_statusView_shipmentId": "shipment-1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_cancel",
+      "name": "Cancel Order",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01KZ1651QRPCDMASZNH43BVA4S",
+        "logical-01MAQS48J0FQ2NQCZW4PJ4RC6W",
+        "logical-01MAQS48J0GPRP408F3DYABE2Z",
+        "logical-01MAQS48J0Q3CRXJRRNCAM4P63"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_15",
+          "name": "Cancels an order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+            "values": {
+              "fld_cancelOrder_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_cancelOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_cancelOrder_reason": "Changed my mind"
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+                "values": {
+                  "fld_my3eznad8nqj75": "HQ799-3714-5580",
+                  "fld_orderCanceled_buyer": "buyer-1",
+                  "fld_my3eznad5lrebr": "Changed my mind"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "scenario_23",
+          "name": "Refuses someone else's order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+            "values": {
+              "fld_cancelOrder_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_cancelOrder_buyer": {
+                "id": "buyer-2"
+              },
+              "fld_cancelOrder_reason": "Changed my mind"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "There is no such order."
+          }
+        },
+        {
+          "id": "scenario_16",
+          "name": "Refuses a dispatched order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "HQ799-3714-5580",
+                "fld_my3eznaexs7mhr": "reservation-1"
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+              "values": {
+                "fld_my3eznae15wypg2": "HQ799-3714-5580",
+                "fld_my3eznae12w5x5r": "payment-1"
+              }
+            },
+            {
+              "element": "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+              "values": {
+                "fld_my3eznad4k7456": "HQ799-3714-5580",
+                "fld_my3eznad1v3edn": "shipment-1"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+            "values": {
+              "fld_cancelOrder_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_cancelOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_cancelOrder_reason": "Changed my mind"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order is already dispatched."
+          }
+        },
+        {
+          "id": "scenario_17",
+          "name": "Ignores an order already canceled",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+              "values": {
+                "fld_my3eznad8nqj75": "HQ799-3714-5580",
+                "fld_orderCanceled_buyer": "buyer-1",
+                "fld_my3eznad5lrebr": "Changed my mind"
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+            "values": {
+              "fld_cancelOrder_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_cancelOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_cancelOrder_reason": "Changed my mind"
+            }
+          },
+          "then": {
+            "outcome": "ignored"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_view_canceled",
+      "name": "View Order Status: Canceled",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01MAQS48J0Q3CRXJRRNCAM4P63",
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_22",
+          "name": "Canceled",
+          "kind": "view",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+              "values": {
+                "fld_my3eznad8nqj75": "HQ799-3714-5580",
+                "fld_orderCanceled_buyer": "buyer-1",
+                "fld_my3eznad5lrebr": "Changed my mind"
+              }
+            }
+          ],
+          "then": {
+            "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+            "values": {
+              "fld_statusView_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_statusView_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_statusView_status": "Canceled",
+              "fld_statusView_total": {
+                "cents": 4827
+              },
+              "fld_statusView_canceledBecause": "Changed my mind"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "leftOut": []
+}

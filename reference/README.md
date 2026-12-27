@@ -25,6 +25,7 @@ CodeUp! creates a handler that is missing, and never changes one that is there.
 | `src/ordering/infrastructure/` | The repository, the projection's storage, the translation to the Published Language |
 | `src/ordering/ordering.ts` | Wiring |
 | `src/stored-state/` | A base class that belongs in `domo-tactical` |
+| `docs/adr/`, `docs/glossary/` | Ordering's decisions and its Glossary (D51) |
 | `tests/ordering/` | One test for each of the Event Model's 31 scenarios, and the boundaries. `ordering.test.ts` is by hand |
 
 Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers/RecordReservationHandler.ts` and
