@@ -2,14 +2,14 @@
 
 import type { OrderEvent } from './events'
 import { OrderStatusViewStatusHandler } from './handlers/OrderStatusViewStatusHandler'
-import { Money, type Buyer, type Id, type OrderNumber, type Stage, type Timestamp } from './values'
+import { type Buyer, type Id, Money, type OrderNumber, type Stage, type Timestamp } from './values'
 
 /** What a shopper is told about an order: its stage, and what goes with it. */
 export interface OrderStatusView {
   readonly orderNumber: OrderNumber
   /** Only this shopper may see it. */
   readonly buyer: Buyer
-  /** The stage the latest Event sets. */
+  /** Placed, Reserved, Captured, Dispatched, or Canceled. */
   readonly status: Stage
   readonly total: Money
   readonly placedOn: Timestamp
@@ -24,8 +24,8 @@ export interface OrderStatusViews {
 }
 
 /**
- * The View after an Event, with what that Event supplies. Order Placed supplies every Field the View must have, so it starts
- * the View; undefined when another Event comes without it.
+ * The View after an Event, with what that Event supplies. Order Placed supplies every Field the View must have, so it
+ * starts the View; undefined when another Event comes without it.
  */
 export function orderStatusViewAfter(view: OrderStatusView | undefined, event: OrderEvent): OrderStatusView | undefined {
   const status = OrderStatusViewStatusHandler.handle(event, view)

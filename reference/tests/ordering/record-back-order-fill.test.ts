@@ -2,36 +2,45 @@
 
 import { describe, it } from 'vitest'
 import { RecordBackOrderFill, RecordReservation } from '../../src/ordering/model/commands'
-import { numbered, orderNumber, recordBackOrderFill, recordReservationWithLineBackOrdered } from './examples'
-import { given, thenEmitted, thenIgnored, thenRejected, when } from './scenario'
+import { orderNumber, recordBackOrderFill } from './examples'
+import { given, thenEmitted, thenIgnored, thenRefused, when } from './order-steps'
 
 describe('Record Back-Order Fill', () => {
   it('Records the last back-ordered line filled', async () => {
-    await given('OrderPlaced', ['ReservationRecorded', recordReservationWithLineBackOrdered])
+    await given('OrderPlaced', ['ReservationRecorded', new RecordReservation(orderNumber, 'reservation-1', ['line-2'])])
     await when(recordBackOrderFill)
-    await thenEmitted({ type: 'BackOrderFillRecorded', ...numbered, filledLines: ['line-2'], backOrderedLines: [] })
+    await thenEmitted({ type: 'BackOrderFillRecorded', orderNumber: 'HQ799-3714-5580', filledLines: ['line-2'], backOrderedLines: [] })
   })
 
   it('Records one back-ordered line of two filled', async () => {
     await given('OrderPlaced', ['ReservationRecorded', new RecordReservation(orderNumber, 'reservation-1', ['line-1', 'line-2'])])
     await when(new RecordBackOrderFill(orderNumber, ['line-1']))
-    await thenEmitted({ type: 'BackOrderFillRecorded', ...numbered, filledLines: ['line-1'], backOrderedLines: ['line-2'] })
+    await thenEmitted({
+      type: 'BackOrderFillRecorded',
+      orderNumber: 'HQ799-3714-5580',
+      filledLines: ['line-1'],
+      backOrderedLines: ['line-2'],
+    })
   })
 
   it('Refuses an order not yet reserved', async () => {
     await given('OrderPlaced')
     await when(recordBackOrderFill)
-    await thenRejected("The order's stock is not reserved.")
+    await thenRefused("The order's stock is not reserved.")
   })
 
   it('Refuses a canceled order', async () => {
-    await given('OrderPlaced', ['ReservationRecorded', recordReservationWithLineBackOrdered], 'OrderCanceled')
+    await given('OrderPlaced', ['ReservationRecorded', new RecordReservation(orderNumber, 'reservation-1', ['line-2'])], 'OrderCanceled')
     await when(recordBackOrderFill)
-    await thenRejected('The order is canceled.')
+    await thenRefused('The order is canceled.')
   })
 
   it('Ignores a line already recorded as filled', async () => {
-    await given('OrderPlaced', ['ReservationRecorded', recordReservationWithLineBackOrdered], 'BackOrderFillRecorded')
+    await given(
+      'OrderPlaced',
+      ['ReservationRecorded', new RecordReservation(orderNumber, 'reservation-1', ['line-2'])],
+      'BackOrderFillRecorded',
+    )
     await when(recordBackOrderFill)
     await thenIgnored()
   })

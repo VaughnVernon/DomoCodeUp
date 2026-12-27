@@ -11,25 +11,25 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
   switch (event.type) {
     case 'OrderPlaced':
       return {
-        type: event.type,
+        type: 'OrderPlaced',
         version: '2.0.0',
         id: event.eventId,
         namespace: event.namespace,
         occurredOn: event.occurredOn,
         orderNumber: event.orderNumber,
         buyerId: event.buyerId,
-        orderLines: event.orderLines.map((line) => ({
-          lineId: line.lineId,
-          sku: line.sku,
-          description: line.description,
-          priceInCents: line.priceInCents,
-          quantity: line.quantity,
+        orderLines: event.orderLines.map((orderLine) => ({
+          lineId: orderLine.lineId,
+          sku: orderLine.sku,
+          description: orderLine.description,
+          priceInCents: orderLine.priceInCents,
+          quantity: orderLine.quantity,
         })),
         totalInCents: event.totalInCents,
       }
     case 'ReservationRecorded':
       return {
-        type: event.type,
+        type: 'ReservationRecorded',
         version: '1.0.0',
         id: event.eventId,
         namespace: event.namespace,
@@ -39,7 +39,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
       }
     case 'BackOrderFillRecorded':
       return {
-        type: event.type,
+        type: 'BackOrderFillRecorded',
         version: '1.0.0',
         id: event.eventId,
         namespace: event.namespace,
@@ -49,7 +49,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
       }
     case 'OrderDispatched':
       return {
-        type: event.type,
+        type: 'OrderDispatched',
         version: '2.0.0',
         id: event.eventId,
         namespace: event.namespace,
@@ -59,7 +59,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
       }
     case 'OrderCanceled':
       return {
-        type: event.type,
+        type: 'OrderCanceled',
         version: '2.0.0',
         id: event.eventId,
         namespace: event.namespace,

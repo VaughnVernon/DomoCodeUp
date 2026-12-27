@@ -2,26 +2,26 @@
 
 import { describe, it } from 'vitest'
 import { CancelOrder } from '../../src/ordering/model/commands'
-import { cancelOrder, numbered, orderNumber } from './examples'
-import { given, thenEmitted, thenIgnored, thenRejected, when } from './scenario'
+import { cancelOrder, orderNumber } from './examples'
+import { given, thenEmitted, thenIgnored, thenRefused, when } from './order-steps'
 
 describe('Cancel Order', () => {
   it('Cancels an order', async () => {
     await given('OrderPlaced')
     await when(cancelOrder)
-    await thenEmitted({ type: 'OrderCanceled', ...numbered, buyerId: 'buyer-1', reason: 'Changed my mind' })
+    await thenEmitted({ type: 'OrderCanceled', orderNumber: 'HQ799-3714-5580', buyerId: 'buyer-1', reason: 'Changed my mind' })
   })
 
   it("Refuses someone else's order", async () => {
     await given('OrderPlaced')
     await when(new CancelOrder(orderNumber, { id: 'buyer-2' }, 'Changed my mind'))
-    await thenRejected('There is no such order.')
+    await thenRefused('There is no such order.')
   })
 
   it('Refuses a dispatched order', async () => {
     await given('OrderPlaced', 'ReservationRecorded', 'PaymentRecorded', 'OrderDispatched')
     await when(cancelOrder)
-    await thenRejected('The order is already dispatched.')
+    await thenRefused('The order is already dispatched.')
   })
 
   it('Ignores an order already canceled', async () => {

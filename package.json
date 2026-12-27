@@ -5,12 +5,17 @@
   "description": "Domo CodeUp!: generates microservices or a modular monolith from Domo Modeler's models",
   "type": "module",
   "scripts": {
+    "build": "vite build --ssr src/cli/index.ts --outDir dist --logLevel error",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "reference": "vite build --ssr scripts/reference.ts --outDir dist/scripts --logLevel error && node dist/scripts/reference.js"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
+  },
+  "bin": {
+    "domo-codeup": "./dist/index.js"
   }
 }

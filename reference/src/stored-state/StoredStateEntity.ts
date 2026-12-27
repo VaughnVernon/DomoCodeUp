@@ -1,4 +1,4 @@
-import { EntityActor, StorageException, type DocumentStore, type DomainEvent } from 'domo-tactical'
+import { type DocumentStore, type DomainEvent, EntityActor, type StorageException } from 'domo-tactical'
 import type { DataOf } from './DataOf'
 
 /**

@@ -16,12 +16,6 @@ export interface Buyer {
   readonly id: Id
 }
 
-/** The identity of an Order. */
-export interface OrderNumber {
-  /** Any unique string. Nothing depends on its format. */
-  readonly value: string
-}
-
 /** A monetary value currently with an implied US dollar currency. */
 export class Money {
   constructor(
@@ -38,14 +32,6 @@ export class Money {
   times(quantity: number): Money {
     return MoneyTimesHandler.handle(this, quantity)
   }
-}
-
-/** What the Catalog said about a product when the Order was placed. */
-export interface Product {
-  /** Harborline's own, assigned in the Catalog Context. Never a manufacturer's, which another manufacturer may also use. */
-  readonly sku: string
-  readonly description: string
-  readonly price: Money
 }
 
 /** What was actually bought, and at what price. */
@@ -65,21 +51,16 @@ export class OrderLine {
   }
 }
 
-/** An Order Line as Place Order and Order Placed carry it. A list needs a type of its own, but that type is flat too. */
-export interface OrderedLine {
-  readonly lineId: Id
-  readonly sku: string
-  readonly description: string
-  readonly priceInCents: number
-  readonly quantity: number
+/** The identity of an Order. */
+export interface OrderNumber {
+  /** Any unique string. Nothing depends on its format. */
+  readonly value: string
 }
-
-/** One step in an Order's life. */
-export type Stage = 'Placed' | 'Reserved' | 'Captured' | 'Dispatched' | 'Canceled'
 
 /** The one place an order's stage is named. */
 export class OrderStatus {
   constructor(
+    /** Placed, Reserved, Captured, Dispatched, or Canceled. */
     readonly code: Stage,
     /** Every stage reached so far. A Command for one already here is ignored: nothing changes and no Event is emitted. */
     readonly stagesReached: readonly Stage[],
@@ -96,6 +77,29 @@ export class OrderStatus {
   }
 }
 
+/** An Order Line as Place Order and Order Placed carry it. */
+export interface OrderedLine {
+  readonly lineId: Id
+  readonly sku: string
+  readonly description: string
+  /** US dollars, until a currency is added. */
+  readonly priceInCents: number
+  readonly quantity: number
+}
+
+/** What the Catalog said about a product when the Order was placed. */
+export interface Product {
+  /** Harborline's own, assigned in the Catalog Context. Never a manufacturer's, which another manufacturer may also use. */
+  readonly sku: string
+  /** From Catalog Context */
+  readonly description: string
+  /** From Catalog Context */
+  readonly price: Money
+}
+
+/** One step in an Order's life. */
+export type Stage = 'Placed' | 'Reserved' | 'Captured' | 'Dispatched' | 'Canceled'
+
 /** The consistency boundary for a purchase, and the only thing that may change order state. */
 export interface OrderState {
   readonly orderNumber: OrderNumber
@@ -103,5 +107,6 @@ export interface OrderState {
   /** The only Field that can change. */
   status: OrderStatus
   readonly orderLines: readonly OrderLine[]
+  /** The sum of each line's product price times its quantity. */
   readonly total: Money
 }

@@ -1,0 +1,120 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import ts from 'typescript'
+import { describe, expect, it } from 'vitest'
+import { generateContext, generateDocuments } from '../../src/generator/generate'
+import type { ContextSpecification } from '../../src/specification/ContextSpecification'
+import { generateInto } from '../../src/project/generateInto'
+import { emptyProject, withDependencies } from '../project/projects'
+import { lending } from './lending'
+import { asModeled, documents, ordering } from './ordering'
+
+const file = (files: readonly { path: string; content: string }[], path: string) => files.find((each) => each.path === path)?.content ?? ''
+/** A specification with something changed that its types would not allow. */
+const changed = (spec: ContextSpecification, change: (spec: any) => void) => {
+  change(spec)
+  return spec
+}
+const named = (group: any[], name: string) => group.find((element) => element.name === name)
+
+/** What the TypeScript compiler says of a project, with the strict settings that it was generated with. */
+function errorsIn(directory: string): string[] {
+  const { config } = ts.readConfigFile(join(directory, 'tsconfig.json'), ts.sys.readFile)
+  const { fileNames, options } = ts.parseJsonConfigFileContent(config, ts.sys, directory)
+  return ts.getPreEmitDiagnostics(ts.createProgram(fileNames, options)).map(({ file, start, messageText }) => {
+    const at = file && start !== undefined ? `${file.fileName.slice(directory.length + 1)}:${file.getLineAndCharacterOfPosition(start).line + 1} ` : ''
+    return at + ts.flattenDiagnosticMessageText(messageText, ' ')
+  })
+}
+
+describe('Ordering', () => {
+  it('is generated as the reference has it, except for what is in `handlers`', () => {
+    const files = [...generateContext(ordering()), ...generateDocuments(documents())].filter(({ owner }) => owner === 'codeup')
+    expect(files).toHaveLength(36)
+    for (const { path, content } of files) expect(content, path).toBe(readFileSync(join('reference', path), 'utf8'))
+  })
+
+  it('gives the same bytes, whatever order the elements are in', () => {
+    const spec = ordering() as any
+    for (const group of ['events', 'commands', 'automations', 'consumedEvents']) spec[group].reverse()
+    expect(generateContext(spec)).toEqual(generateContext(ordering()))
+  })
+
+  it('compiles before any handler is written', () => {
+    const project = withDependencies(emptyProject())
+    generateInto(project, { specifications: [ordering()] })
+    expect(errorsIn(project)).toEqual([])
+  })
+
+  it('takes prices from the screen as the models have it now, until question 10 is settled', () => {
+    const files = generateContext(asModeled())
+    expect(file(files, 'src/ordering/application/Orders.ts')).toContain('async placeOrder(buyer: Buyer, orderLines: readonly OrderedLine[])')
+    expect(files.some(({ path }) => path.endsWith('Catalog.ts'))).toBe(false)
+  })
+
+  it('takes only what the screen gives of a Field that is loaded', () => {
+    const requests = file(generateContext(ordering()), 'src/ordering/application/requests.ts')
+    expect(requests).toContain('readonly orderLines: readonly { readonly sku: string; readonly quantity: number }[]')
+  })
+})
+
+describe('A context with what Ordering does not have', () => {
+  const files = generateContext(lending())
+  const at = (path: string) => file(files, `src/book-lending/${path}`)
+
+  it('compiles before any handler is written', () => {
+    const project = withDependencies(emptyProject())
+    generateInto(project, { specifications: [lending()] })
+    expect(errorsIn(project)).toEqual([])
+  })
+
+  it('shares a project with another, each in its own directory', () => {
+    const project = withDependencies(emptyProject())
+    generateInto(project, { specifications: [lending(), ordering()], documents: documents() })
+    expect(errorsIn(project)).toEqual([])
+  })
+
+  it('has a Policy that asks its handler whether to act only when it has something to decide by', () => {
+    expect(at('application/policies.ts')).toContain('await this.copies.markOnLoan(new MarkOnLoan(event.copyId))')
+    expect(at('application/policies.ts')).toContain('if (!MarkWhenLentHandler.handle(event)) return')
+    expect(at('book-lending.ts')).toContain("if (event.type === 'CopyLent') await markWhenLent.when(event)")
+  })
+
+  it('has a class for a rule with functions, and puts the words of every rule where its Command is decided', () => {
+    expect(at('model/rules.ts')).toContain('static isSatisfiedBy(loans: readonly Terms[]): boolean')
+    expect(at('model/rules.ts')).not.toContain('NoReferenceBooks')
+    const handler = at('model/handlers/LendCopyHandler.ts')
+    expect(handler).toContain('Rule: Loan Limit. Five at a time.')
+    expect(handler).toContain('Rule: No Reference Books. They stay in the library.')
+  })
+
+  it('shows a View to no one until someone says who may see it', () => {
+    expect(at('application/Copies.ts')).toContain('return view && ShelfAccessHandler.handle(view, viewer) ? view : undefined')
+    expect(at('application/handlers/ShelfAccessHandler.ts')).toContain('throw new Error(')
+  })
+
+  it("can't be broken by the words in a model", () => {
+    expect(at('model/values.ts')).toContain("'Good' | \"Reader's Copy\"")
+    expect(at('model/values.ts')).not.toContain('A second paragraph')
+    expect(at('model/values.ts')).not.toContain('```domo')
+  })
+})
+
+describe('What would need a guess', () => {
+  const refused = (change: (spec: any) => void, spec: () => ContextSpecification = ordering) => expect(() => generateContext(changed(spec(), change)))
+
+  it('stops, and says what to change', () => {
+    refused((spec) => (spec.settings.language = 'java')).toThrow("Java can't be generated yet")
+    refused((spec) => (spec.settings.persistence = 'event-sourced')).toThrow("An event-sourced context can't be generated yet")
+    refused((spec) => (named(spec.automations, 'StockReservedListener').kind = 'saga')).toThrow("StockReservedListener is a saga, which can't be generated yet")
+    refused((spec) => delete named(spec.automations, 'StockReservedListener').fields[0].mappedFrom).toThrow('StockReservedListener.orderNumber says nothing about where it comes from')
+    refused((spec) => named(spec.commands, 'CancelOrder').fields.find((field: any) => field.name === 'buyer').traits.splice(0)).toThrow('needs its buyer from the session, and there is none')
+    refused((spec) => (named(spec.types, 'Product').name = 'Promise')).toThrow('Promise is a name that generated code uses already')
+    refused((spec) => (named(spec.types, 'Product').name = 'Order State')).toThrow('OrderState')
+    refused((spec) => (named(spec.types, 'Product').name = '2nd')).toThrow('it has to start with a letter')
+  })
+
+  it('stops for a specification with something wrong in it', () => {
+    refused((spec) => (spec.commands[0].aggregate = 'nowhere')).toThrow("The specification can't be used")
+  })
+})

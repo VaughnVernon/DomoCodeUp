@@ -44,6 +44,7 @@ export class ReservationRecorded extends OrderingEvent {
 
   constructor(
     readonly orderNumber: string,
+    /** Inventory's identity for the reservation. Ordering holds the reference only. */
     readonly reservationId: Id,
     readonly backOrderedLines: readonly Id[] = [],
   ) {
@@ -73,6 +74,7 @@ export class PaymentRecorded extends OrderingEvent {
 
   constructor(
     readonly orderNumber: string,
+    /** Billing's identity for the payment. Ordering holds the reference only. */
     readonly paymentId: Id,
   ) {
     super()
@@ -86,6 +88,7 @@ export class OrderDispatched extends OrderingEvent {
 
   constructor(
     readonly orderNumber: string,
+    /** Shipping's identity for the shipment. Ordering holds the reference only. */
     readonly shipmentId: Id,
   ) {
     super()
@@ -101,6 +104,7 @@ export class OrderCanceled extends OrderingEvent {
     readonly orderNumber: string,
     /** The shopper who asked. Empty when Billing declined the payment. */
     readonly buyerId: Id | undefined,
+    /** Such as the shopper's request, or a declined payment. */
     readonly reason: string,
   ) {
     super()

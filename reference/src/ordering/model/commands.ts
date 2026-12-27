@@ -7,6 +7,10 @@ import type { Buyer, Id, OrderedLine, OrderNumber } from './values'
 export class PlaceOrder extends Command {
   constructor(
     readonly buyer: Buyer,
+    /**
+     * The browser sends each line's sku and quantity. Its Product, with the description and price, comes from the
+     * Catalog Context, never from the browser.
+     */
     readonly orderLines: readonly OrderedLine[],
   ) {
     super()

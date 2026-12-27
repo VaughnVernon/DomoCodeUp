@@ -2,23 +2,27 @@
 
 import { describe, it } from 'vitest'
 import { PlaceOrder } from '../../src/ordering/model/commands'
-import { buyer, numbered, orderedLines, placeOrder } from './examples'
-import { thenEmitted, thenRejected, when } from './scenario'
+import { buyer, orderLines, placeOrder } from './examples'
+import { thenEmitted, thenRefused, when } from './order-steps'
 
 describe('Place Order', () => {
   it('Places an order', async () => {
     await when(placeOrder)
-    await thenEmitted({ type: 'OrderPlaced', ...numbered, buyerId: 'buyer-1', orderLines: orderedLines, totalInCents: 4827 })
+    await thenEmitted({ type: 'OrderPlaced', orderNumber: 'HQ799-3714-5580', buyerId: 'buyer-1', orderLines, totalInCents: 4827 })
   })
 
   it('Refuses an order with no lines', async () => {
     await when(new PlaceOrder(buyer, []))
-    await thenRejected('An order has at least one line.')
+    await thenRefused('An order has at least one line.')
   })
 
   it('Refuses a quantity below one', async () => {
-    const [book, toteBag] = orderedLines
-    await when(new PlaceOrder(buyer, [book!, { ...toteBag!, quantity: 0 }]))
-    await thenRejected('A quantity is a whole number of at least one.')
+    await when(
+      new PlaceOrder(buyer, [
+        { lineId: 'line-1', sku: 'book-iddd', description: 'Implementing Domain-Driven Design', priceInCents: 3999, quantity: 1 },
+        { lineId: 'line-2', sku: 'tote-bag', description: 'Harborline tote bag', priceInCents: 414, quantity: 0 },
+      ]),
+    )
+    await thenRefused('A quantity is a whole number of at least one.')
   })
 })

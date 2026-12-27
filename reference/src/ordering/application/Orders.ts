@@ -3,57 +3,60 @@
 import { Outcome } from 'domo-tactical'
 import { CancelOrder, type RecordBackOrderFill, type RecordDispatch, type RecordPayment, type RecordReservation } from '../model/commands'
 import type { OrderEvent } from '../model/events'
-import type { Catalog } from '../model/handlers/ports'
-import type { Decision, Order, Rejection } from '../model/Order'
+import type { Order, OrderDecision } from '../model/Order'
 import type { OrderRepository } from '../model/OrderRepository'
+import type { Rejection } from '../model/result'
 import type { Buyer, OrderNumber } from '../model/values'
 import type { OrderStatusView, OrderStatusViews } from '../model/views'
-import { PlaceOrderRequestHandler, type PlaceOrderRequest } from './handlers/PlaceOrderRequestHandler'
+import type { Catalog } from './handlers/Catalog'
+import { PlaceOrderRequestHandler } from './handlers/PlaceOrderRequestHandler'
+import type { PlaceOrderRequest } from './requests'
 
-export type EventsHandler = (events: readonly OrderEvent[]) => Promise<void>
-
-/** The way into Ordering, for the shopper's requests and for what other contexts report. */
+/** The way into Ordering for its Orders: for people's requests, and for what other contexts report. */
 export class Orders {
   constructor(
     private readonly repository: OrderRepository,
     private readonly catalog: Catalog,
-    private readonly statuses: OrderStatusViews,
-    private readonly emitted: EventsHandler,
+    private readonly orderStatusViews: OrderStatusViews,
+    private readonly emitted: (events: readonly OrderEvent[]) => Promise<void>,
   ) {}
 
   /** `buyer` comes from the session, not from the request. */
   async placeOrder(buyer: Buyer, request: PlaceOrderRequest): Promise<Outcome<Rejection, OrderNumber>> {
-    const command = await PlaceOrderRequestHandler.handle(buyer, request, this.catalog)
-    if (command.isFailure()) return Outcome.failure(command.error)
+    const made = await PlaceOrderRequestHandler.handle(buyer, request, this.catalog)
+    if (made.isFailure()) return Outcome.failure(made.error)
+    const command = made.value
     const orderNumber = await this.repository.nextOrderNumber()
-    const decision = await this.tell(orderNumber, (order) => order.placeOrder(command.value))
+    const decision = await this.tell(orderNumber, (order) => order.placeOrder(command))
     return decision.isFailure() ? Outcome.failure(decision.error) : Outcome.success(orderNumber)
   }
 
-  recordReservation(command: RecordReservation): Promise<Decision> {
+  recordReservation(command: RecordReservation): Promise<OrderDecision> {
     return this.tell(command.orderNumber, (order) => order.recordReservation(command))
   }
 
-  recordBackOrderFill(command: RecordBackOrderFill): Promise<Decision> {
+  recordBackOrderFill(command: RecordBackOrderFill): Promise<OrderDecision> {
     return this.tell(command.orderNumber, (order) => order.recordBackOrderFill(command))
   }
 
-  recordPayment(command: RecordPayment): Promise<Decision> {
+  recordPayment(command: RecordPayment): Promise<OrderDecision> {
     return this.tell(command.orderNumber, (order) => order.recordPayment(command))
   }
 
-  recordDispatch(command: RecordDispatch): Promise<Decision> {
+  recordDispatch(command: RecordDispatch): Promise<OrderDecision> {
     return this.tell(command.orderNumber, (order) => order.recordDispatch(command))
   }
 
-  /** For the shopper. `buyer` comes from the session, not from the request. */
-  cancelOrder(buyer: Buyer, orderNumber: OrderNumber, reason: string): Promise<Decision> {
-    return this.cancel(new CancelOrder(orderNumber, buyer, reason))
+  /** For the Shopper. `buyer` comes from the session, not from the request. */
+  cancelOrder(buyer: Buyer, orderNumber: OrderNumber, reason: string): Promise<OrderDecision> {
+    const command = new CancelOrder(orderNumber, buyer, reason)
+    return this.tell(command.orderNumber, (order) => order.cancelOrder(command))
   }
 
-  /** For Billing's Payment Declined, where no shopper is asking. Never offer this to one: it names no buyer to check. */
-  cancelOrderOnPaymentDeclined(orderNumber: OrderNumber, reason: string): Promise<Decision> {
-    return this.cancel(new CancelOrder(orderNumber, undefined, reason))
+  /** For Payment Declined, where no one is asking. Never offer this to a person: it names no buyer to check. */
+  cancelOrderOnPaymentDeclined(orderNumber: OrderNumber, reason: string): Promise<OrderDecision> {
+    const command = new CancelOrder(orderNumber, undefined, reason)
+    return this.tell(command.orderNumber, (order) => order.cancelOrder(command))
   }
 
   /**
@@ -61,15 +64,11 @@ export class Orders {
    * session, not from the request.
    */
   async viewOrderStatus(buyer: Buyer, orderNumber: OrderNumber): Promise<OrderStatusView | undefined> {
-    const view = await this.statuses.viewOf(orderNumber)
+    const view = await this.orderStatusViews.viewOf(orderNumber)
     return view?.buyer.id === buyer.id ? view : undefined
   }
 
-  private cancel(command: CancelOrder): Promise<Decision> {
-    return this.tell(command.orderNumber, (order) => order.cancelOrder(command))
-  }
-
-  private async tell(orderNumber: OrderNumber, command: (order: Order) => Promise<Decision>): Promise<Decision> {
+  private async tell(orderNumber: OrderNumber, command: (order: Order) => Promise<OrderDecision>): Promise<OrderDecision> {
     const decision = await command(await this.repository.orderOf(orderNumber))
     if (decision.isSuccess()) await this.emitted(decision.value)
     return decision

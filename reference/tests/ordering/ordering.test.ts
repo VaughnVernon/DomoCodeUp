@@ -3,7 +3,7 @@ import { InMemoryDocumentStore, type DocumentStore } from 'domo-tactical'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CancelOrder } from '../../src/ordering/model/commands'
 import type { PublishedEvent } from '../../src/ordering/contracts/published-language'
-import type { OrderState, OrderNumber } from '../../src/ordering/model/values'
+import { Money, type OrderNumber, type OrderState } from '../../src/ordering/model/values'
 import { ordering } from '../../src/ordering/ordering'
 import { DocumentOrderRepository } from '../../src/ordering/infrastructure/DocumentOrderRepository'
 import { buyer, orderLines } from './examples'
@@ -23,7 +23,7 @@ describe('Ordering', () => {
       type: () => 'DocumentStore',
       instantiator: () => ({ instantiate: () => new InMemoryDocumentStore() }),
     })
-    const products = orderLines.map((line) => line.product)
+    const products = orderLines.map(({ sku, description, priceInCents }) => ({ sku, description, price: new Money(priceInCents) }))
     context = ordering({
       store,
       undelivered,

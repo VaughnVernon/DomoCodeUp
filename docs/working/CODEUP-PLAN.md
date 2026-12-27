@@ -754,6 +754,30 @@ has one right answer is put back by its Fix.
 
 ### Phase 2: the CLI and rule-based generation
 
+**Started 2026-12-26, and not complete.** The generator is built, and measured against `reference/`:
+
+| Part | State |
+| --- | --- |
+| Generating one context in TypeScript, stored state (`src/generator/`) | Built. Its output is the reference's, byte for byte, outside `handlers` |
+| Writing into a project, `codeup.json`, and `verify` (`src/project/`, `src/cli/`) | Built |
+| `check` and `generate` from the command line, with a `dcu_` key | Waits for Domo Modeler's assembler (piece 12) and an endpoint for the CLI. The words of `check` are written |
+| Place Order's prices from the Catalog | Waits for one change to the models: see open question 10 |
+| `dcu_` keys, and the entitlement check | To build in Domo Modeler |
+| Packaging and release | Not started |
+
+**It stops, and says why,** instead of guessing (D29), for: Java and C#, event sourcing, Processors, Process Managers, and Sagas, a
+scenario that starts from another Aggregate's Event, and a name that generated code already uses, such as `Promise`.
+
+**Settled while building it, for Vaughn to confirm:**
+
+- **A context is left as it was when a Thread generated before is no longer ready** (D50). Its files hold several Threads' code
+  together, so one Thread's can't be kept while the others change. The run says which Thread it is.
+- **A View that no screen ties to a person is shown to no one** until its access handler is written.
+- **Only a Purpose's first paragraph becomes a comment.** A Definition goes to the handler that carries it out, and a `domo` block in a
+  Specification is left out, since it repeats the Fields.
+- **`package.json`, `tsconfig.json`, `vitest.config.ts`, and `.gitignore` are the user's:** created when missing. If `package.json` lacks
+  what the generated code needs, the run says what to install.
+
 `domo-codeup`, in this repository: `check` (the readiness report), `generate`, and `verify`. Offer `dcu_` keys in
 Account › Tools and accept them on the server, with the same live membership and entitlement checks CodeDig! gets, plus View access to every model read.
 
@@ -864,6 +888,9 @@ before it ships (`PLAN-POLICIES.md` §9.2).
     - Settled by D44: Ordering asks nothing of Inventory or Billing; they act on its Events.
     - What Ordering asks of the Catalog is still only prose, so its port is written by hand. Suggested: the Order Checkout screen's lines
       hold only `sku` and `quantity`, as D22 says, and the Ordered Line's other Fields say that they are loaded from the Catalog.
+      **The generator now supports a simpler form** (2026-12-26): Place Order's `orderLines` is mapped from the screen's `sku` and
+      `quantity` only, and its origin is Loaded, with the note `Catalog`. ⚠️ **Until the models say so, code generated from them takes
+      prices from the browser,** which D22 rules out. The reference is generated with this one change (`tests/generator/ordering.ts`).
     - The rest is in `reference/README.md`, under "What the models do not say yet".
 11. **What `domo-tactical` and `domo-actors` need.** Open:
     - `StoredStateEntity`, now in `reference/`;

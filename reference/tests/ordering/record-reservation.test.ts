@@ -2,26 +2,31 @@
 
 import { describe, it } from 'vitest'
 import { RecordReservation } from '../../src/ordering/model/commands'
-import { numbered, orderNumber, recordReservation } from './examples'
-import { given, thenEmitted, thenIgnored, thenRejected, when } from './scenario'
+import { orderNumber, recordReservation } from './examples'
+import { given, thenEmitted, thenIgnored, thenRefused, when } from './order-steps'
 
 describe('Record Reservation', () => {
   it('Records a reservation', async () => {
     await given('OrderPlaced')
     await when(recordReservation)
-    await thenEmitted({ type: 'ReservationRecorded', ...numbered, reservationId: 'reservation-1' })
+    await thenEmitted({ type: 'ReservationRecorded', orderNumber: 'HQ799-3714-5580', reservationId: 'reservation-1', backOrderedLines: [] })
   })
 
   it('Records a reservation with a line back-ordered', async () => {
     await given('OrderPlaced')
     await when(new RecordReservation(orderNumber, 'reservation-1', ['line-2']))
-    await thenEmitted({ type: 'ReservationRecorded', ...numbered, reservationId: 'reservation-1', backOrderedLines: ['line-2'] })
+    await thenEmitted({
+      type: 'ReservationRecorded',
+      orderNumber: 'HQ799-3714-5580',
+      reservationId: 'reservation-1',
+      backOrderedLines: ['line-2'],
+    })
   })
 
   it('Refuses a canceled order', async () => {
     await given('OrderPlaced', 'OrderCanceled')
     await when(recordReservation)
-    await thenRejected('The order is canceled.')
+    await thenRefused('The order is canceled.')
   })
 
   it('Ignores a reservation already recorded', async () => {

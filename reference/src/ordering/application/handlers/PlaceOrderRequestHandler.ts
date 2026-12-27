@@ -3,14 +3,10 @@
 import { randomUUID } from 'node:crypto'
 import { Outcome } from 'domo-tactical'
 import { PlaceOrder } from '../../model/commands'
-import type { Catalog } from '../../model/handlers/ports'
-import { Rejection } from '../../model/Order'
+import { Rejection } from '../../model/result'
 import type { Buyer, OrderedLine } from '../../model/values'
-
-/** What the shopper's browser may say. A price or description from there is never accepted. */
-export interface PlaceOrderRequest {
-  readonly orderLines: readonly { readonly sku: string; readonly quantity: number }[]
-}
+import type { PlaceOrderRequest } from '../requests'
+import type { Catalog } from './Catalog'
 
 /** Makes the Command from the request, with each product as the Catalog has it now. */
 export class PlaceOrderRequestHandler {

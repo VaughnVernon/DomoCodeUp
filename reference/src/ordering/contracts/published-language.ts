@@ -17,6 +17,7 @@ interface Envelope<NAME extends string, VERSION extends string> {
   readonly namespace: string
   readonly occurredOn: string
 }
+
 /** OrderPlaced 2.0.0. Draft: it can still change until it is published. */
 export interface OrderPlaced extends Envelope<'OrderPlaced', '2.0.0'> {
   readonly orderNumber: string
@@ -24,25 +25,34 @@ export interface OrderPlaced extends Envelope<'OrderPlaced', '2.0.0'> {
   readonly orderLines: readonly OrderLine[]
   readonly totalInCents: number
 }
+
 /** ReservationRecorded 1.0.0. Draft: it can still change until it is published. */
 export interface ReservationRecorded extends Envelope<'ReservationRecorded', '1.0.0'> {
   readonly orderNumber: string
   readonly backOrderedLines: readonly string[]
 }
+
 /** BackOrderFillRecorded 1.0.0. Draft: it can still change until it is published. */
 export interface BackOrderFillRecorded extends Envelope<'BackOrderFillRecorded', '1.0.0'> {
   readonly orderNumber: string
   readonly backOrderedLines: readonly string[]
 }
+
 /** OrderDispatched 2.0.0. Draft: it can still change until it is published. */
 export interface OrderDispatched extends Envelope<'OrderDispatched', '2.0.0'> {
   readonly orderNumber: string
   readonly shipmentId: string
 }
+
 /** OrderCanceled 2.0.0. Draft: it can still change until it is published. */
 export interface OrderCanceled extends Envelope<'OrderCanceled', '2.0.0'> {
   readonly orderNumber: string
   readonly reason: string
 }
 
-export type PublishedEvent = OrderPlaced | ReservationRecorded | BackOrderFillRecorded | OrderDispatched | OrderCanceled
+export type PublishedEvent =
+  | OrderPlaced
+  | ReservationRecorded
+  | BackOrderFillRecorded
+  | OrderDispatched
+  | OrderCanceled

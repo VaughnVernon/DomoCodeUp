@@ -1,7 +1,8 @@
 # The reference: Ordering
 
-The code CodeUp! should generate for Harborline Goods' Ordering, written by hand from its models (Phase 0 of
-[the plan](../docs/working/CODEUP-PLAN.md)). Everything CodeUp! generates later is measured against it.
+The code CodeUp! generates for Harborline Goods' Ordering. It was written by hand first (Phase 0 of
+[the plan](../docs/working/CODEUP-PLAN.md)), and the generator was then measured against it. Now `npm run reference`, in the directory above,
+writes everything here but the handlers, `ordering.test.ts`, and this file. A test there compares the two.
 
 ```
 npm ci
@@ -18,12 +19,13 @@ CodeUp! creates a handler that is missing, and never changes one that is there.
 | Where | Holds |
 | --- | --- |
 | `src/ordering/model/` | The Order, its values, Commands, Events, and View |
-| **`src/ordering/model/handlers/`** | **What each Command and function decides, the View's stage, and the port to the Catalog** |
+| **`src/ordering/model/handlers/`** | **What each Command and function decides, and the View's stage** |
 | `src/ordering/application/` | `Orders`, the way in; and the Message Listeners |
-| **`src/ordering/application/handlers/`** | **How a request becomes Place Order** |
+| **`src/ordering/application/handlers/`** | **How a request becomes Place Order, and the port to the Catalog** |
 | `src/ordering/contracts/` | The Published Language, and the Events that Ordering receives |
 | `src/ordering/infrastructure/` | The repository, the projection's storage, the translation to the Published Language |
 | `src/ordering/ordering.ts` | Wiring |
+| `codeup.json` | What was generated, from which models, so that the next run can tell what changed |
 | `src/stored-state/` | A base class that belongs in `domo-tactical` |
 | `docs/adr/`, `docs/glossary/` | Ordering's decisions and its Glossary (D51) |
 | `tests/ordering/` | One test for each of the Event Model's 31 scenarios, and the boundaries. `ordering.test.ts` is by hand |
@@ -61,8 +63,8 @@ models don't say is in `handlers`:
 
 - **The View's stage after each Event.** `status` is Derived, so `OrderStatusViewStatusHandler` decides it. The rest of the View is
   generated from its Mapped Froms.
-- **The Catalog.** Only a description says that Place Order's products and prices come from there, so its port and
-  `PlaceOrderRequestHandler` are the user's. A generator could not know to create them: see open question 10 in the plan.
+- **The Catalog.** The live models say only in a description that Place Order's products and prices come from there. The reference is
+  generated with one change that says it properly: see open question 10 in the plan. What Ordering asks of the Catalog is still the user's.
 
 **Conventions, not guesses.** The generator would do these the same way for any model: `Rejection` and `Decision`, `Result`,
 the Event that supplies every Field a View must have starts that View, method names taken from Commands, a method such as `cancelOrderOnPaymentDeclined` for a Command that another context's Event

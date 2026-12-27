@@ -1,0 +1,517 @@
+{
+  "format": "domo-codeup/manifest",
+  "formatVersion": "1.0",
+  "contexts": {
+    "logical-01MAN0R3TQF1XMDWK77A68W5V1": {
+      "name": "Ordering",
+      "contracts": [
+        {
+          "name": "BackOrderFillRecorded",
+          "hash": "42abfdcd707c50801c492037a607d2eec028a16f3a7b54cf4e725064f5e8d642",
+          "status": "Draft",
+          "version": "1.0.0"
+        },
+        {
+          "name": "OrderCanceled",
+          "hash": "ca7b3e85d5dda88869552fe2da9c3dcf94eacb9ba5e099df1a2705308d494d89",
+          "status": "Draft",
+          "version": "2.0.0"
+        },
+        {
+          "name": "OrderDispatched",
+          "hash": "15a6cdbe5cd7dad90a0afe6bb93ba0175b35d01f3d52463cbc952bc0f2053837",
+          "status": "Draft",
+          "version": "2.0.0"
+        },
+        {
+          "name": "OrderLine",
+          "hash": "80c313541701032c75de0aa3c7891a4900b7df5a5274c1fb27965bed9507b93f",
+          "status": "Draft",
+          "version": "2.0.0"
+        },
+        {
+          "name": "OrderPlaced",
+          "hash": "211f09974392d6f3e2ac420af6a6e66e27fb869e9b49cd7627079139cfa2d909",
+          "status": "Draft",
+          "version": "2.0.0"
+        },
+        {
+          "name": "ReservationRecorded",
+          "hash": "42abfdcd707c50801c492037a607d2eec028a16f3a7b54cf4e725064f5e8d642",
+          "status": "Draft",
+          "version": "1.0.0"
+        }
+      ],
+      "elements": {
+        "logical-01KYTEDD1PBKN424PPZ595GF3G": "Order",
+        "logical-01KYTEQTRC2NT72G7FCW1G7GW5": "OrderStatus",
+        "logical-01KYTF039C2WK69SVEAG20TGDN": "PaymentCaptured",
+        "logical-01KZ1651QRPCDMASZNH43BVA4S": "OrderCanceled",
+        "logical-01KZ16HD5J5AZK48CTFNSDX6F9": "OrderDispatched",
+        "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7": "Money",
+        "logical-01M08DK3X9B0GHG14SWARNW9GR": "OrderPlaced",
+        "logical-01M08DK3X9HR20K3388X8BYWN3": "OrderLine",
+        "logical-01MAQCKEN6AS3YZE760QJ7VNMB": "ReservationRecorded",
+        "logical-01MAQCKEN6BHGNNX01G17SHGRG": "PaymentDeclined",
+        "logical-01MAQCKEN6HMQXCAMBG6GZEBBH": "PaymentRecorded",
+        "logical-01MAQCKEN6W4PFQQ9FGQR81KJN": "StockReserved",
+        "logical-01MAQCKEN6ZQ8JW072WMEHXDNW": "ShipmentDispatched",
+        "logical-01MAQR1B511B357ADV3WYDR7JP": "Product",
+        "logical-01MAQS48J026CKTAMDSKV9TXY6": "PlaceOrder",
+        "logical-01MAQS48J0CXWVW1HABFW0ZN10": "RecordDispatch",
+        "logical-01MAQS48J0D8PJ7AHH5GCCA979": "PaymentCapturedListener",
+        "logical-01MAQS48J0FQ2NQCZW4PJ4RC6W": "PaymentDeclinedListener",
+        "logical-01MAQS48J0GKV048GAE05GNT00": "StockReservedListener",
+        "logical-01MAQS48J0GPRP408F3DYABE2Z": "CancelOrder",
+        "logical-01MAQS48J0JN2RAD5RM7C8AJPB": "RecordPayment",
+        "logical-01MAQS48J0PF7YYXSG9NHYNYA5": "ShipmentDispatchedListener",
+        "logical-01MAQS48J0X4JK1VACKHKA6DH7": "RecordReservation",
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK": "OrderStatusView",
+        "logical-01MASKQ4QE6HYV0S9B25VEJSZ6": "Buyer",
+        "logical-01MASKQ4QEHQZJQYGG7BDJNXRG": "OrderNumber",
+        "logical-01MASP52RKYCX54M00KTM0E8FX": "OrderedLine",
+        "logical-01MASP7WDMWB84D3SYW1CT7DEQ": "Stage",
+        "logical-01MATDWWD6RNNQ7H54JR5PECA5": "RecordBackOrderFill",
+        "logical-01MATDWWD77A85XPP7TABPW7PV": "BackOrderFilled",
+        "logical-01MATDWWD7N65K1BA0Q42AGEQW": "BackOrderFillRecorded",
+        "logical-01MATDWWDE6KWKV2YGH113Y9NH": "BackOrderFilledListener"
+      },
+      "models": [
+        {
+          "name": "Harborline Context Map",
+          "contentHash": "sha256:9942bf28f56fc895d32b6f57c58a3eed0ac69812b70fb0d40f497fae370e6015",
+          "modelId": "model_docs_cm_v41851",
+          "type": "context-map"
+        },
+        {
+          "name": "Ordering Domain Model",
+          "contentHash": "sha256:6963cadff82bfffaa15753c3b7893538af49869c1ce16d7845672abc14501fce",
+          "modelId": "model_docs_dm_v41851",
+          "type": "domain-model"
+        },
+        {
+          "name": "Ordering Event Model",
+          "contentHash": "sha256:952b76362e62ea749a6436702ed8006c19c75e5920341c36ed334770d42f7e34",
+          "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+          "type": "event-modeling"
+        },
+        {
+          "name": "Ordering PL",
+          "contentHash": "sha256:176f93a98d68403546ac822cc435d8c20d9427350478dc317cead3b5cef35a47",
+          "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
+          "type": "published-language"
+        }
+      ],
+      "settings": {
+        "deployment": "monolith",
+        "language": "typescript",
+        "persistence": "stored-state"
+      },
+      "specification": "436ea997ec80e1f2cffb0aa103b7535aabe5e8c3bfd5b5f30987d52a1d46698a",
+      "threads": {
+        "thread_cancel": "Cancel Order",
+        "thread_dispatch": "Record Dispatch",
+        "thread_fill": "Record Back-Order Fill",
+        "thread_pay": "Record Payment",
+        "thread_place": "Place Order",
+        "thread_reserve": "Record Reservation",
+        "thread_view_canceled": "View Order Status: Canceled",
+        "thread_view_captured": "View Order Status: Captured",
+        "thread_view_dispatched": "View Order Status: Dispatched",
+        "thread_view_filled": "View Order Status: Back-Order Filled",
+        "thread_view_placed": "View Order Status: Placed",
+        "thread_view_reserved": "View Order Status: Reserved"
+      }
+    }
+  },
+  "files": {
+    ".gitignore": {
+      "owner": "user"
+    },
+    "docs/adr/ordering-decision-log/0001-reserve-stock-before-capturing-payment.md": {
+      "owner": "codeup",
+      "hash": "2e32cde40dddc6ffe996b61cf1f7274ab0544026b5594b1d04650968d77abe90"
+    },
+    "docs/adr/ordering-decision-log/0002-ordering-owns-order-state-exclusively.md": {
+      "owner": "codeup",
+      "hash": "9e3e199563e17403fa69df30a5e341a7e718f5f1210bd389a2d8eaae5e0e3824"
+    },
+    "docs/adr/ordering-decision-log/0003-split-shipments-for-partial-stock.md": {
+      "owner": "codeup",
+      "hash": "1f7d08e5e24e2099b32cddbb843e84610c2427c412dee14e374e35308b027645"
+    },
+    "docs/adr/ordering-decision-log/README.md": {
+      "owner": "codeup",
+      "hash": "35bb1152d384bdeffd6303830ef248b14786e3e97f16dcd582be8d8c3e418b77"
+    },
+    "docs/glossary/ordering-glossary.md": {
+      "owner": "codeup",
+      "hash": "6d2bde3c60180932c90457ddf649b62998ced11e4700dcff2cef8f9c4fc59885"
+    },
+    "package.json": {
+      "owner": "user"
+    },
+    "src/ordering/application/Orders.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J026CKTAMDSKV9TXY6",
+        "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+        "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+        "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+        "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+        "logical-01MAQS48J0GPRP408F3DYABE2Z",
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "hash": "4ea89f5f3f0801c08eb95f2382c134937c039299580c43b69f38f454e5606a11"
+    },
+    "src/ordering/application/handlers/Catalog.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1"
+    },
+    "src/ordering/application/handlers/PlaceOrderRequestHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J026CKTAMDSKV9TXY6"
+      ]
+    },
+    "src/ordering/application/listeners.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0GKV048GAE05GNT00",
+        "logical-01MATDWWDE6KWKV2YGH113Y9NH",
+        "logical-01MAQS48J0D8PJ7AHH5GCCA979",
+        "logical-01MAQS48J0PF7YYXSG9NHYNYA5",
+        "logical-01MAQS48J0FQ2NQCZW4PJ4RC6W"
+      ],
+      "hash": "77f97e1d47dfa33c7b1a98dab69656354b54e9e414ef10e770f2788df563e764"
+    },
+    "src/ordering/application/requests.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "2ae22abd2f4bcb143c99a964914a835a63f9cbd0c37f3403ec4c407db8a9e23d"
+    },
+    "src/ordering/contracts/Publisher.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "efe2683ec2b93fd66c0a3c9212c4b0a963630cdcf7985107c3806eedc6692005"
+    },
+    "src/ordering/contracts/consumed-events.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQCKEN6W4PFQQ9FGQR81KJN",
+        "logical-01MATDWWD77A85XPP7TABPW7PV",
+        "logical-01KYTF039C2WK69SVEAG20TGDN",
+        "logical-01MAQCKEN6ZQ8JW072WMEHXDNW",
+        "logical-01MAQCKEN6BHGNNX01G17SHGRG"
+      ],
+      "hash": "c23dc3311ae19a8fcea7da7e6d331ba9a62875d07ea1b52125d19649de697698"
+    },
+    "src/ordering/contracts/published-language.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01M08DK3X9B0GHG14SWARNW9GR",
+        "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+        "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+        "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+        "logical-01KZ1651QRPCDMASZNH43BVA4S"
+      ],
+      "hash": "8f9a1fcfe12e3b0f257573a396eaa128ae7e5a22b0044ada468cddc47e209fa1"
+    },
+    "src/ordering/infrastructure/DocumentOrderRepository.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G"
+      ],
+      "hash": "c0191cd1f17aa8518448ed9c416ce3be4038e7d8d95d5cdcac96678f461e2ad2"
+    },
+    "src/ordering/infrastructure/OrderStatusProjectionActor.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "hash": "4a71e21be9e075a9d51e5b09cef29410f721d4c90a52708fb62e40419a351e5a"
+    },
+    "src/ordering/infrastructure/published-language.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01M08DK3X9B0GHG14SWARNW9GR",
+        "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+        "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+        "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+        "logical-01KZ1651QRPCDMASZNH43BVA4S"
+      ],
+      "hash": "54f51c4819139f4eb9aad79f109b8965d8e2bd4e559b05981c9fb2d2baba71ca"
+    },
+    "src/ordering/model/Order.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01MAQS48J026CKTAMDSKV9TXY6",
+        "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+        "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+        "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+        "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+        "logical-01MAQS48J0GPRP408F3DYABE2Z"
+      ],
+      "hash": "602b5a9480a3b3518ac38455b88c61cd96b6b7219b584ef881aa0c07e52b9736"
+    },
+    "src/ordering/model/OrderActor.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01MAQS48J026CKTAMDSKV9TXY6",
+        "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+        "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+        "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+        "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+        "logical-01MAQS48J0GPRP408F3DYABE2Z"
+      ],
+      "hash": "a070ace8b4d89031967589cfae11b300424cd2f0b687e3aacb634c7f7e1ce651"
+    },
+    "src/ordering/model/OrderRepository.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01M08DK3X9VZ2P0004RTXZ4SNK"
+      ],
+      "hash": "94eab495447c19204ffa95c413a59ad4c59806ee02df78ef68b7af91bcaa4fc6"
+    },
+    "src/ordering/model/commands.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J026CKTAMDSKV9TXY6",
+        "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+        "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+        "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+        "logical-01MAQS48J0CXWVW1HABFW0ZN10",
+        "logical-01MAQS48J0GPRP408F3DYABE2Z"
+      ],
+      "hash": "ce0e7828e92bb386cce3812acaaabc46104aabc0d6e1d16c0206fdd04fd005aa"
+    },
+    "src/ordering/model/events.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01M08DK3X9B0GHG14SWARNW9GR",
+        "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+        "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+        "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
+        "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
+        "logical-01KZ1651QRPCDMASZNH43BVA4S"
+      ],
+      "hash": "c481c1e2ebe8205a011cc11290e44bd7a6433b07cf4113a91ec9428e5dd470f3"
+    },
+    "src/ordering/model/handlers/CancelOrderHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0GPRP408F3DYABE2Z"
+      ]
+    },
+    "src/ordering/model/handlers/MoneyPlusHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+      ]
+    },
+    "src/ordering/model/handlers/MoneyTimesHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+      ]
+    },
+    "src/ordering/model/handlers/OrderLineTotalHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01M08DK3X9HR20K3388X8BYWN3"
+      ]
+    },
+    "src/ordering/model/handlers/OrderStatusHasReachedHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KYTEQTRC2NT72G7FCW1G7GW5"
+      ]
+    },
+    "src/ordering/model/handlers/OrderStatusReachHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KYTEQTRC2NT72G7FCW1G7GW5"
+      ]
+    },
+    "src/ordering/model/handlers/OrderStatusViewStatusHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ]
+    },
+    "src/ordering/model/handlers/PlaceOrderHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J026CKTAMDSKV9TXY6"
+      ]
+    },
+    "src/ordering/model/handlers/RecordBackOrderFillHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MATDWWD6RNNQ7H54JR5PECA5"
+      ]
+    },
+    "src/ordering/model/handlers/RecordDispatchHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0CXWVW1HABFW0ZN10"
+      ]
+    },
+    "src/ordering/model/handlers/RecordPaymentHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0JN2RAD5RM7C8AJPB"
+      ]
+    },
+    "src/ordering/model/handlers/RecordReservationHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0X4JK1VACKHKA6DH7"
+      ]
+    },
+    "src/ordering/model/result.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "b310b52fbfc0d9080e7d8e4f5be717cb469a861483ed6f74ec8f463e6b9742c8"
+    },
+    "src/ordering/model/revive.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "hash": "49d2bc1e2ba4078effd9b9d4c5d0590a2d1083c763e9c8e2220147d0ee1f9894"
+    },
+    "src/ordering/model/values.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MASKQ4QE6HYV0S9B25VEJSZ6",
+        "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7",
+        "logical-01M08DK3X9HR20K3388X8BYWN3",
+        "logical-01MASKQ4QEHQZJQYGG7BDJNXRG",
+        "logical-01KYTEQTRC2NT72G7FCW1G7GW5",
+        "logical-01MASP52RKYCX54M00KTM0E8FX",
+        "logical-01MAQR1B511B357ADV3WYDR7JP",
+        "logical-01MASP7WDMWB84D3SYW1CT7DEQ",
+        "logical-01KYTEDD1PBKN424PPZ595GF3G"
+      ],
+      "hash": "d79fe21c097281247d64ce6f758d47741c08a7a3014019f0d6758c8690709c81"
+    },
+    "src/ordering/model/views.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "hash": "ac75c7f759a48623d28fd8ecb9827ae9374aeeee9343ac306eb8004bfbab2199"
+    },
+    "src/ordering/ordering.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAN0R3TQF1XMDWK77A68W5V1"
+      ],
+      "hash": "f0eb4eb856177101f000a5436a6a2723e13b40167a2b9a66a6d64d8df6911dd6"
+    },
+    "src/stored-state/DataOf.ts": {
+      "owner": "codeup",
+      "hash": "25f7e97a822b0c3a51f41f5e7a682086a0e4ecddb87a487a99213c436bd4ee2c"
+    },
+    "src/stored-state/StoredStateEntity.ts": {
+      "owner": "codeup",
+      "hash": "5802ed35bce96924c69e084fd7db6f7dd648f9ffc8e7eb328f98c968eae5c460"
+    },
+    "tests/ordering/boundaries.test.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "45a7ad0a0fa84e5a3a314fb2ed95054ab1b86f2e8f2abf4a5aaed9d7a0ac8511"
+    },
+    "tests/ordering/cancel-order.test.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "91a97a4f5527eb5b2ca494711f7e283e3b51e779c917e8b8287bdbea9fb007dc"
+    },
+    "tests/ordering/examples.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "5f02044b58fb4b7d407e646e318ec6ab6fb4df3c3981cfd3dace96611c45285a"
+    },
+    "tests/ordering/order-steps.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G"
+      ],
+      "hash": "d94b46543f3802705d963137352fb17380ffc39635a3aeaaf7ac4dc0831397e4"
+    },
+    "tests/ordering/place-order.test.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "829e4bf36e8b41adf96d81f914fd53628c289fd1c19f1dc9253bb272cfa696cf"
+    },
+    "tests/ordering/record-back-order-fill.test.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "b4aed840553a251d48e502184e157ad92b6dfd177cee6187575dc31b8804d38c"
+    },
+    "tests/ordering/record-dispatch.test.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "92eea4498babb5bc8e370172ded249388ca6dce91d110c38108bc14c765ab157"
+    },
+    "tests/ordering/record-payment.test.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "be95eebeb5b34c834cb9ddd1e77df125e07ea7d27968db0ff2f0fe26596f8c9b"
+    },
+    "tests/ordering/record-reservation.test.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "5bf9144348be83a17de72766728d042620969d236f0b503a360f306d79f408f2"
+    },
+    "tests/ordering/view-order-status.test.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ],
+      "hash": "86a1f668cd2104290669e57610cf5a7248dc8c5507a2227056a03c2b25ec4d33"
+    },
+    "tsconfig.json": {
+      "owner": "user"
+    },
+    "vitest.config.ts": {
+      "owner": "user"
+    }
+  }
+}
