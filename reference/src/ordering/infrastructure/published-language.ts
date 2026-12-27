@@ -67,6 +67,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         orderNumber: event.orderNumber,
         reason: event.reason,
       }
+    case 'OrderRejected':
     case 'PaymentRecorded':
       return undefined
   }

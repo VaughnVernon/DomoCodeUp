@@ -76,6 +76,18 @@ export const lending = (): ContextSpecification => ({
     },
     { logicalId: 'copy', name: 'Copy', identity: 'copy.copyId', fields: [field('copy.copyId', 'Id', { traits: ['id', 'readOnly'] }), field('copy.onLoan', 'boolean')], functions: [] },
   ],
+  services: [
+    {
+      logicalId: 'standing',
+      name: 'Member Standing',
+      purpose: 'Knows who may borrow.',
+      commands: ['lend'],
+      functions: [
+        { id: 'f8', name: 'may borrow', parameters: [{ id: 'p8', name: 'on', type: primitive('timestamp'), holds: 'one' }], returns: { type: primitive('boolean'), holds: 'one' } },
+        { id: 'f9', name: 'remember', parameters: [] },
+      ],
+    },
+  ],
   commands: [
     {
       logicalId: 'lend',

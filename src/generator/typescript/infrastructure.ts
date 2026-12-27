@@ -3,21 +3,36 @@ import { GenerationError } from '../GeneratedFile'
 import { canBeMissing, type Model } from './Model'
 import { ports, reactions } from './application'
 import { publishedEvents, allEvents } from './contracts'
-import { isDefined } from './domain'
+import { NOT_WRITTEN, asked, isDefined, rules } from './domain'
 import { Expressions } from './expressions'
 import { call, comment, flat, line, type Code } from './layout'
 import type { Module } from './modules'
 import { camel, pascal, spoken } from './names'
 import { eventRoot, feeding } from './views'
 
-export function infrastructure(model: Model, headers: { generated: string }): Module[] {
+export function infrastructure(model: Model, headers: { generated: string; user: string }): Module[] {
   const { spec } = model
   const path = (name: string) => `src/${model.module}/${name}`
   const expressions = new Expressions(model)
   const modules: Module[] = []
 
+  for (const service of spec.services) {
+    const name = pascal(service.name)
+    modules.push({
+      path: path(`infrastructure/handlers/${name}Handler`),
+      header: headers.user,
+      owner: 'user',
+      uses: ['model/services', 'model/values'].map(path),
+      elements: [service.logicalId],
+      body: `${comment(0, service.definition ?? service.purpose, rules(service.specification))}export class ${name}Handler implements ${name} {\n${service.functions
+        .map((each) => `${comment(2, each.description)}${line(2, 'async ', asked(model, each, '_'), ' {')}\n${NOT_WRITTEN(`${name}Handler`)}  }\n`)
+        .join('\n')}}`,
+    })
+  }
+
   for (const aggregate of spec.aggregates) {
     const names = model.names(aggregate)
+    const services = model.servicesOf(aggregate)
     const identity = model.identityOf(aggregate)
     const variable = camel(aggregate.name)
     const type = model.nameOf(identity.type)
@@ -27,21 +42,21 @@ export function infrastructure(model: Model, headers: { generated: string }): Mo
     modules.push({
       path: path(`infrastructure/${names.stored}`),
       header: headers.generated,
-      uses: ['model/values', `model/${names.name}`, `model/${names.actor}`, `model/${names.repository}`].map(path),
+      uses: ['model/services', 'model/values', `model/${names.name}`, `model/${names.actor}`, `model/${names.repository}`].map(path),
       elements: [aggregate.logicalId],
       body: `/** ${spoken(names.service)} in a document store: in memory for the tests, PostgreSQL otherwise. */
 export class ${names.stored} implements ${names.repository} {
   // One actor for each ${spoken(aggregate.name)} in this process, so that its Commands queue behind one another.
   private readonly active = new Map<string, ${names.name}>()
 
-  constructor(private readonly store: DocumentStore) {}
+${line(2, call('constructor', ['private readonly store: DocumentStore', ...services.map(({ name }) => `private readonly ${camel(name)}: ${pascal(name)}`)]), ' {}')}
 ${next}
   async ${variable}Of(${names.identity}: ${type}): Promise<${names.name}> {
     const known = this.active.get(${key})
     if (known) return known
     const ${variable} = stage().actorFor<${names.name}>({
       type: () => '${names.name}',
-      instantiator: () => ({ instantiate: () => new ${names.actor}(${names.identity}, this.store) }),
+      instantiator: () => ({ instantiate: () => new ${names.actor}(${[names.identity, 'this.store', ...services.map(({ name }) => `this.${camel(name)}`)].join(', ')}) }),
     })
     this.active.set(${key}, ${variable})
     return ${variable}
@@ -140,6 +155,7 @@ function wiring(model: Model, headers: { generated: string }): Module {
   const { spec } = model
   const path = (name: string) => `src/${model.module}/${name}`
   const needed = ports(model)
+  const services = model.inOrder(spec.services)
   const views = model.inOrder(spec.views)
   const own = model.inOrder(reactions(model))
   const publishes = publishedEvents(model).length > 0
@@ -158,11 +174,11 @@ function wiring(model: Model, headers: { generated: string }): Module {
     ),
   ].filter(isDefined)
   const servicesOf = (issues: readonly string[]) => [...new Set(issues.map((id) => camel(model.names(model.find(spec.aggregates, model.find(model.commands, id).aggregate)).service)))]
-  const services = spec.aggregates.map((aggregate) => {
+  const made = spec.aggregates.map((aggregate) => {
     const names = model.names(aggregate)
     const asks = ports(model, aggregate)
-    const answers = views.filter((view) => model.aggregateOf(view) === aggregate)
-    return line(2, `const ${camel(names.service)} = `, call(`new ${names.service}`, [`new ${names.stored}(ports.store)`, ...asks.map((port) => `ports.${camel(port)}`), ...answers.map((view) => model.viewNames(view).variable), 'deliver']))
+    const answers = views.filter((view) => model.isShown(view) && model.aggregateOf(view) === aggregate)
+    return line(2, `const ${camel(names.service)} = `, call(`new ${names.service}`, [call(`new ${names.stored}`, ['ports.store', ...model.servicesOf(aggregate).map((service) => `ports.${camel(service.name)}`)]), ...asks.map((port) => `ports.${camel(port)}`), ...answers.map((view) => model.viewNames(view).variable), 'deliver']))
   })
   const name = camel(model.context)
   return {
@@ -172,6 +188,7 @@ function wiring(model: Model, headers: { generated: string }): Module {
       'contracts/Publisher',
       'infrastructure/published-language',
       'model/events',
+      'model/services',
       'application/listeners',
       'application/policies',
       ...needed.map((port) => `application/handlers/${port}`),
@@ -181,7 +198,7 @@ function wiring(model: Model, headers: { generated: string }): Module {
     elements: [spec.context.logicalId],
     body: `export interface ${model.context}Ports {
   readonly store: DocumentStore
-${needed.map((port) => `  readonly ${camel(port)}: ${port}\n`).join('')}${publishes ? '  readonly publisher: Publisher\n' : ''}  /** Told of an Event that was saved but that something here failed to handle. */
+${services.map((service) => `  readonly ${camel(service.name)}: ${pascal(service.name)}\n`).join('')}${needed.map((port) => `  readonly ${camel(port)}: ${port}\n`).join('')}${publishes ? '  readonly publisher: Publisher\n' : ''}  /** Told of an Event that was saved but that something here failed to handle. */
   readonly undelivered: (event: ${event}, error: unknown) => void
 }
 
@@ -196,7 +213,7 @@ ${handlers.join('')}  ]
       for (const handle of handlers) await handle(event).catch((error: unknown) => ports.undelivered(event, error))
   }
 
-${services.join('\n')}
+${made.join('\n')}
 ${own.map((policy) => `${line(2, `const ${camel(policy.name)} = `, call(`new ${pascal(policy.name)}`, servicesOf(policy.issues)))}\n`).join('')}  return {
 ${spec.aggregates.map((aggregate) => `    ${camel(model.names(aggregate).service)},\n`).join('')}${
       model.automations.length

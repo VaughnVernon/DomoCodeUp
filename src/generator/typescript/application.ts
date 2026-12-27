@@ -2,7 +2,7 @@ import type { AggregateSpec, AutomationSpec, CommandSpec, FieldSource, FieldSpec
 import { GenerationError } from '../GeneratedFile'
 import { canBeMissing, isOptional, type Model } from './Model'
 import { NOT_WRITTEN, about, rules } from './domain'
-import { Expressions, inOrder, rootOf, type Root } from './expressions'
+import { Expressions, givable, inOrder, rootOf, type Root } from './expressions'
 import { call, comment, line, oneLine, type Code } from './layout'
 import type { Module } from './modules'
 import { camel, pascal, spoken } from './names'
@@ -37,20 +37,21 @@ export function application(model: Model, headers: { generated: string; user: st
   const path = (name: string) => `src/${model.module}/${name}`
   const inner = ['model/commands', 'model/events', 'model/values', 'model/views', 'model/result', 'model/policies', 'contracts/consumed-events'].map(path)
   const expressions = new Expressions(model)
+  const making = new Expressions(model, true)
   const modules: Module[] = []
   const requests: string[] = []
   const handler = (name: string, body: string, uses: string[], elements: LogicalId[]) =>
     modules.push({ path: path(`application/handlers/${name}`), header: headers.user, body, uses, elements, owner: 'user' })
 
   for (const port of ports(model))
-    handler(port, `/** What ${model.title} asks of the ${spoken(port)}, in ${model.title}'s own language. Only you can say, since the models don't. */\nexport interface ${port} {}`, [path('model/values')], [])
+    handler(port, `/** What ${model.title} asks of the ${spoken(port)}, in ${model.title}'s own language. Only you can say, since its Domo models don't. */\nexport interface ${port} {}`, [path('model/values')], [])
 
   for (const aggregate of spec.aggregates) {
     const names = model.names(aggregate)
     const variable = camel(aggregate.name)
     const type = model.nameOf(model.identityOf(aggregate).type)
     const commands = model.commandsOf(aggregate)
-    const views = model.inOrder(spec.views).filter((view) => model.aggregateOf(view) === aggregate)
+    const views = model.inOrder(spec.views).filter((view) => model.isShown(view) && model.aggregateOf(view) === aggregate)
     const needed = ports(model, aggregate)
     const uses = [...inner, path(`model/${names.name}`), path(`model/${names.repository}`), path('application/requests')]
     const methods: string[] = []
@@ -64,7 +65,7 @@ export function application(model: Model, headers: { generated: string; user: st
       }
       return `${made ? `${line(4, 'const command = ', made)}\n` : ''}    const ${names.identity} = await this.repository.${names.next}()
     const decision = await this.tell(${names.identity}, ${told})
-    return decision.isFailure() ? Outcome.failure(decision.error) : Outcome.success(${names.identity})\n`
+    return decision.isFailure() ? Outcome.failure(decision.error) : Outcome.success(${command.emits.length > 1 ? `{ ${names.identity}, events: decision.value }` : names.identity})\n`
     }
     const answer = (command: CommandSpec) => answerOf(model, command)
     const starts = (command: CommandSpec) => (command.identifiedBy ? '' : 'async ')
@@ -100,6 +101,17 @@ ${line(4, 'const made = await ', call(`${name}.handle`, given))}
           [path('model/commands'), path('model/result'), path('model/values'), path('application/requests'), ...(port ? [path(`application/handlers/${port}`)] : [])],
           [command.logicalId],
         )
+      } else if (others.some((field) => screenSource(model, command, field) && givable(model, field.type))) {
+        if (!session.length && receipts(model, command).length)
+          throw new GenerationError(`${command.name} comes both from a screen, which can't give all of it, and from a listener or a Policy. That can't be generated yet.`)
+        requests.push(requestOf(model, command, session))
+        const root = rootOf('the request', command.fields, (field) => `request.${camel(field.name)}`)
+        const made = make((field) => {
+          if (session.includes(field)) return camel(field.name)
+          const paths = screenSource(model, command, field) && givable(model, field.type)
+          return paths ? making.mapped(field, { element: command.logicalId, parts: paths.map((to) => ({ to, from: [field.id, ...to] })) }, root).code : `request.${camel(field.name)}`
+        })
+        methods.push(`${comment(2, fromSession)}${line(2, call(`${starts(command)}${method}`, [...session.map(own), `request: ${pascal(command.name)}Request`]), `: ${answer(command)} {`)}\n${sent(command, made)}  }`)
       } else if (session.length) {
         const users = [...new Set(screensOf(model, command).flatMap(({ usedBy }) => usedBy))].map(oneLine)
         methods.push(
@@ -139,7 +151,7 @@ ${line(4, 'const made = await ', call(`${name}.handle`, given))}
         )
         handler(
           access,
-          `${comment(0, `Whether this person may see the ${spoken(view.name)}. The models don't say, so no one may until this is written.`)}export class ${access} {\n  static handle(_view: ${name}, _viewer: Id): boolean {\n${NOT_WRITTEN(access)}  }\n}`,
+          `${comment(0, `Whether this person may see the ${spoken(view.name)}. ${model.title}'s Domo models don't say, so no one may until you write this.`)}export class ${access} {\n  static handle(_view: ${name}, _viewer: Id): boolean {\n${NOT_WRITTEN(access)}  }\n}`,
           [path('model/values'), path('model/views')],
           [view.logicalId],
         )
@@ -270,7 +282,11 @@ const listedCode = (fields: readonly FieldSpec[]) => fields.map((field) => `\`${
 
 function answerOf(model: Model, command: CommandSpec): string {
   const aggregate = model.find(model.spec.aggregates, command.aggregate)
-  return command.identifiedBy ? `Promise<${model.names(aggregate).decision}>` : `Promise<Outcome<Rejection, ${model.nameOf(model.identityOf(aggregate).type)}>>`
+  const { decision, identity, event } = model.names(aggregate)
+  const type = model.nameOf(model.identityOf(aggregate).type)
+  if (command.identifiedBy) return `Promise<${decision}>`
+  // With more than one way for it to turn out, whoever asked is told which.
+  return `Promise<Outcome<Rejection, ${command.emits.length > 1 ? `{ readonly ${identity}: ${type}; readonly events: readonly ${event}[] }` : type}>>`
 }
 
 /** Each Event that leads to a Command with no person asking. */
@@ -298,13 +314,17 @@ function sameAs(model: Model, expressions: Expressions, field: FieldSpec, source
   return `${model.keyOf(field.type, missing && field.type.kind === 'element' ? `${flat}?` : flat)} === ${model.keyOf(field.type, camel(field.name))}`
 }
 
+/** Where a Command's Field comes from on a screen that issues it. */
+const screenSource = (model: Model, command: CommandSpec, field: FieldSpec): FieldSource | undefined =>
+  field.mappedFrom?.find(({ element }) => screensOf(model, command).some(({ logicalId }) => logicalId === element))
+
 /** What a request may hold: only what a screen gives. */
 function requestOf(model: Model, command: CommandSpec, session: readonly FieldSpec[]): string {
-  const screens = screensOf(model, command)
   const fields = command.fields.filter((field) => !session.includes(field)).flatMap((field) => {
-    const source = field.mappedFrom?.find(({ element }) => screens.some(({ logicalId }) => logicalId === element))
+    const source = screenSource(model, command, field)
     if (!source) return []
-    if ('path' in source) {
+    const some = givable(model, field.type)
+    if ('path' in source && (!some || field.origin?.kind === 'loaded')) {
       if (field.origin?.kind === 'loaded') throw new GenerationError(`${command.name}.${field.name} is loaded, and also taken whole from the screen. Map only the parts that the screen gives.`)
       return [`  readonly ${camel(field.name)}${canBeMissing(field) ? '?' : ''}: ${model.coded(field)}\n`]
     }
@@ -319,8 +339,8 @@ function requestOf(model: Model, command: CommandSpec, session: readonly FieldSp
           return [`readonly ${camel(inner.name)}${canBeMissing(inner) ? '?' : ''}: ${one}`]
         })
         .join('; ')} }`
-    const made = shape(field.type, source.parts.map(({ to }) => to))
-    return [`  readonly ${camel(field.name)}: ${field.holds === 'one' ? made : `readonly ${made}[]`}\n`]
+    const made = shape(field.type, 'path' in source ? some! : source.parts.map(({ to }) => to))
+    return [`  readonly ${camel(field.name)}${canBeMissing(field) ? '?' : ''}: ${field.holds === 'one' ? made : `readonly ${made}[]`}\n`]
   })
   return `/** For ${spoken(command.name)}. */\nexport interface ${pascal(command.name)}Request {\n${fields.join('')}}`
 }

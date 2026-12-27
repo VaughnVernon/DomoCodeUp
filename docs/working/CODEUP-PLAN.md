@@ -38,7 +38,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D19** | Each context names its own fact. Shipping emits **Shipment Dispatched**; Ordering then emits **Order Dispatched**. No two contexts emit an Event of the same name. | 2026-12-25 |
 | **D20** | Money is an amount in cents, in US dollars, with no currency until the future. The models and the Published Language agree. | 2026-12-25 |
 | **D21** | **The domain model recognizes a repeated message,** not the edge of the context. A Value Object in the model's own language knows what has already been done, and a Command for it is ignored: nothing changes and no Event is emitted. In Ordering that is Order Status, which knows the stages reached. There is no deduplication or resequencing in adapters. | 2026-12-25 |
-| **D22** | An Order Line holds a **Product:** SKU, description, and price, from the Catalog Context, as they were when the Order was placed. The browser sends the SKU and quantity only. | 2026-12-25 |
+| **D22** | An Order Line holds a **Product:** SKU, description, and price, from the Catalog Context, as they were when the Order was placed. **The browser sends each line's SKU, quantity, and the price that the shopper saw, which is only compared** (changed 2026-12-27). The official price comes from the Catalog, which answers Ordering's query with a set of Views, one for each SKU: a use of a View that is not for a screen. When any price differs, whether it changed while the shopper waited or was altered in the request, the Order is rejected and says what each price is now (D54). | 2026-12-25 |
 | **D23** | **In an Event Model, another context's Event has its own Thread in its own Subdomain,** just left of the Thread that listens for it. A Message Listener there receives it. The source's Thread may show only the Event, or outline how it comes about. | 2026-12-25 |
 | **D24** | **In an Event Model, a View is shown again just right of each Event that updates it,** in a Thread of its own, named for the View and the stage. It is one View, not several: CodeUp! joins its Threads by the View's `logicalId`, generates one projection, and takes each Thread's scenarios as its tests. This is for clarity, and is not required: one Thread that receives every Event means the same. | 2026-12-26 |
 | **D25** | **No payment is drawn while a line is back-ordered.** Billing authorizes the full amount first (Payment Authorized), which holds it without drawing it; it is captured once the back-ordered lines are ready to ship. Inventory's Back-Order Filled tells Ordering that they are (D43). | 2026-12-26 |
@@ -69,6 +69,9 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D50** | **The specification holds only Threads that are ready,** so the CLI never meets anything unfinished. The others are named, and what was generated for one earlier is kept. | 2026-12-26 |
 | **D51** | **The Domain's ADR Logs and Glossary are written into the codebase** (Vaughn), as Markdown in `docs/adr/` and `docs/glossary/`, so that people and Claude Code know why the code is as it is and what its words mean. The artifact selects them: a linked one is selected to start with, and can be taken out. They are generated files, so a change is made in Domo Modeler. Every decision is there with its status, and only an Accepted one is to be followed. | 2026-12-26 |
 | **D52** | **An Aggregate's Commands and functions can be mixed, but one action is not declared twice** (Vaughn; until experience says otherwise). A function named as a Command that the Aggregate handles, ignoring case, is that Command, and the Command wins: its Fields' sources, scenarios, and Events depend on it. If the parameters agree, being the Command or its Fields in order, the report suggests removing the function. If they disagree, the Thread waits until the user keeps the Command's, changes the Command, or renames the function. A function that changes the Aggregate and has no Command is suggested as one. The editor notes it and never blocks. The generated method takes the Command, so a new Field doesn't change its signature. | 2026-12-26 |
+| **D53** | **A context stays as it was when a Thread generated for it before is no longer ready** (Vaughn). Its files hold several Threads' code together, so one Thread's can't be kept while the others change. The run names the Thread, and the context's other changes wait until it is ready. Refines D50. | 2026-12-26 |
+| **D54** | **An Aggregate can ask a Domain Service while it decides on a Command** (Vaughn). Order calls `OrderPricing.confirmPricing(orderLines)`, which queries the Catalog, and the answer decides between Order Placed and **Order Rejected.** The interface is generated in the `model`; the user writes what it does in `infrastructure/handlers`. A Domain Service is given to the handlers of the Commands in whose Threads it is, and its answer is always waited for. **Order Rejected is an Event,** and the Order is saved at the stage Rejected, so that it is known how often this happens; any other refusal is still only returned (D26). A Command with more than one way to turn out tells whoever asked which Events it led to. The Order asks before Order Placed, so that Inventory and Billing never act on a price that isn't confirmed. | 2026-12-27 |
+| **D55** | **Who may see a View depends on who asks for it** (Vaughn). *A screen shows it, and the Domo models say whose it is:* the check is generated (D41). *A screen shows it, and the Domo models don't say:* the user writes the check in an access handler, and requests fail until then. *No screen shows it:* there is no person to check, so it has neither a way for one to ask nor an access handler. Another context may still query it, as Ordering does the Catalog's product pricing; then what is checked is the calling service. That is generated once queries between contexts are. | 2026-12-27 |
 
 ### How it runs
 
@@ -504,9 +507,10 @@ protected regions or markers inside files. A file the user adds elsewhere isn't 
 | One for each Policy or listener that has to decide whether to act | `model`, `application` | None in Ordering: its listeners always act. In Billing, the Reservation Recorded Listener waits while a line is back-ordered (D44) |
 | One for each Derived Field of a View | `model` | `OrderStatusViewStatusHandler`: the models don't say which stage each Event sets. The rest of the View is generated from its Mapped Froms |
 | One for each function on a Value Object, Entity, or Aggregate (D40) | `model` | `MoneyPlusHandler`, called by the generated `Money.plus` |
-| Making a Command that needs another context's data | `application` | `PlaceOrderRequestHandler` gets each product from the Catalog |
-| Who may see a View, unless D41 says it | `application` | None: the Order Status View's check is generated |
-| Ports that the models don't show, and every port's adapter | `model`, `infrastructure` | `Catalog`. The reference has no adapters, only stand-ins in its tests |
+| Each Domain Service (D54) | `infrastructure` | `OrderPricingHandler` queries the Catalog |
+| Making a Command that needs what no screen gives, where a Field is Loaded | `application` | None in Ordering |
+| Who may see a View that a screen shows, unless D41 says it (D55) | `application` | None: the Order Status View's check is generated |
+| What stands in for a Domain Service in the scenarios' tests | `tests` | `OrderPricingStandIn`: a scenario can't say yet what one answers |
 
 **How a Command is handled:**
 
@@ -576,7 +580,7 @@ edited; the seeding script is out of date):
 | **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line, and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft. For D22, drafts of Product 1.0.0, and of Order Line, Order, and Order Placed 2.0.0 |
 | **Hexagonal,** Ordering Slice | Orders Resource, Orders, Order, Order Repository, PostgreSQL | The reference follows this one (D16) |
 | **ADR Log, Glossary** | Three decisions; every Domain Model term | |
-| **Event Model,** Ordering Event Model | Eighteen Threads: Ordering's six Commands; View Order Status after each of their Events (D24); and six in Inventory, Billing, and Shipping (D23, D44). With Fields, Mapped From, and 31 scenarios with example values. Made 2026-12-25; approved 2026-12-26 | |
+| **Event Model,** Ordering Event Model | Nineteen Threads: Ordering's six Commands, one of them with a second Thread for Order Rejected (D54); View Order Status after each of their Events (D24); and six in Inventory, Billing, and Shipping (D23, D44). With Fields, Mapped From, and 31 scenarios with example values. Made 2026-12-25; approved 2026-12-26 | |
 | **Domain Story,** Ordering Domain Story | Ten sentences, from placing an order to following its status. Made 2026-12-25; to be reviewed | |
 
 **The Threads** (D8):
@@ -619,6 +623,9 @@ a short chain.
 - **For it:** the whole process is in one place, with its timeouts and what undoes a step, such as releasing stock when a payment is
   declined. Partial shipments (D47) would make that worth more.
 - **Against it:** one more context, with state of its own to store, and one more thing that every step depends on.
+- **Pricing could have been its first use** (Vaughn, 2026-12-27): on Order Placed, the Saga sends Check Pricing to the Catalog, takes
+  the answer to Ordering as Confirm Pricing, and Order Confirmed starts the rest, all within a second or two. A Command, unlike a query,
+  also lets the Catalog record something, such as for analytics. The first implementation queries instead (D54).
 - **To keep straight:** only Ordering writes order state (ADR-0002). The Saga knows where the process is, not what the order is.
 
 ### Partial shipments
@@ -723,7 +730,7 @@ Pieces 4, 9, and 10 of the brief were built for it.
 | *Beside it, 1b:* reference points, within a model and then to others | | Not started. No piece yet |
 
 The format is written and checked: a trial assembled Ordering from its live models, with its 6 Commands, 6
-Events, and 31 scenarios, all as the reference has them. The trial found these, for the assembler and the report:
+Events, and 31 scenarios (34 since D54), all as the reference has them. The trial found these, for the assembler and the report:
 
 - **A context has different elements in each model.** The Context Map's Ordering and the Domain Model's Ordering Context share no
   `logicalId`, and an Event Model has only a Subdomain. So the artifact records which box in the Domain Model is which context.
@@ -761,7 +768,7 @@ has one right answer is put back by its Fix.
 | Generating one context in TypeScript, stored state (`src/generator/`) | Built. Its output is the reference's, byte for byte, outside `handlers` |
 | Writing into a project, `codeup.json`, and `verify` (`src/project/`, `src/cli/`) | Built |
 | `check` and `generate` from the command line, with a `dcu_` key | Waits for Domo Modeler's assembler (piece 12) and an endpoint for the CLI. The words of `check` are written |
-| Place Order's prices from the Catalog | Waits for one change to the models: see open question 10 |
+| Domain Services, and Place Order's prices from the Catalog (D22, D54) | Built, from the live models |
 | `dcu_` keys, and the entitlement check | To build in Domo Modeler |
 | Packaging and release | Not started |
 
@@ -770,9 +777,6 @@ scenario that starts from another Aggregate's Event, and a name that generated c
 
 **Settled while building it, for Vaughn to confirm:**
 
-- **A context is left as it was when a Thread generated before is no longer ready** (D50). Its files hold several Threads' code
-  together, so one Thread's can't be kept while the others change. The run says which Thread it is.
-- **A View that no screen ties to a person is shown to no one** until its access handler is written.
 - **Only a Purpose's first paragraph becomes a comment.** A Definition goes to the handler that carries it out, and a `domo` block in a
   Specification is left out, since it repeats the Fields.
 - **`package.json`, `tsconfig.json`, `vitest.config.ts`, and `.gitignore` are the user's:** created when missing. If `package.json` lacks
@@ -886,11 +890,10 @@ before it ships (`PLAN-POLICIES.md` §9.2).
       order is refused.
     - A scenario compares Events only, so it cannot see a change that no Event shows.
     - Settled by D44: Ordering asks nothing of Inventory or Billing; they act on its Events.
-    - What Ordering asks of the Catalog is still only prose, so its port is written by hand. Suggested: the Order Checkout screen's lines
-      hold only `sku` and `quantity`, as D22 says, and the Ordered Line's other Fields say that they are loaded from the Catalog.
-      **The generator now supports a simpler form** (2026-12-26): Place Order's `orderLines` is mapped from the screen's `sku` and
-      `quantity` only, and its origin is Loaded, with the note `Catalog`. ⚠️ **Until the models say so, code generated from them takes
-      prices from the browser,** which D22 rules out. The reference is generated with this one change (`tests/generator/ordering.ts`).
+    - Settled 2026-12-27 by D22 and D54: what Ordering asks of the Catalog is the Domain Service Order Pricing. **Order Rejected has its
+      own Thread,** "Place Order: Rejected", since a cell holds one element. Its three warnings, that nothing maps from its Fields yet, are
+      true: no View shows a rejected Order, and the shopper is told in the answer to Place Order.
+    - A scenario can't say what a Domain Service answers, so the user writes a stand-in for the tests.
     - The rest is in `reference/README.md`, under "What the models do not say yet".
 11. **What `domo-tactical` and `domo-actors` need.** Open:
     - `StoredStateEntity`, now in `reference/`;

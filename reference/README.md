@@ -21,14 +21,15 @@ CodeUp! creates a handler that is missing, and never changes one that is there.
 | `src/ordering/model/` | The Order, its values, Commands, Events, and View |
 | **`src/ordering/model/handlers/`** | **What each Command and function decides, and the View's stage** |
 | `src/ordering/application/` | `Orders`, the way in; and the Message Listeners |
-| **`src/ordering/application/handlers/`** | **How a request becomes Place Order, and the port to the Catalog** |
 | `src/ordering/contracts/` | The Published Language, and the Events that Ordering receives |
 | `src/ordering/infrastructure/` | The repository, the projection's storage, the translation to the Published Language |
+| **`src/ordering/infrastructure/handlers/`** | **Order Pricing, which queries the Catalog** |
 | `src/ordering/ordering.ts` | Wiring |
 | `codeup.json` | What was generated, from which models, so that the next run can tell what changed |
 | `src/stored-state/` | A base class that belongs in `domo-tactical` |
 | `docs/adr/`, `docs/glossary/` | Ordering's decisions and its Glossary (D51) |
-| `tests/ordering/` | One test for each of the Event Model's 31 scenarios, and the boundaries. `ordering.test.ts` is by hand |
+| `tests/ordering/` | One test for each of the Event Model's 34 scenarios, and the boundaries. `ordering.test.ts` is by hand |
+| **`tests/ordering/handlers/`** | **What Order Pricing answers in those tests** |
 
 Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers/RecordReservationHandler.ts` and
 `tests/ordering/record-reservation.test.ts`.
@@ -38,13 +39,16 @@ Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers
 - **A refusal is returned, not thrown.** `domo-actors` treats a throw as a fault: it logs it, suspends the mailbox, and
   restarts the actor. A shopper who cancels too late is not a fault.
 - **An ignored Command succeeds with no Events.**
-- **A handler returns `accepted`, `ignored`, or `refused`,** and does no I/O. It is given a copy of the Order, so it can change
+- **A handler returns `accepted`, `ignored`, or `refused`,** and does no I/O itself. Place Order's
+  asks a Domain Service, Order Pricing, and waits for its answer (D54). It is given a copy of the Order, so it can change
   what is not ReadOnly, and nothing it does counts until the Order is saved.
 - **A structure in the Domain Model is generated as an interface,** or as a class when the model declares functions on it (D40): `Money`,
   `OrderLine`, and `OrderStatus`. The Order's is `OrderState`, since `Order` is what receives its Commands.
 - **Each function has a handler of its own,** such as `OrderStatusReachHandler`, so that one added to the model later never needs a change
   to a file that is the user's.
 - **Stored data has no functions,** so `revive.ts` makes the model's types from it again whenever it is read.
+- **A price from the browser is only compared,** never charged. When one isn't the Catalog's, the Order emits Order Rejected and is saved
+  as Rejected, and `Orders.placeOrder` answers with that Event, so the shopper can be shown each price as it is now (D22, D54).
 - **Ordering asks nothing of Inventory or Billing** (D44). It publishes what happened, and each has a listener that acts on it.
 - **An Optional collection is empty, never missing.** Any other Optional Field may be left out.
 - **An Event's `id` is `eventId` in code,** since `Source` in `domo-tactical` has a method named `id`.
@@ -56,15 +60,16 @@ Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers
   receives the Event builds the types it needs. Only the list of order lines has a type, `OrderedLine`, which is flat too.
 - **The Published Language is translated field by field,** so nothing is published by accident.
 
-## What the models do not say yet
+## What the Domo models do not say yet
 
-The Commands, Events, values, and View match the live models (2026-12-26), and so does where each Field comes from. What the
-models don't say is in `handlers`:
+The Commands, Events, values, and View match the live Domo models (2026-12-27), and so does where each Field comes from. What they
+don't say is in `handlers`:
 
 - **The View's stage after each Event.** `status` is Derived, so `OrderStatusViewStatusHandler` decides it. The rest of the View is
   generated from its Mapped Froms.
-- **The Catalog.** The live models say only in a description that Place Order's products and prices come from there. The reference is
-  generated with one change that says it properly: see open question 10 in the plan. What Ordering asks of the Catalog is still the user's.
+- **How Order Pricing asks the Catalog.** The Domo models say what the Order asks of Order Pricing, not how that reaches the Catalog.
+  `OrderPricingHandler` has the query, the Catalog's View, and its translation into Ordering's Product. What sends it, such as HTTP, is left out.
+- **What Order Pricing answers in each scenario,** which is in `OrderPricingStandIn`.
 
 **Conventions, not guesses.** The generator would do these the same way for any model: `Rejection` and `Decision`, `Result`,
 the Event that supplies every Field a View must have starts that View, method names taken from Commands, a method such as `cancelOrderOnPaymentDeclined` for a Command that another context's Event

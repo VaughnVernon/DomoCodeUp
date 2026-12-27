@@ -34,6 +34,7 @@ export function problemsIn(spec: ContextSpecification): string[] {
   const groups: Record<string, readonly Checked[]> = {
     types: spec.types,
     aggregates: spec.aggregates,
+    services: spec.services,
     commands: spec.commands,
     events: spec.events,
     consumedEvents: spec.consumedEvents,
@@ -104,6 +105,7 @@ export function problemsIn(spec: ContextSpecification): string[] {
     isOneOf(spec.events, command.emits, command.name)
     if (command.identifiedBy) leads(command.fields, [command.identifiedBy], `${command.name}'s identity`)
   }
+  for (const service of spec.services) isOneOf(spec.commands, service.commands, service.name)
   for (const event of spec.events) {
     isOneOf(spec.aggregates, [event.aggregate], event.name)
     if (event.receivedBy.length && !event.contract) problem(`${event.name} is received by another context, and has no contract.`)

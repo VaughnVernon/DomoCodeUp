@@ -16,6 +16,7 @@ import type { OrderEvent } from '../../src/ordering/model/events'
 import type { Order, OrderDecision } from '../../src/ordering/model/Order'
 import type { OrderNumber, OrderState } from '../../src/ordering/model/values'
 import { cancelOrder, orderNumber, placeOrder, recordBackOrderFill, recordDispatch, recordPayment, recordReservation } from './examples'
+import { OrderPricingStandIn } from './handlers/OrderPricingStandIn'
 
 type AnyCommand = PlaceOrder | RecordReservation | RecordBackOrderFill | RecordPayment | RecordDispatch | CancelOrder
 
@@ -40,7 +41,7 @@ beforeEach(() => {
     type: () => 'DocumentStore',
     instantiator: () => ({ instantiate: () => new InMemoryDocumentStore() }),
   })
-  repository = new DocumentOrderRepository(documents)
+  repository = new DocumentOrderRepository(documents, new OrderPricingStandIn())
 })
 
 // Once for the file: a stage that has been closed no longer supervises.

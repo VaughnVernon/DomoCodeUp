@@ -24,7 +24,7 @@ const LIBRARIES: Record<string, readonly string[]> = {
 const TYPES_IN_LIBRARIES = new Set(['ActorProtocol', 'DocumentStore'])
 /** Where a library may be used. Elsewhere, a member of the same name is the model's own. */
 const MAY_USE: Record<string, RegExp> = {
-  'node:crypto': /\/(model\/events|infrastructure\/\w+)$/,
+  'node:crypto': /\/(model\/events|application\/\w+|infrastructure\/\w+)$/,
   'node:fs': /^tests\//,
   'node:path': /^tests\//,
   'domo-actors': /\/infrastructure\/|^tests\//,

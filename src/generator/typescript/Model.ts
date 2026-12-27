@@ -4,6 +4,7 @@ import type {
   CommandSpec,
   ConsumedEventSpec,
   ContextSpecification,
+  DomainServiceSpec,
   EventSpec,
   FieldSpec,
   LogicalId,
@@ -61,7 +62,7 @@ export class Model {
     this.title = spoken(name)
     this.module = kebab(name)
     this.types = new Map(spec.types.map((type) => [type.logicalId, type]))
-    for (const { name } of [spec.types, spec.aggregates, spec.commands, spec.events, spec.consumedEvents, spec.views, spec.automations, spec.policies].flat())
+    for (const { name } of [spec.types, spec.aggregates, spec.services, spec.commands, spec.events, spec.consumedEvents, spec.views, spec.automations, spec.policies].flat())
       if (isReserved(pascal(name))) throw new GenerationError(`${name} is a name that generated code uses already. Rename the element.`)
     const ids = [...new Set(spec.threads.flatMap((thread) => thread.elements))]
     const threads = new Map(ids.map((id) => [id, spec.threads.findIndex((thread) => thread.elements.includes(id))]))
@@ -116,10 +117,21 @@ export class Model {
     return this.commands.filter((command) => command.aggregate === aggregate.logicalId)
   }
 
+  /** The Domain Services that a Command's handler is given, or that all of an Aggregate's are. */
+  servicesOf(of: CommandSpec | AggregateSpec): DomainServiceSpec[] {
+    const commands = 'aggregate' in of ? [of] : this.commandsOf(of)
+    return this.inOrder(this.spec.services).filter((service) => commands.some(({ logicalId }) => service.commands.includes(logicalId)))
+  }
+
   identityOf(aggregate: AggregateSpec): FieldSpec {
     const field = aggregate.fields.find(({ id }) => id === aggregate.identity)
     if (!field) throw new GenerationError(`${aggregate.name} has no Field that identifies it.`)
     return field
+  }
+
+  /** A View that no screen shows is for other code, such as another context's query, so no person asks for it (D55). */
+  isShown(view: ViewSpec): boolean {
+    return this.spec.screens.some(({ shows }) => shows.includes(view.logicalId))
   }
 
   viewIdentity(view: ViewSpec): FieldSpec {

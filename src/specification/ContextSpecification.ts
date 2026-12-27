@@ -30,6 +30,7 @@ export interface ContextSpecification {
   readonly otherContexts: readonly OtherContext[]
   readonly types: readonly TypeSpec[]
   readonly aggregates: readonly AggregateSpec[]
+  readonly services: readonly DomainServiceSpec[]
   readonly commands: readonly CommandSpec[]
   /** What this context emits. */
   readonly events: readonly EventSpec[]
@@ -152,6 +153,13 @@ export interface AggregateSpec extends ElementSpec {
   /** The one Field with the ID Trait. */
   readonly identity: MemberId
   readonly repository?: ElementSpec
+}
+
+/** A Domain Service (D54): what an Aggregate asks while it decides on a Command. It may have to ask another context. */
+export interface DomainServiceSpec extends ElementSpec {
+  readonly functions: readonly FunctionSpec[]
+  /** The Commands in whose Threads it is. */
+  readonly commands: readonly LogicalId[]
 }
 
 export interface CommandSpec extends ElementSpec {

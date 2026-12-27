@@ -13,6 +13,7 @@ import { RecordReservationHandler } from './handlers/RecordReservationHandler'
 import type { Order, OrderDecision, OrderResult } from './Order'
 import { Rejection } from './result'
 import { orderFrom } from './revive'
+import type { OrderPricing } from './services'
 import type { OrderNumber, OrderState } from './values'
 
 /** The Order. As an actor it handles one Command at a time, and a handler decides each one. */
@@ -20,12 +21,13 @@ export class OrderActor extends StoredStateEntity<OrderState> implements Order {
   constructor(
     private readonly orderNumber: OrderNumber,
     store: DocumentStore,
+    private readonly orderPricing: OrderPricing,
   ) {
     super(store, 'Order', orderNumber.value)
   }
 
   async placeOrder(command: PlaceOrder): Promise<OrderDecision> {
-    return this.apply(PlaceOrderHandler.handle(this.state(), this.orderNumber, command))
+    return this.apply(await PlaceOrderHandler.handle(this.state(), this.orderNumber, command, this.orderPricing))
   }
 
   async recordReservation(command: RecordReservation): Promise<OrderDecision> {

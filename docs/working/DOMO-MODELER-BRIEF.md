@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
-Seventeen pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 3, 4, 6, 8, 9, and 10 are built.** Phase 1 has started
-(Vaughn, 2026-12-26), so piece 2 is next, then 12 and 13. Pieces 5, 7, 11, 14, 15, and
-16 are independent, and can be done at any time. Piece 17 is easier after 14.
+Eighteen pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, and 10 are built.** Phase 1 has started
+(Vaughn, 2026-12-26), so piece 12 is next, then 13 and 15 (Vaughn, 2026-12-26). Pieces 5, 7, 11, 14,
+16, and 18 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -33,7 +33,7 @@ Generating code is not part of this.
 **Done when** Order Status can be modeled as `code: Stage` and `stagesReached: Set<Stage>`, saved, copied, exported, and
 read back unchanged, and every existing Field with Array reads as List.
 
-## 2. The CodeUp! artifact (D14, D15, D30)
+## 2. The CodeUp! artifact (D14, D15, D30): built 2026-12-27, 14:41, with additions to come
 
 Read "Where decisions are kept" in the plan: it has the levels, the records, the layout, and the badge.
 
@@ -65,6 +65,22 @@ Read "Where decisions are kept" in the plan: it has the levels, the records, the
 
 **Done when** Ordering's artifact can select its Event Model, Domain Model, and Published Language, and the choices are
 still there after a reload, for another member, and after a selected model is deleted.
+
+**Decided** (Vaughn, 2026-12-27):
+
+- **Nothing is stored until Save.** A new artifact opens with the linked models selected.
+- **When two people save,** the second is refused and can reload, so neither overwrites the other.
+- **An Interchange Context is a Bounded Context,** so it gets a row. A Big Ball of Mud doesn't.
+- **A context removed from the Context Map** keeps its choices until the user removes them.
+- **Java, C#, and event sourced can be chosen now,** though they aren't generated until they are supported.
+- **A selected Published Language has the badge too.**
+- **A context can also differ in its deployment and its language,** not only in its state. Its own language applies only when it is
+  deployed as a service: in a monolith it has the Product's, whatever was chosen. `contextSettings` in
+  `components/codeup/codeup-types.ts` decides, and the assembler must use it. The format needs no change, since each context's
+  specification already has all three.
+
+**Not deployed yet:** the row for an Interchange Context, the Published Language's badge, and the deployment and language overrides
+(tenant migration 0019).
 
 ## 3. Id as a Field type (D34): built 2026-12-26, 11:30
 
@@ -256,13 +272,12 @@ any type they use:
 
 **Since then,** D44 replaced Capture On Reservation with listeners in Billing, so its row below is history.
 
-**One thing to improve: "Could also come from" suggests two that are wrong,** and **Add all** would add them. It should not suggest
-these, or should leave them out of Add all:
+**Corrected 2026-12-26, 20:31: "Could also come from" suggested two that were wrong,** and **Add all** would have added them:
 
 - Order's `buyer` from Cancel Order. That buyer is whoever asks to cancel, not who placed the order.
 - Order Status View's `buyer` from Order Canceled. That is empty when Billing declines, and `buyer` decides who may see the View (D41).
 
-In both, the source is Optional and the Field is not, so a source like that should not be suggested.
+In both, the source is Optional and the Field is not. **Decided:** a source like that is not suggested. It can still be mapped by hand.
 
 A Field can name one source, but some have several. In Ordering's Event Model this leaves seven warnings, "Nothing maps from …
 yet", each for a Field that is in fact used:
@@ -326,6 +341,8 @@ repository first; it is the contract.
 - **Copy `ContextSpecification.ts` and `problems.ts` as they are,** with a note of where they came from. A change starts here.
 - **Joining:** by `logicalId`, then by a confirmed match. A name alone is only a suggestion, for the report. A Field's type typed as
   text that matches exactly one element of the context is that element.
+- **`services`** (added 2026-12-27, D54): each Domain Service in this context's Threads, with its functions from the Domain Model, and
+  as `commands` the Commands in the same Threads. A Domain Service with no functions makes its Threads unready.
 - **A Thread's context** is its Subdomain's, which the Context Map names on each Bounded Context.
 - **Deterministic:** compare by code unit, not by locale. Hash what was read, without positions.
 - **Never a guess** (D29). What can't be worked out makes that Thread unready, with an item that says why.
@@ -412,3 +429,17 @@ EventStorming" in the plan describes. Generalize Event Modeling's `specification
 Reference points come after this, as pieces of their own.
 
 **Done when** Ordering, modeled again in swimlanes, has the same scenarios as its Event Model, and the check finds the same things.
+
+## 18. Functions on a Domain Service (D54)
+
+`canHaveFunctions` in `components/shared/model/element-functions.ts` allows a Value Object, an Entity, and an Aggregate. **Add
+`domainService`.** It declares what an Aggregate can ask of it, and has no Fields, so functions are all that it says.
+
+- Everything else is as piece 9 has it. A function with no return type is allowed: it asks for something to be done.
+- **Ordering's Domain Model already has one,** stored through the API on 2026-12-27: Order Pricing, with
+  `confirmPricing(orderLines: List<RequestedLine>): Set<Product>`. Properties doesn't show it until this is built. Make sure that nothing
+  drops it before then: saving Order Pricing's Properties, Change Type, copying, and syncing.
+- `docs/user/12-domain-model.md` says which elements can have functions.
+
+**Done when** Order Pricing's function shows under Show Behaviors, and is saved, copied, exported, and read back unchanged, following a
+rename of Requested Line or Product.

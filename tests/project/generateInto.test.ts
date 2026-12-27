@@ -109,11 +109,11 @@ describe('When the models change', () => {
     const project = emptyProject()
     generate(project)
     const { removed, notes } = generate(project, (spec) => {
-      const place = named(spec.commands, 'PlaceOrder').fields.find((field: any) => field.name === 'orderLines')
-      delete place.origin
+      const [{ logicalId }] = spec.services.splice(0)
+      for (const thread of spec.threads) thread.elements = thread.elements.filter((id: string) => id !== logicalId)
     })
-    expect(removed).toEqual(['src/ordering/application/requests.ts'])
-    expect(notes).toContain("src/ordering/application/handlers/Catalog.ts is no longer used. It is yours, so it was kept: delete it when you don't need it.")
+    expect(removed).toEqual(['src/ordering/model/services.ts'])
+    expect(notes).toContain("src/ordering/infrastructure/handlers/OrderPricingHandler.ts is no longer used. It is yours, so it was kept: delete it when you don't need it.")
   })
 
   it('keeps a context as it was when one of its Threads is no longer ready', () => {

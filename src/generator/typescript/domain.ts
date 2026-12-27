@@ -194,6 +194,7 @@ ${commands.map((command) => `  ${model.methodOf(command)}(command: ${pascal(comm
       ['commands', 'events', 'result', 'values'],
       ids,
     )
+    const services = model.servicesOf(aggregate)
 
     generated(
       names.actor,
@@ -202,13 +203,14 @@ export class ${names.actor} extends StoredStateEntity<${names.state}> implements
   constructor(
     ${commands.some(({ identifiedBy }) => !identifiedBy) ? 'private readonly ' : ''}${names.identity}: ${model.nameOf(identity.type)},
     store: DocumentStore,
-  ) {
+${services.map(({ name }) => `    private readonly ${camel(name)}: ${pascal(name)},\n`).join('')}  ) {
     super(store, '${names.name}', ${model.keyOf(identity.type, names.identity)})
   }
 ${commands
   .map((command) => {
-    const given = ['this.state()', ...(command.identifiedBy ? [] : [`this.${names.identity}`]), 'command']
-    return `\n  async ${model.methodOf(command)}(command: ${pascal(command.name)}): Promise<${names.decision}> {\n${line(4, 'return this.apply(', call(`${pascal(command.name)}Handler.handle`, given), ')')}\n  }\n`
+    const asks = model.servicesOf(command).map(({ name }) => `this.${camel(name)}`)
+    const given = ['this.state()', ...(command.identifiedBy ? [] : [`this.${names.identity}`]), 'command', ...asks]
+    return `\n  async ${model.methodOf(command)}(command: ${pascal(command.name)}): Promise<${names.decision}> {\n${line(4, `return this.apply(${asks.length ? 'await ' : ''}`, call(`${pascal(command.name)}Handler.handle`, given), ')')}\n  }\n`
   })
   .join('')}
   protected override revive(data: DataOf<${names.state}>): ${names.state} {
@@ -223,7 +225,7 @@ ${commands
     return Outcome.success(result.events)
   }
 }`,
-      ['commands', 'result', 'revive', 'values', names.name, ...commands.map(({ name }) => `handlers/${pascal(name)}Handler`)],
+      ['commands', 'result', 'revive', 'services', 'values', names.name, ...commands.map(({ name }) => `handlers/${pascal(name)}Handler`)],
       ids,
     )
 
@@ -242,16 +244,34 @@ ${makes ? `  ${names.next}(): Promise<${model.nameOf(identity.type)}>\n` : ''}  
       const threads = spec.threads.filter(({ elements }) => elements.includes(command.logicalId))
       const scenarios = threads.flatMap((thread) => thread.scenarios).filter((scenario) => scenario.kind === 'command' && scenario.when.element === command.logicalId)
       const ruled = spec.policies.filter((policy) => policy.kind === 'rule' && policy.commands.includes(command.logicalId))
-      const parameters = [`_${variable}: ${names.state} | undefined`, ...(command.identifiedBy ? [] : [`_${names.identity}: ${model.nameOf(identity.type)}`]), `_command: ${pascal(command.name)}`]
+      const parameters = [`_${variable}: ${names.state} | undefined`, ...(command.identifiedBy ? [] : [`_${names.identity}: ${model.nameOf(identity.type)}`]), `_command: ${pascal(command.name)}`, ...model.servicesOf(command).map((service) => `_${camel(service.name)}: ${pascal(service.name)}`)]
+      const asks = model.servicesOf(command).length > 0
       handler(
         name,
         comment(0, command.definition, rules(command.specification), ...ruled.map((rule) => `Rule: ${oneLine(rule.name)}. ${rule.definition ?? rule.purpose ?? ''}`), scenarios.map((scenario) => told(model, scenario)).join('\n')) +
-          `export class ${name} {\n${line(2, call('static handle', parameters), `: ${names.result} {`)}\n${NOT_WRITTEN(name)}  }\n}`,
-        ['commands', 'values', names.name],
+          `export class ${name} {\n${line(2, call(`static ${asks ? 'async ' : ''}handle`, parameters), `: ${asks ? `Promise<${names.result}>` : names.result} {`)}\n${NOT_WRITTEN(name)}  }\n}`,
+        ['commands', 'services', 'values', names.name],
         [command.logicalId],
       )
     }
   }
+
+  /* services (D54) */
+
+  const services = model.inOrder(spec.services)
+  if (services.length)
+    generated(
+      'services',
+      `/** What the domain asks for while it decides. Each is carried out in \`infrastructure/handlers\`. */\n\n${services
+        .map((service) => {
+          if (!service.functions.length) throw new GenerationError(`${service.name} has no functions, so nothing can be asked of it.`)
+          unique(service.name, service.functions.map((each) => camel(each.name)))
+          return `${comment(0, ...about(service))}export interface ${pascal(service.name)} {\n${service.functions.map((each) => `${comment(2, each.description)}${line(2, asked(model, each))}\n`).join('\n')}}`
+        })
+        .join('\n\n')}`,
+      ['values'],
+      services.map(({ logicalId }) => logicalId),
+    )
 
   /* rules (D48) */
 
@@ -284,6 +304,12 @@ ${makes ? `  ${names.next}(): Promise<${model.nameOf(identity.type)}>\n` : ''}  
     )
 
   return modules
+}
+
+/** A Domain Service's function. What it needs may be in another context, so its answer is always waited for. */
+export function asked(model: Model, each: FunctionSpec, own = ''): Code {
+  const parameters = each.parameters.map((parameter) => `${own}${camel(parameter.name)}: ${model.coded(parameter)}`)
+  return [call(camel(each.name), parameters), `: Promise<${each.returns ? model.coded(each.returns) : 'void'}>`]
 }
 
 export function union(name: string, members: readonly string[]): string {

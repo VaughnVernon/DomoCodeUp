@@ -3,15 +3,14 @@
 import { Actor, type ActorProtocol, stage } from 'domo-actors'
 import type { DocumentStore } from 'domo-tactical'
 import type { DataOf } from '../../stored-state/DataOf'
-import type { OrderEvent } from '../model/events'
 import { orderStatusViewFrom } from '../model/revive'
 import type { OrderNumber } from '../model/values'
-import { type OrderStatusView, orderStatusViewAfter, type OrderStatusViews } from '../model/views'
+import { type OrderStatusView, orderStatusViewAfter, type OrderStatusViewEvent, type OrderStatusViews } from '../model/views'
 
 const TYPE = 'OrderStatusView'
 
 export interface OrderStatusProjection extends ActorProtocol, OrderStatusViews {
-  when(event: OrderEvent): Promise<void>
+  when(event: OrderStatusViewEvent): Promise<void>
 }
 
 /** Keeps the Order Status View. As an actor it applies one Event at a time. */
@@ -27,7 +26,7 @@ export class OrderStatusProjectionActor extends Actor implements OrderStatusProj
     })
   }
 
-  async when(event: OrderEvent): Promise<void> {
+  async when(event: OrderStatusViewEvent): Promise<void> {
     const key = event.orderNumber
     const read = await this.store.read<DataOf<OrderStatusView>>(key, TYPE)
     const next = orderStatusViewAfter(read.state ? orderStatusViewFrom(read.state) : undefined, event)

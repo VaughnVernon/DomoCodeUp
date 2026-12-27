@@ -2,7 +2,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { DomainEvent } from 'domo-tactical'
-import type { Id, OrderedLine, Timestamp } from './values'
+import type { Id, OrderedLine, PriceDifference, Timestamp } from './values'
 
 /** The Published Language's namespace for what Ordering emits. */
 export const NAMESPACE = 'HarborlineGoods.Orders'
@@ -32,6 +32,20 @@ export class OrderPlaced extends OrderingEvent {
     readonly orderLines: readonly OrderedLine[],
     /** The sum of each line's product price times its quantity. */
     readonly totalInCents: number,
+  ) {
+    super()
+  }
+}
+
+/** Announces that an Order was not accepted, because a price was not the Catalog's. */
+export class OrderRejected extends OrderingEvent {
+  readonly type = 'OrderRejected'
+
+  constructor(
+    readonly orderNumber: string,
+    readonly buyerId: Id,
+    /** Each product whose price has changed, with both prices. */
+    readonly priceDifferences: readonly PriceDifference[],
   ) {
     super()
   }
@@ -113,6 +127,7 @@ export class OrderCanceled extends OrderingEvent {
 
 export type OrderEvent =
   | OrderPlaced
+  | OrderRejected
   | ReservationRecorded
   | BackOrderFillRecorded
   | PaymentRecorded

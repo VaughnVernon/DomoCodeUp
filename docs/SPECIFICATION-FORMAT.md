@@ -7,7 +7,7 @@
 | [`src/specification/ContextSpecification.ts`](../src/specification/ContextSpecification.ts) | The format, as types. Domo Modeler keeps a copy; this one is changed first |
 | [`src/specification/problems.ts`](../src/specification/problems.ts) | What types can't say: every reference leads somewhere, and every example value is one its Field can hold |
 | [`samples/ordering.documents.json`](../samples/ordering.documents.json) | Ordering's decisions and Glossary, as documents |
-| [`samples/ordering.specification.json`](../samples/ordering.specification.json) | Harborline's Ordering, assembled by a trial from its live models on 2026-12-26 |
+| [`samples/ordering.specification.json`](../samples/ordering.specification.json) | Harborline's Ordering, assembled by a trial from its live models on 2026-12-27 |
 
 The sample is made-up data from the documentation's own models. A customer's specification is never written to disk (D10).
 
@@ -29,6 +29,7 @@ The sample is made-up data from the documentation's own models. A customer's spe
 | `context`, `otherContexts` | The Context Map |
 | `settings` | The Product's defaults and what the context's record changes (D14) |
 | `types`, `aggregates` | The Domain Model |
+| `services` | The Domain Model has their functions, and the model with the Threads says which Commands they serve |
 | `commands`, `events`, `consumedEvents`, `views`, `screens`, `automations`, `policies` | The model with the Threads, joined to the Domain Model by `logicalId` |
 | `contracts` | The Published Language |
 | `threads` | The model with the Threads. `modelId` says which |
@@ -43,6 +44,10 @@ together. Its origin and its sources are from the model with the Threads. If the
   `mappedFrom`, since how Inventory fills in Stock Reserved is Inventory's own business.
 - **`identifiedBy`** is the Command's Field that has the type of the Aggregate's identity. Without one, the Command makes a new
   Aggregate, as Place Order does.
+- **`services`** are Domain Services that an Aggregate asks while it decides (D54). `commands` are those in whose Threads the service is
+  drawn, so only their handlers are given it.
+- **An identity with the origin Generated, inside a type that a screen sends,** such as Requested Line's `lineId`, is made by this
+  context. The CLI never takes it from a request.
 - **`receivedBy`** is each other context with a listener for the Event. Such an Event must have a contract. Any other may have one.
 - **A contract's version** is the newest that isn't Deprecated, a Draft included (D49). Its `status` says which, so that the generated
   contract's comment and the end of a run can remind the team to publish.

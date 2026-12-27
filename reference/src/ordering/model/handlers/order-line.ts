@@ -1,10 +1,9 @@
 // Yours. CodeUp! created this file once, and never changes it.
 
-import { Money, OrderLine, type OrderedLine } from '../values'
+import { OrderLine, type OrderedLine, type Product, type RequestedLine } from '../values'
 
-/** The line that Place Order asks for. Nothing is back-ordered until Inventory says so. */
-export const asked = ({ lineId, sku, description, priceInCents, quantity }: OrderedLine): OrderLine =>
-  new OrderLine(lineId, { sku, description, price: new Money(priceInCents) }, quantity)
+/** The line that Place Order asks for, at the Catalog's price. Nothing is back-ordered until Inventory says so. */
+export const asked = ({ lineId, quantity }: RequestedLine, product: Product): OrderLine => new OrderLine(lineId, product, quantity)
 
 /** The line as an Event carries it. */
 export const ordered = ({ id, product: { sku, description, price }, quantity }: OrderLine): OrderedLine => ({

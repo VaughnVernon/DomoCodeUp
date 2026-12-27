@@ -14,7 +14,7 @@ import type {
 } from '../../specification/ContextSpecification'
 import { GenerationError } from '../GeneratedFile'
 import { type Model, canBeMissing, envelopeOf, isOptional } from './Model'
-import { isDefined, unique } from './domain'
+import { NOT_WRITTEN, asked, isDefined, unique } from './domain'
 import { Expressions, inOrder } from './expressions'
 import { array, call, entry, line, object, oneLine, quoted, type Code } from './layout'
 import type { Module } from './modules'
@@ -26,7 +26,7 @@ type ViewScenario = Extract<ScenarioSpec, { kind: 'view' }>
 type Values = { readonly [fieldId: MemberId]: Json }
 
 /** The scenarios as tests, and the check that the layers and the contexts keep to themselves. */
-export function tests(model: Model, headers: { test: string }): Module[] {
+export function tests(model: Model, headers: { test: string; user: string }): Module[] {
   const { spec } = model
   const source = (name: string) => `src/${model.module}/${name}`
   const path = (name: string) => `tests/${model.module}/${name}`
@@ -179,6 +179,22 @@ export function tests(model: Model, headers: { test: string }): Module[] {
     body: [`// The example values of the Event Model.\n${constants.join('\n')}`, [...messages.values()].map(({ name, code }) => line(0, `export const ${name} = `, code())).join('\n')].filter(Boolean).join('\n\n'),
   })
 
+  /* What stands in for each Domain Service: only whoever knows the examples can say what it answers */
+
+  for (const service of spec.services) {
+    const name = `${pascal(service.name)}StandIn`
+    if (!commandScenarios.some(({ when }) => service.commands.includes(when.element))) continue
+    modules.push({
+      path: path(`handlers/${name}`),
+      header: headers.user,
+      owner: 'user',
+      uses: ['model/services', 'model/values'].map(source),
+      elements: [service.logicalId],
+      body: `/** What ${spoken(service.name)} answers in the tests. The Event Model's scenarios don't say, so give the answers that they need. */
+export class ${name} implements ${pascal(service.name)} {\n${service.functions.map((each) => `${line(2, 'async ', asked(model, each, '_'), ' {')}\n${NOT_WRITTEN(name)}  }\n`).join('\n')}}`,
+    })
+  }
+
   /* A file of steps for each Aggregate */
 
   for (const aggregate of spec.aggregates) {
@@ -292,7 +308,13 @@ describe(${quoted(spoken(pascal(names.query)))}, () => {\n${parts.join('\n\n')}\
 
 /** Whether `given('Event')` finds this Command by itself: it is the first that leads to the Event. */
 const usualLeads = (model: Model, command: CommandSpec, event: EventSpec): boolean => leader(model, event) === command
-const leader = (model: Model, event: EventSpec): CommandSpec | undefined => model.commands.find(({ emits }) => emits.includes(event.logicalId))
+const leader = (model: Model, event: EventSpec): CommandSpec | undefined =>
+  model.commands.find((command) => {
+    if (!command.emits.includes(event.logicalId)) return false
+    // Of the ways a Command can turn out, its usual example leads to the first that a scenario shows.
+    const shown = model.spec.threads.flatMap((thread) => thread.scenarios).flatMap((scenario) => (scenario.kind === 'command' && scenario.when.element === command.logicalId && scenario.then.outcome === 'events' ? [scenario.then.events] : []))[0]
+    return command.emits.length === 1 || !shown || shown.some(({ element }) => element === event.logicalId)
+  })
 
 /** The identity that the scenarios use: a Command's, or what an Event says of it. */
 function identityExample(model: Model, aggregate: AggregateSpec, scenarios: readonly CommandScenario[]): Json | undefined {
@@ -337,6 +359,7 @@ function steps(
   })
   unique(`The steps of ${aggregate.name}`, events.map(({ event }) => pascal(event.name)))
   const type = model.nameOf(model.identityOf(aggregate).type)
+  const standIns = model.servicesOf(aggregate).map((service) => `${pascal(service.name)}StandIn`)
   const about = commands.map((command) => ({ command, field: command.identifiedBy && model.sourced(command.fields.find(({ id }) => id === command.identifiedBy)!, 'command') }))
   const fields = [...new Set(about.map(({ field }) => field).filter(isDefined))]
   const makers = about.filter(({ field }) => !field).map(({ command }) => pascal(command.name))
@@ -357,7 +380,7 @@ function steps(
   return {
     path: path(`${kebab(aggregate.name)}-steps`),
     header: headers.test,
-    uses: [path('examples'), ...['model/commands', 'model/events', `model/${names.name}`, 'model/values', `infrastructure/${names.stored}`].map(source)],
+    uses: [path('examples'), ...standIns.map((name) => path(`handlers/${name}`)), ...['model/commands', 'model/events', `model/${names.name}`, 'model/values', `infrastructure/${names.stored}`].map(source)],
     elements: [aggregate.logicalId],
     body: `${line(0, `type AnyCommand = ${members.join(' | ')}`)}
 ${typeof identity === 'string' ? '' : `\n${line(0, `const made: ${type} = `, identity)}\n`}
@@ -376,7 +399,7 @@ beforeEach(() => {
     type: () => 'DocumentStore',
     instantiator: () => ({ instantiate: () => new InMemoryDocumentStore() }),
   })
-  repository = new ${names.stored}(documents)
+${line(2, 'repository = ', call(`new ${names.stored}`, ['documents', ...standIns.map((name) => `new ${name}()`)]))}
 })
 
 // Once for the file: a stage that has been closed no longer supervises.

@@ -11,6 +11,7 @@ export class CancelOrderHandler {
     if (!order) return refused('There is no such order.')
     // First, and in the same words as for no order at all, so that nobody learns of an order that is not theirs.
     if (buyer && buyer.id !== order.buyer.id) return refused('There is no such order.')
+    if (order.status.hasReached('Rejected')) return refused('The order was rejected.')
     if (order.status.hasReached('Canceled')) return ignored()
     if (order.status.hasReached('Dispatched')) return refused('The order is already dispatched.')
 

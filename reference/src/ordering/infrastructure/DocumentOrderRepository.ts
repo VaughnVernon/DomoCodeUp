@@ -6,6 +6,7 @@ import type { DocumentStore } from 'domo-tactical'
 import type { Order } from '../model/Order'
 import { OrderActor } from '../model/OrderActor'
 import type { OrderRepository } from '../model/OrderRepository'
+import type { OrderPricing } from '../model/services'
 import type { OrderNumber } from '../model/values'
 
 /** Orders in a document store: in memory for the tests, PostgreSQL otherwise. */
@@ -13,7 +14,7 @@ export class DocumentOrderRepository implements OrderRepository {
   // One actor for each Order in this process, so that its Commands queue behind one another.
   private readonly active = new Map<string, Order>()
 
-  constructor(private readonly store: DocumentStore) {}
+  constructor(private readonly store: DocumentStore, private readonly orderPricing: OrderPricing) {}
 
   async nextOrderNumber(): Promise<OrderNumber> {
     return { value: randomUUID() }
@@ -24,7 +25,7 @@ export class DocumentOrderRepository implements OrderRepository {
     if (known) return known
     const order = stage().actorFor<Order>({
       type: () => 'Order',
-      instantiator: () => ({ instantiate: () => new OrderActor(orderNumber, this.store) }),
+      instantiator: () => ({ instantiate: () => new OrderActor(orderNumber, this.store, this.orderPricing) }),
     })
     this.active.set(orderNumber.value, order)
     return order

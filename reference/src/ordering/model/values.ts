@@ -60,7 +60,7 @@ export interface OrderNumber {
 /** The one place an order's stage is named. */
 export class OrderStatus {
   constructor(
-    /** Placed, Reserved, Captured, Dispatched, or Canceled. */
+    /** Placed, Rejected, Reserved, Captured, Dispatched, or Canceled. */
     readonly code: Stage,
     /** Every stage reached so far. A Command for one already here is ignored: nothing changes and no Event is emitted. */
     readonly stagesReached: readonly Stage[],
@@ -77,7 +77,7 @@ export class OrderStatus {
   }
 }
 
-/** An Order Line as Place Order and Order Placed carry it. */
+/** An Order Line as Order Placed carries it. */
 export interface OrderedLine {
   readonly lineId: Id
   readonly sku: string
@@ -85,6 +85,15 @@ export interface OrderedLine {
   /** US dollars, until a currency is added. */
   readonly priceInCents: number
   readonly quantity: number
+}
+
+/** A product whose price is not the one that the shopper saw. */
+export interface PriceDifference {
+  readonly sku: string
+  /** What the shopper saw. */
+  readonly assumedPriceInCents: number
+  /** What the Catalog says. */
+  readonly officialPriceInCents: number
 }
 
 /** What the Catalog said about a product when the Order was placed. */
@@ -97,8 +106,18 @@ export interface Product {
   readonly price: Money
 }
 
+/** An Order Line as the shopper asks for it. */
+export interface RequestedLine {
+  /** Made by Ordering. Never taken from the browser. */
+  readonly lineId: Id
+  readonly sku: string
+  readonly quantity: number
+  /** The price that the shopper saw. Only compared with the Catalog's, never charged. */
+  readonly assumedPriceInCents: number
+}
+
 /** One step in an Order's life. */
-export type Stage = 'Placed' | 'Reserved' | 'Captured' | 'Dispatched' | 'Canceled'
+export type Stage = 'Placed' | 'Rejected' | 'Reserved' | 'Captured' | 'Dispatched' | 'Canceled'
 
 /** The consistency boundary for a purchase, and the only thing that may change order state. */
 export interface OrderState {
@@ -106,6 +125,7 @@ export interface OrderState {
   readonly buyer: Buyer
   /** The only Field that can change. */
   status: OrderStatus
+  /** Each line asked for, with its Product as Order Pricing answers. */
   readonly orderLines: readonly OrderLine[]
   /** The sum of each line's product price times its quantity. */
   readonly total: Money

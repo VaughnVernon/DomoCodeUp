@@ -3,10 +3,12 @@ import { InMemoryDocumentStore, type DocumentStore } from 'domo-tactical'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CancelOrder } from '../../src/ordering/model/commands'
 import type { PublishedEvent } from '../../src/ordering/contracts/published-language'
-import { Money, type OrderNumber, type OrderState } from '../../src/ordering/model/values'
+import type { OrderNumber, OrderState } from '../../src/ordering/model/values'
 import { ordering } from '../../src/ordering/ordering'
 import { DocumentOrderRepository } from '../../src/ordering/infrastructure/DocumentOrderRepository'
-import { buyer, orderLines } from './examples'
+import { type Catalog, OrderPricingHandler } from '../../src/ordering/infrastructure/handlers/OrderPricingHandler'
+import { buyer } from './examples'
+import { OrderPricingStandIn } from './handlers/OrderPricingStandIn'
 
 /** Ordering as a whole, with stand-ins for the other contexts. */
 describe('Ordering', () => {
@@ -14,6 +16,7 @@ describe('Ordering', () => {
   let published: PublishedEvent[]
   const publish = vi.fn(async (event: PublishedEvent) => void published.push(event))
   const undelivered = vi.fn()
+  const getProductsPricing = vi.fn<Catalog['getProductsPricing']>()
   let context: ReturnType<typeof ordering>
 
   beforeEach(() => {
@@ -23,11 +26,15 @@ describe('Ordering', () => {
       type: () => 'DocumentStore',
       instantiator: () => ({ instantiate: () => new InMemoryDocumentStore() }),
     })
-    const products = orderLines.map(({ sku, description, priceInCents }) => ({ sku, description, price: new Money(priceInCents) }))
+    const views = [
+      { sku: 'book-iddd', description: 'Implementing Domain-Driven Design', priceInCents: 3999 },
+      { sku: 'tote-bag', description: 'Harborline tote bag', priceInCents: 414 },
+    ]
+    getProductsPricing.mockImplementation(async (skus) => views.filter(({ sku }) => skus.includes(sku)))
     context = ordering({
       store,
       undelivered,
-      catalog: { productOf: async (sku) => products.find((product) => product.sku === sku) },
+      orderPricing: new OrderPricingHandler({ getProductsPricing }),
       publisher: { publish },
     })
   })
@@ -36,14 +43,14 @@ describe('Ordering', () => {
 
   const request = {
     orderLines: [
-      { sku: 'book-iddd', quantity: 1 },
-      { sku: 'tote-bag', quantity: 2 },
+      { sku: 'book-iddd', quantity: 1, assumedPriceInCents: 3999 },
+      { sku: 'tote-bag', quantity: 2, assumedPriceInCents: 414 },
     ],
   }
   const place = async (): Promise<OrderNumber> => {
     const placed = await context.orders.placeOrder(buyer, request)
     if (placed.isFailure()) throw new Error(placed.error.reason)
-    return placed.value
+    return placed.value.orderNumber
   }
 
   /** What the published Events say is still back-ordered, in turn. */
@@ -126,14 +133,55 @@ describe('Ordering', () => {
     expect(refused.isFailure() && refused.error.reason).toBe('There is no such order.')
   })
 
+  it('asks the Catalog once, for each product once', async () => {
+    const [book] = request.orderLines
+    await context.orders.placeOrder(buyer, { orderLines: [book!, ...request.orderLines] })
+    expect(getProductsPricing.mock.calls).toEqual([[['book-iddd', 'tote-bag']]])
+  })
+
+  it.each([
+    ['has changed since the shopper saw it', 4499],
+    ['was altered in the request', 1],
+  ])('rejects an order when a price %s, and says what it is now', async (_why, assumedPriceInCents) => {
+    const [book, toteBag] = request.orderLines
+    const placed = await context.orders.placeOrder(buyer, { orderLines: [{ ...book!, assumedPriceInCents }, toteBag!] })
+
+    if (placed.isFailure()) throw new Error(placed.error.reason)
+    const { orderNumber, events } = placed.value
+    expect(events).toMatchObject([
+      { type: 'OrderRejected', priceDifferences: [{ sku: 'book-iddd', assumedPriceInCents, officialPriceInCents: 3999 }] },
+    ])
+    expect((await store.read<OrderState>(orderNumber.value, 'Order')).state).toMatchObject({ status: { code: 'Rejected' } })
+    // Nobody else hears of it, and there is no status to follow.
+    expect(published).toEqual([])
+    expect(undelivered).not.toHaveBeenCalled()
+    expect(await context.orders.viewOrderStatus(buyer, orderNumber)).toBeUndefined()
+  })
+
+  it('takes a price from nowhere but the Catalog', async () => {
+    const orderLines = request.orderLines.map((line) => ({ ...line, lineId: 'mine', description: 'x', priceInCents: 1 }))
+    await context.orders.placeOrder(buyer, { orderLines })
+    const [placed] = published
+    expect(placed).toMatchObject({ type: 'OrderPlaced', totalInCents: 4827, orderLines: [{ priceInCents: 3999 }, { priceInCents: 414 }] })
+    expect(JSON.stringify(placed)).not.toContain('mine')
+  })
+
+  it('places nothing while the Catalog is down, and can be asked again', async () => {
+    getProductsPricing.mockRejectedValueOnce(new Error('The Catalog is down'))
+    await expect(context.orders.placeOrder(buyer, request)).rejects.toThrow('The Catalog is down')
+    expect(published).toEqual([])
+    await place()
+    expect(published).toHaveLength(1)
+  })
+
   it('refuses a product the Catalog does not have', async () => {
-    const placed = await context.orders.placeOrder(buyer, { ...request, orderLines: [{ sku: 'nope', quantity: 1 }] })
-    expect(placed.isFailure()).toBe(true)
+    const placed = await context.orders.placeOrder(buyer, { ...request, orderLines: [{ sku: 'nope', quantity: 1, assumedPriceInCents: 1 }] })
+    expect(placed.isFailure() && placed.error.reason).toBe('The Catalog does not have that product.')
     expect(published).toEqual([])
   })
 
   it.each([0, -1, 1.5, Number.NaN])('refuses a quantity of %s', async (quantity) => {
-    const lines = [...request.orderLines, { sku: 'tote-bag', quantity }]
+    const lines = [...request.orderLines, { sku: 'tote-bag', quantity, assumedPriceInCents: 414 }]
     const placed = await context.orders.placeOrder(buyer, { ...request, orderLines: lines })
     expect(placed.isFailure() && placed.error.reason).toBe('A quantity is a whole number of at least one.')
     expect(published).toEqual([])
@@ -154,15 +202,15 @@ describe('Ordering', () => {
 
   it('restores an Order from its stored state', async () => {
     const orderNumber = await place()
-    const elsewhere = await new DocumentOrderRepository(store).orderOf(orderNumber)
+    const elsewhere = await new DocumentOrderRepository(store, new OrderPricingStandIn()).orderOf(orderNumber)
     const canceled = await elsewhere.cancelOrder(new CancelOrder(orderNumber, buyer, 'x'))
     expect(canceled.isSuccess() && canceled.value).toHaveLength(1)
   })
 
   it('will not save over a newer state, and then judges by it', async () => {
     const orderNumber = await place()
-    const here = await new DocumentOrderRepository(store).orderOf(orderNumber)
-    const there = await new DocumentOrderRepository(store).orderOf(orderNumber)
+    const here = await new DocumentOrderRepository(store, new OrderPricingStandIn()).orderOf(orderNumber)
+    const there = await new DocumentOrderRepository(store, new OrderPricingStandIn()).orderOf(orderNumber)
     const cancel = new CancelOrder(orderNumber, buyer, 'x')
     // Both load the placed Order; `there` is made to load first by an answer that changes nothing.
     await here.placeOrder({ orderLines: [] } as never)
@@ -181,7 +229,7 @@ describe('Ordering', () => {
       get: (target, name) =>
         name === 'write' && down ? () => Promise.reject(new Error('The store is down')) : Reflect.get(target, name).bind(target),
     })
-    const order = await new DocumentOrderRepository(failing).orderOf(orderNumber)
+    const order = await new DocumentOrderRepository(failing, new OrderPricingStandIn()).orderOf(orderNumber)
     const cancel = new CancelOrder(orderNumber, buyer, 'x')
 
     await expect(order.cancelOrder(cancel)).rejects.toThrow('The store is down')

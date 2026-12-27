@@ -25,7 +25,11 @@ export const rootOf = (name: string, fields: readonly FieldSpec[], member: (fiel
 
 /** The code for Mapped From: where a value comes from, whole or piece by piece (D35, D42). */
 export class Expressions {
-  constructor(private readonly model: Model) {}
+  /** With `making`, an identity inside a structure that its source leaves out is made, where the Domo model says that it is generated. */
+  constructor(
+    private readonly model: Model,
+    private readonly making = false,
+  ) {}
 
   /** The value that `field` takes from `source`. */
   mapped(field: Pick<FieldSpec, 'name' | 'type' | 'holds' | 'traits'>, source: FieldSource, root: Root): Value {
@@ -104,7 +108,7 @@ export class Expressions {
   structure(type: TypeRef, valueOf: (field: FieldSpec) => Value | undefined): Code {
     const made = this.model.typeOf(type)
     const values = this.model.fieldsOf(type).map((field) => {
-      const value = valueOf(field)
+      const value = valueOf(field) ?? (this.making && isMade(field) ? { code: 'randomUUID()', missing: false } : undefined)
       if (!value && !isOptional(field) && field.defaultValue === undefined)
         throw new GenerationError(`Nothing gives ${made!.name} its ${field.name}. Map it, or make it Optional.`)
       return { field, value }
@@ -141,6 +145,17 @@ export class Expressions {
     if (coded === 'boolean') return false
     return coded === 'Timestamp' ? '2026-01-01T00:00:00.000Z' : `${field.name}-1`
   }
+}
+
+/** An identity that this context makes, so nothing outside may say what it is. */
+const isMade = ({ type, holds, origin }: FieldSpec): boolean => origin?.kind === 'generated' && holds === 'one' && type.kind === 'primitive' && ['Id', 'string'].includes(type.name)
+
+/** The paths inside a type that something outside may fill in, when that is not all of it; undefined when it is. */
+export function givable(model: Model, type: TypeRef, inside: readonly TypeRef[] = []): FieldPath[] | undefined {
+  if (inside.some((each) => JSON.stringify(each) === JSON.stringify(type))) return undefined
+  const fields = model.fieldsOf(type).map((field) => ({ field, own: isMade(field) ? [] : givable(model, field.type, [...inside, type]) }))
+  if (fields.every(({ own }) => own === undefined)) return undefined
+  return fields.flatMap(({ field, own }) => (own ? own.map((path) => [field.id, ...path]) : [[field.id]]))
 }
 
 /** `name: value`, or nothing when the value turns out to be missing. */

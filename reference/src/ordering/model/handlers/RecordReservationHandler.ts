@@ -9,6 +9,7 @@ import type { OrderState } from '../values'
 export class RecordReservationHandler {
   static handle(order: OrderState | undefined, { reservationId, backOrderedLines }: RecordReservation): OrderResult {
     if (!order) return refused('There is no such order.')
+    if (order.status.hasReached('Rejected')) return refused('The order was rejected.')
     if (order.status.hasReached('Reserved')) return ignored()
     if (order.status.hasReached('Canceled')) return refused('The order is canceled.')
 

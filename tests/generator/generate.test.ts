@@ -7,7 +7,7 @@ import type { ContextSpecification } from '../../src/specification/ContextSpecif
 import { generateInto } from '../../src/project/generateInto'
 import { emptyProject, withDependencies } from '../project/projects'
 import { lending } from './lending'
-import { asModeled, documents, ordering } from './ordering'
+import { documents, ordering } from './ordering'
 
 const file = (files: readonly { path: string; content: string }[], path: string) => files.find((each) => each.path === path)?.content ?? ''
 /** A specification with something changed that its types would not allow. */
@@ -30,7 +30,7 @@ function errorsIn(directory: string): string[] {
 describe('Ordering', () => {
   it('is generated as the reference has it, except for what is in `handlers`', () => {
     const files = [...generateContext(ordering()), ...generateDocuments(documents())].filter(({ owner }) => owner === 'codeup')
-    expect(files).toHaveLength(36)
+    expect(files).toHaveLength(38)
     for (const { path, content } of files) expect(content, path).toBe(readFileSync(join('reference', path), 'utf8'))
   })
 
@@ -46,15 +46,16 @@ describe('Ordering', () => {
     expect(errorsIn(project)).toEqual([])
   })
 
-  it('takes prices from the screen as the models have it now, until question 10 is settled', () => {
-    const files = generateContext(asModeled())
-    expect(file(files, 'src/ordering/application/Orders.ts')).toContain('async placeOrder(buyer: Buyer, orderLines: readonly OrderedLine[])')
-    expect(files.some(({ path }) => path.endsWith('Catalog.ts'))).toBe(false)
+  it('takes from the browser only what a screen gives, and never an identity that this context makes', () => {
+    const files = generateContext(ordering())
+    expect(file(files, 'src/ordering/application/requests.ts')).not.toContain('lineId')
+    expect(file(files, 'src/ordering/application/Orders.ts')).toContain('lineId: randomUUID(),')
   })
 
-  it('takes only what the screen gives of a Field that is loaded', () => {
-    const requests = file(generateContext(ordering()), 'src/ordering/application/requests.ts')
-    expect(requests).toContain('readonly orderLines: readonly { readonly sku: string; readonly quantity: number }[]')
+  it('gives a Domain Service to the Command that asks it, and to no other', () => {
+    const actor = file(generateContext(ordering()), 'src/ordering/model/OrderActor.ts')
+    expect(actor.match(/this\.orderPricing/g)).toHaveLength(1)
+    expect(actor).toContain('this.apply(await PlaceOrderHandler.handle(this.state(), this.orderNumber, command, this.orderPricing))')
   })
 })
 
@@ -88,7 +89,26 @@ describe('A context with what Ordering does not have', () => {
     expect(handler).toContain('Rule: No Reference Books. They stay in the library.')
   })
 
-  it('shows a View to no one until someone says who may see it', () => {
+  it('takes only what the screen gives of a Field that is loaded', () => {
+    expect(at('application/requests.ts')).toContain('readonly terms: { readonly period: { readonly days: number } }')
+  })
+
+  it("has a place to write what a Domain Service does, and what stands in for it in the tests", () => {
+    expect(at('model/services.ts')).toContain('mayBorrow(on: Timestamp): Promise<boolean>')
+    expect(at('infrastructure/handlers/MemberStandingHandler.ts')).toContain('async remember(): Promise<void> {')
+    expect(at('model/handlers/LendCopyHandler.ts')).toContain('static async handle(')
+    expect(at('model/handlers/MarkOnLoanHandler.ts')).not.toContain('async')
+  })
+
+  it('has no way for a person to ask for a View that no screen shows', () => {
+    const files = generateContext(changed(lending(), (spec) => (spec.screens = spec.screens.map((screen: any) => ({ ...screen, shows: [] })))))
+    expect(files.some(({ path }) => path.endsWith('AccessHandler.ts'))).toBe(false)
+    expect(file(files, 'src/book-lending/application/Copies.ts')).not.toContain('viewOf')
+    // It is still kept up to date.
+    expect(file(files, 'src/book-lending/book-lending.ts')).toContain('shelfs.when(event)')
+  })
+
+  it('leaves it to the user who may see a View that a screen shows, when the Domo models do not say', () => {
     expect(at('application/Copies.ts')).toContain('return view && ShelfAccessHandler.handle(view, viewer) ? view : undefined')
     expect(at('application/handlers/ShelfAccessHandler.ts')).toContain('throw new Error(')
   })

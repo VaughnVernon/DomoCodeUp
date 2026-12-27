@@ -4,5 +4,5 @@
 
 /** For Place Order. */
 export interface PlaceOrderRequest {
-  readonly orderLines: readonly { readonly sku: string; readonly quantity: number }[]
+  readonly orderLines: readonly { readonly sku: string; readonly quantity: number; readonly assumedPriceInCents: number }[]
 }

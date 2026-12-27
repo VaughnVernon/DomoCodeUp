@@ -16,13 +16,13 @@ import {
   PaymentRecorded,
   ReservationRecorded,
 } from '../../src/ordering/model/events'
-import type { OrderedLine } from '../../src/ordering/model/values'
+import type { RequestedLine } from '../../src/ordering/model/values'
 
 // The example values of the Event Model.
 export const buyer = { id: 'buyer-1' }
-export const orderLines: readonly OrderedLine[] = [
-  { lineId: 'line-1', sku: 'book-iddd', description: 'Implementing Domain-Driven Design', priceInCents: 3999, quantity: 1 },
-  { lineId: 'line-2', sku: 'tote-bag', description: 'Harborline tote bag', priceInCents: 414, quantity: 2 },
+export const orderLines: readonly RequestedLine[] = [
+  { lineId: 'line-1', sku: 'book-iddd', quantity: 1, assumedPriceInCents: 3999 },
+  { lineId: 'line-2', sku: 'tote-bag', quantity: 2, assumedPriceInCents: 414 },
 ]
 export const orderNumber = { value: 'HQ799-3714-5580' }
 
@@ -32,7 +32,15 @@ export const recordBackOrderFill = new RecordBackOrderFill(orderNumber, ['line-2
 export const recordPayment = new RecordPayment(orderNumber, 'payment-1')
 export const recordDispatch = new RecordDispatch(orderNumber, 'shipment-1')
 export const cancelOrder = new CancelOrder(orderNumber, buyer, 'Changed my mind')
-export const orderPlaced = new OrderPlaced('HQ799-3714-5580', 'buyer-1', orderLines, 4827)
+export const orderPlaced = new OrderPlaced(
+  'HQ799-3714-5580',
+  'buyer-1',
+  [
+    { lineId: 'line-1', sku: 'book-iddd', description: 'Implementing Domain-Driven Design', priceInCents: 3999, quantity: 1 },
+    { lineId: 'line-2', sku: 'tote-bag', description: 'Harborline tote bag', priceInCents: 414, quantity: 2 },
+  ],
+  4827,
+)
 export const reservationRecorded = new ReservationRecorded('HQ799-3714-5580', 'reservation-1')
 export const backOrderFillRecorded = new BackOrderFillRecorded('HQ799-3714-5580', ['line-2'])
 export const paymentRecorded = new PaymentRecorded('HQ799-3714-5580', 'payment-1')

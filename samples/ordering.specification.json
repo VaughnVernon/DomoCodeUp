@@ -25,13 +25,13 @@
       "modelId": "model_docs_dm_v41851",
       "type": "domain-model",
       "name": "Ordering Domain Model",
-      "contentHash": "sha256:6963cadff82bfffaa15753c3b7893538af49869c1ce16d7845672abc14501fce"
+      "contentHash": "sha256:478eba0084bc1f326b22c789df1021cd21c1983089122e119a92f46cd2049660"
     },
     {
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "type": "event-modeling",
       "name": "Ordering Event Model",
-      "contentHash": "sha256:952b76362e62ea749a6436702ed8006c19c75e5920341c36ed334770d42f7e34"
+      "contentHash": "sha256:d437145c747c56f42543a3da6835a09f49740259681f486a90a4e158c76a40a6"
     },
     {
       "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
@@ -281,14 +281,14 @@
       "logicalId": "logical-01KYTEQTRC2NT72G7FCW1G7GW5",
       "name": "OrderStatus",
       "purpose": "The one place an order's stage is named.",
-      "definition": "Placed, Reserved, Captured, Dispatched, or Canceled. Back-ordered lines do not change it; the line carries that. It also knows every stage the Order has reached, so a report of one already reached changes nothing.",
+      "definition": "Placed, Rejected, Reserved, Captured, Dispatched, or Canceled. Back-ordered lines do not change it; the line carries that. It also knows every stage the Order has reached, so a report of one already reached changes nothing.",
       "kind": "valueObject",
       "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
       "fields": [
         {
           "id": "fld_my3eznadp7qy8f",
           "name": "code",
-          "description": "Placed, Reserved, Captured, Dispatched, or Canceled.",
+          "description": "Placed, Rejected, Reserved, Captured, Dispatched, or Canceled.",
           "type": {
             "kind": "element",
             "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ"
@@ -365,7 +365,7 @@
     {
       "logicalId": "logical-01MASP52RKYCX54M00KTM0E8FX",
       "name": "OrderedLine",
-      "purpose": "An Order Line as Place Order and Order Placed carry it.",
+      "purpose": "An Order Line as Order Placed carries it.",
       "definition": "Flat, so that a listener can map it without knowing Ordering's own types. Published as Order Line.",
       "kind": "record",
       "fields": [
@@ -435,6 +435,54 @@
       "functions": []
     },
     {
+      "logicalId": "logical-01MAWNCY67SHH367SJYJVVC9QG",
+      "name": "PriceDifference",
+      "purpose": "A product whose price is not the one that the shopper saw.",
+      "definition": "Carried by Order Rejected, so that the shopper can decide again at the current price.",
+      "kind": "record",
+      "fields": [
+        {
+          "id": "fld_priceDifference_sku",
+          "name": "sku",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_priceDifference_assumedPriceInCents",
+          "name": "assumedPriceInCents",
+          "description": "What the shopper saw.",
+          "type": {
+            "kind": "primitive",
+            "name": "long"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_priceDifference_officialPriceInCents",
+          "name": "officialPriceInCents",
+          "description": "What the Catalog says.",
+          "type": {
+            "kind": "primitive",
+            "name": "long"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        }
+      ],
+      "functions": []
+    },
+    {
       "logicalId": "logical-01MAQR1B511B357ADV3WYDR7JP",
       "name": "Product",
       "purpose": "What the Catalog said about a product when the Order was placed.",
@@ -465,8 +513,13 @@
           },
           "holds": "one",
           "traits": [
+            "derived",
             "readOnly"
-          ]
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Catalog"
+          }
         },
         {
           "id": "fld_my3meabo3pbumtp",
@@ -475,6 +528,76 @@
           "type": {
             "kind": "element",
             "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "external",
+            "note": "Catalog"
+          }
+        }
+      ],
+      "functions": []
+    },
+    {
+      "logicalId": "logical-01MAWNCY66JDB3SDA5F0KGZ9VQ",
+      "name": "RequestedLine",
+      "purpose": "An Order Line as the shopper asks for it.",
+      "definition": "What Order Checkout sends: the product, how many, and the price that the shopper saw. The description and the official price come from Order Pricing.",
+      "kind": "record",
+      "fields": [
+        {
+          "id": "fld_requestedLine_lineId",
+          "name": "lineId",
+          "description": "Made by Ordering. Never taken from the browser.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "id",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "generated"
+          }
+        },
+        {
+          "id": "fld_requestedLine_sku",
+          "name": "sku",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_requestedLine_quantity",
+          "name": "quantity",
+          "type": {
+            "kind": "primitive",
+            "name": "int"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ]
+        },
+        {
+          "id": "fld_requestedLine_assumedPriceInCents",
+          "name": "assumedPriceInCents",
+          "description": "The price that the shopper saw. Only compared with the Catalog's, never charged.",
+          "type": {
+            "kind": "primitive",
+            "name": "long"
           },
           "holds": "one",
           "traits": [
@@ -488,13 +611,17 @@
       "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ",
       "name": "Stage",
       "purpose": "One step in an Order's life.",
-      "definition": "Placed, Reserved, Captured, Dispatched, or Canceled.",
+      "definition": "Placed, Rejected, Reserved, Captured, Dispatched, or Canceled.",
       "kind": "enum",
       "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
       "values": [
         {
           "id": "val_my4pauu426k0qn",
           "name": "Placed"
+        },
+        {
+          "id": "val_stage_rejected",
+          "name": "Rejected"
         },
         {
           "id": "val_my4pb0n230fgke",
@@ -578,6 +705,7 @@
         {
           "id": "fld_my3eznadhk2ook",
           "name": "orderLines",
+          "description": "Each line asked for, with its Product as Order Pricing answers.",
           "type": {
             "kind": "element",
             "logicalId": "logical-01M08DK3X9HR20K3388X8BYWN3"
@@ -596,7 +724,7 @@
                   ],
                   "from": [
                     "fld_placeOrder_orderLines",
-                    "fld_orderedLine_lineId"
+                    "fld_requestedLine_lineId"
                   ]
                 },
                 {
@@ -606,28 +734,7 @@
                   ],
                   "from": [
                     "fld_placeOrder_orderLines",
-                    "fld_orderedLine_sku"
-                  ]
-                },
-                {
-                  "to": [
-                    "fld_my3mrefs1va3z7",
-                    "fld_my3mdwpi35gdmpf"
-                  ],
-                  "from": [
-                    "fld_placeOrder_orderLines",
-                    "fld_orderedLine_description"
-                  ]
-                },
-                {
-                  "to": [
-                    "fld_my3mrefs1va3z7",
-                    "fld_my3meabo3pbumtp",
-                    "fld_my3eznadqrvkuq"
-                  ],
-                  "from": [
-                    "fld_placeOrder_orderLines",
-                    "fld_orderedLine_priceInCents"
+                    "fld_requestedLine_sku"
                   ]
                 },
                 {
@@ -636,7 +743,7 @@
                   ],
                   "from": [
                     "fld_placeOrder_orderLines",
-                    "fld_orderedLine_quantity"
+                    "fld_requestedLine_quantity"
                   ]
                 }
               ]
@@ -669,6 +776,42 @@
         "purpose": "Manages order persistence.",
         "definition": "Stores and loads whole Orders by identity. Clients never reach an Order Line except through its Order."
       }
+    }
+  ],
+  "services": [
+    {
+      "logicalId": "logical-01MAWNCY67H1XZRXRV4KCGAPDD",
+      "name": "OrderPricing",
+      "purpose": "Confirms the prices that a shopper saw against the Catalog's official ones.",
+      "definition": "The Order asks it before deciding on Place Order. It queries the Catalog Context, which answers with a View for each SKU, and translates each into Ordering's own Product. A SKU that the Catalog doesn't have is left out.",
+      "functions": [
+        {
+          "id": "fun_orderPricing_confirmPricing",
+          "name": "confirmPricing",
+          "description": "Each requested product as the Catalog has it now, at its official price.",
+          "parameters": [
+            {
+              "id": "prm_orderPricing_confirmPricing_orderLines",
+              "name": "orderLines",
+              "type": {
+                "kind": "element",
+                "logicalId": "logical-01MAWNCY66JDB3SDA5F0KGZ9VQ"
+              },
+              "holds": "list"
+            }
+          ],
+          "returns": {
+            "type": {
+              "kind": "element",
+              "logicalId": "logical-01MAQR1B511B357ADV3WYDR7JP"
+            },
+            "holds": "set"
+          }
+        }
+      ],
+      "commands": [
+        "logical-01MAQS48J026CKTAMDSKV9TXY6"
+      ]
     }
   ],
   "commands": [
@@ -759,7 +902,7 @@
       "logicalId": "logical-01MAQS48J026CKTAMDSKV9TXY6",
       "name": "PlaceOrder",
       "purpose": "Asks Ordering to accept a purchase.",
-      "definition": "Carries the shopper and the lines to buy, at the Catalog's prices. Refused without at least one line, or with a quantity below one.",
+      "definition": "Carries the shopper and the lines to buy, each with the price that the shopper saw. The Order confirms those with Order Pricing: it is placed at the Catalog's prices, or rejected when any differs. Refused without at least one line, or with a quantity below one.",
       "fields": [
         {
           "id": "fld_placeOrder_buyer",
@@ -780,10 +923,10 @@
         {
           "id": "fld_placeOrder_orderLines",
           "name": "orderLines",
-          "description": "The browser sends each line's sku and quantity. Its Product, with the description and price, comes from the Catalog Context, never from the browser.",
+          "description": "Each line's sku, quantity, and the price that the shopper saw, which is only compared. The official price and the description come from the Catalog Context, through Order Pricing, never from the browser.",
           "type": {
             "kind": "element",
-            "logicalId": "logical-01MASP52RKYCX54M00KTM0E8FX"
+            "logicalId": "logical-01MAWNCY66JDB3SDA5F0KGZ9VQ"
           },
           "holds": "list",
           "traits": [
@@ -801,7 +944,8 @@
       ],
       "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
       "emits": [
-        "logical-01M08DK3X9B0GHG14SWARNW9GR"
+        "logical-01M08DK3X9B0GHG14SWARNW9GR",
+        "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA"
       ]
     },
     {
@@ -1595,6 +1739,111 @@
       }
     },
     {
+      "logicalId": "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
+      "name": "OrderRejected",
+      "purpose": "Announces that an Order was not accepted, because a price was not the Catalog's.",
+      "definition": "Emitted instead of Order Placed when Order Pricing does not confirm every price. The price may have changed while the shopper waited, or the request may have been altered. Nothing is reserved or charged.",
+      "fields": [
+        {
+          "id": "fld_orderRejected_id",
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "id",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "generated"
+          }
+        },
+        {
+          "id": "fld_orderRejected_occurredOn",
+          "name": "occurredOn",
+          "type": {
+            "kind": "primitive",
+            "name": "timestamp"
+          },
+          "holds": "one",
+          "traits": [
+            "derived",
+            "functional",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "clock"
+          }
+        },
+        {
+          "id": "fld_orderRejected_orderNumber",
+          "name": "orderNumber",
+          "type": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+              "path": [
+                "fld_my3eznadeylgg2",
+                "fld_orderNumber_value"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_orderRejected_buyerId",
+          "name": "buyerId",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "one",
+          "traits": [
+            "readOnly"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+              "path": [
+                "fld_my3eznadfoofy7",
+                "fld_buyer_id"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_orderRejected_priceDifferences",
+          "name": "priceDifferences",
+          "description": "Each product whose price has changed, with both prices.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MAWNCY67SHH367SJYJVVC9QG"
+          },
+          "holds": "list",
+          "traits": [
+            "derived",
+            "readOnly"
+          ],
+          "origin": {
+            "kind": "decided",
+            "note": "The prices that Order Pricing did not confirm"
+          }
+        }
+      ],
+      "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
+      "receivedBy": []
+    },
+    {
       "logicalId": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
       "name": "PaymentRecorded",
       "purpose": "Announces that an Order is paid for and may be fulfilled.",
@@ -2308,7 +2557,7 @@
           "name": "orderLines",
           "type": {
             "kind": "element",
-            "logicalId": "logical-01MASP52RKYCX54M00KTM0E8FX"
+            "logicalId": "logical-01MAWNCY66JDB3SDA5F0KGZ9VQ"
           },
           "holds": "list",
           "traits": []
@@ -3075,7 +3324,8 @@
         "logical-01KYTEDD1PBKN424PPZ595GF3G",
         "logical-01M08DK3X9B0GHG14SWARNW9GR",
         "logical-01MAQS48J026CKTAMDSKV9TXY6",
-        "logical-01MAQS48J07TWTKWSF57WP3R7N"
+        "logical-01MAQS48J07TWTKWSF57WP3R7N",
+        "logical-01MAWNCY67H1XZRXRV4KCGAPDD"
       ],
       "scenarios": [
         {
@@ -3093,16 +3343,14 @@
                 {
                   "lineId": "line-1",
                   "sku": "book-iddd",
-                  "description": "Implementing Domain-Driven Design",
-                  "priceInCents": 3999,
-                  "quantity": 1
+                  "quantity": 1,
+                  "assumedPriceInCents": 3999
                 },
                 {
                   "lineId": "line-2",
                   "sku": "tote-bag",
-                  "description": "Harborline tote bag",
-                  "priceInCents": 414,
-                  "quantity": 2
+                  "quantity": 2,
+                  "assumedPriceInCents": 414
                 }
               ]
             }
@@ -3171,16 +3419,14 @@
                 {
                   "lineId": "line-1",
                   "sku": "book-iddd",
-                  "description": "Implementing Domain-Driven Design",
-                  "priceInCents": 3999,
-                  "quantity": 1
+                  "quantity": 1,
+                  "assumedPriceInCents": 3999
                 },
                 {
                   "lineId": "line-2",
                   "sku": "tote-bag",
-                  "description": "Harborline tote bag",
-                  "priceInCents": 414,
-                  "quantity": 0
+                  "quantity": 0,
+                  "assumedPriceInCents": 414
                 }
               ]
             }
@@ -3188,6 +3434,67 @@
           "then": {
             "outcome": "refused",
             "reason": "A quantity is a whole number of at least one."
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_place_rejected",
+      "name": "Place Order: Rejected",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01MAQS48J026CKTAMDSKV9TXY6",
+        "logical-01MAQS48J07TWTKWSF57WP3R7N",
+        "logical-01MAWNCY67H1XZRXRV4KCGAPDD",
+        "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_32",
+          "name": "Rejects a price that is not the Catalog's",
+          "kind": "command",
+          "given": [],
+          "when": {
+            "element": "logical-01MAQS48J026CKTAMDSKV9TXY6",
+            "values": {
+              "fld_placeOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_placeOrder_orderLines": [
+                {
+                  "lineId": "line-1",
+                  "sku": "book-iddd",
+                  "quantity": 1,
+                  "assumedPriceInCents": 2999
+                },
+                {
+                  "lineId": "line-2",
+                  "sku": "tote-bag",
+                  "quantity": 2,
+                  "assumedPriceInCents": 414
+                }
+              ]
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
+                "values": {
+                  "fld_orderRejected_orderNumber": "HQ799-3714-5580",
+                  "fld_orderRejected_buyerId": "buyer-1",
+                  "fld_orderRejected_priceDifferences": [
+                    {
+                      "sku": "book-iddd",
+                      "assumedPriceInCents": 2999,
+                      "officialPriceInCents": 3999
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]
@@ -3528,6 +3835,40 @@
           },
           "then": {
             "outcome": "ignored"
+          }
+        },
+        {
+          "id": "scenario_34",
+          "name": "Refuses a rejected order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
+              "values": {
+                "fld_orderRejected_orderNumber": "HQ799-3714-5580",
+                "fld_orderRejected_buyerId": "buyer-1",
+                "fld_orderRejected_priceDifferences": [
+                  {
+                    "sku": "book-iddd",
+                    "assumedPriceInCents": 2999,
+                    "officialPriceInCents": 3999
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+            "values": {
+              "fld_recordReservation_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_recordReservation_reservationId": "reservation-1"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order was rejected."
           }
         }
       ]
@@ -4878,6 +5219,43 @@
           },
           "then": {
             "outcome": "ignored"
+          }
+        },
+        {
+          "id": "scenario_33",
+          "name": "Refuses a rejected order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
+              "values": {
+                "fld_orderRejected_orderNumber": "HQ799-3714-5580",
+                "fld_orderRejected_buyerId": "buyer-1",
+                "fld_orderRejected_priceDifferences": [
+                  {
+                    "sku": "book-iddd",
+                    "assumedPriceInCents": 2999,
+                    "officialPriceInCents": 3999
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+            "values": {
+              "fld_cancelOrder_orderNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_cancelOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_cancelOrder_reason": "Changed my mind"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order was rejected."
           }
         }
       ]
