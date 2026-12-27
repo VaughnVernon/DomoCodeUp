@@ -201,7 +201,7 @@ instead of offering a choice.
 **Done when** a new Field on any of the four shows Read Only checked and fixed, with nothing stored for it, and one on an
 Aggregate or Entity can still be checked or not.
 
-## 9. Functions in the Domain Model (D40): built 2026-12-26
+## 9. Functions in the Domain Model (D40): built 2026-12-26, 17:05
 
 A Value Object, Entity, or Aggregate can hold data in the model but not say what it can do. So the reference's `reach` and
 `hasReached` are plain functions in the user's code, when they belong to Order Status. `.ddml` could declare them: its Money has
@@ -221,8 +221,11 @@ A Value Object, Entity, or Aggregate can hold data in the model but not say what
   `merge-properties.ts` show what adding `values` needed: reading, comparing, copying, and syncing.
   `CodeElementProperties` was reserved for this; use it or remove it.
 - **Deploy it before any model uses it,** for the same reason as piece 8.
-- To decide there: whether the box shows functions, and how, since Fields may not be shown on it either.
-- To decide there: what Change Type (piece 7) does with functions, when the new type can't have them.
+- **Decided:** the box doesn't show functions, as it doesn't show Fields. In Properties they are under **Show Behaviors**, which
+  counts them. Each is still called a function, and they are still stored as `functions`.
+- **Decided:** Save is refused for a Value Object's function with no return type, a repeated name, a function or parameter with
+  no name, or a parameter with no type. `CodeElementProperties` was removed.
+- **Decided:** Change Type (piece 7) warns before it drops functions, when the new type can't have them. To be built with piece 7.
 - They are not sent to a Published Language, which describes data. `docs/user/12-domain-model.md` needs a section.
 
 **Done when** these can be declared in Ordering, and are saved, copied, exported, and read back unchanged, following a rename of

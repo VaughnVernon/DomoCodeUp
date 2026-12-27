@@ -63,6 +63,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D44** | **What a Policy asks of another context is that context's Command,** shown in its own Thread beside the Event that answers it, such as Inventory's Reserve Stock. The Policy has Fields, mapped from its Event, and the Command's Fields are mapped from the Policy. CodeUp! then generates the port and the Command, and the Policy's handler only says whether to ask. It does no I/O. | 2026-12-26 |
 | **D45** | **Anyone, on any plan, can configure a CodeUp! artifact and see its readiness report.** Only generating code needs Pro and the CodeUp! add-on: the CLI, its keys, and the specification it reads. The server checks the purchase, not only the plan. | 2026-12-26 |
 | **D46** | **The readiness report helps; it never sells and never scares.** It is short, says what is ready first, and fixes what it can with one click. It is the same on every plan, and what a plan lacks is never one of its items. See "The readiness report". | 2026-12-26 |
+| **D47** | **Partial shipments come later, as a test of regeneration.** For now an order ships whole, and Inventory keeps the lines it holds while any other is back-ordered (added to ADR-0001). Once CodeUp! can generate and regenerate Ordering, the change is made in the models, with the user's handlers already written. See "Partial shipments". | 2026-12-26 |
 
 ### How it runs
 
@@ -598,7 +599,7 @@ edited; the seeding script is out of date):
   Reserved and Payment Captured stay the facts of Inventory and Billing. Each sets the stage in D18.
 - **Back-ordered lines** are marked on the Order Line and do not change the stage, as the Domain Model says. Splitting
   the shipment is left out: ADR-0003 is only proposed.
-- **Left out:** the 15 minutes after which a reservation expires, which belongs to Inventory; and releasing stock or
+- **Left out:** the 15 minutes after which a reservation expires, and keeping it while a line is back-ordered, which belong to Inventory; and releasing stock or
   refunding after a cancelation, which Inventory and Billing do on Order Canceled.
 
 That is one Aggregate, rejections, a View, Policies in both directions, and Events published to other contexts.
@@ -606,6 +607,20 @@ Inventory is Phase 4's second context: it receives the request to reserve and an
 
 **Models to add:** design-level EventStorming with the same Threads once Phase 1b allows it. The big-picture
 EventStorming stays big picture: it shows where a team starts.
+
+### Partial shipments
+
+For later (D47). The shopper chooses, when placing the order, whether it ships together or as its lines become available. What that
+changes, and so what the test covers:
+
+- **Each shipment has its own stage,** so an Order can be partly dispatched.
+- **Payment is captured for each shipment,** so Capture Payment needs an amount.
+- **A repeat is recognized by its payment or shipment id.** Order Status can't do it, since a second payment is no longer a repeat.
+- **Cancel Order applies only to what has not shipped.**
+- **The payment and dispatch Events name the lines they cover,** so the published Order Dispatched changes too, in a new version.
+
+To settle first: whether Billing's payment provider allows several captures against one authorization, and for how long; and
+ADR-0003, which is still proposed, says there is no second delivery charge, and doesn't mention the shopper's choice.
 
 ### Changes to the live models
 
@@ -724,6 +739,9 @@ The skill, the conventions, and the check that generated files were not altered.
 
 **Done when** the reference's tests pass from newly created handlers, on several runs in a row, with no person
 editing code. Record how often it succeeds and what it costs; that decides whether Phase 4 starts.
+
+**Then change the business:** add partial shipments to Ordering's models (D47), and regenerate. **Done when** the generated files follow, no
+handler is lost or overwritten, and the ones that need attention are named.
 
 ### Phase 4: a second context
 
