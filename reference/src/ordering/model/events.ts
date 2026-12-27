@@ -40,6 +40,7 @@ export class OrderPlaced extends OrderingEvent {
 /** Announces that the stock for an Order is held. */
 export class ReservationRecorded extends OrderingEvent {
   readonly type = 'ReservationRecorded'
+  readonly namespace = NAMESPACE
 
   constructor(
     readonly orderNumber: string,
@@ -53,6 +54,7 @@ export class ReservationRecorded extends OrderingEvent {
 /** Announces that back-ordered lines of an Order now have stock. */
 export class BackOrderFillRecorded extends OrderingEvent {
   readonly type = 'BackOrderFillRecorded'
+  readonly namespace = NAMESPACE
 
   constructor(
     readonly orderNumber: string,

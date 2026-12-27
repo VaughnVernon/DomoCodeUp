@@ -17,8 +17,8 @@ CodeUp! creates a handler that is missing, and never changes one that is there.
 
 | Where | Holds |
 | --- | --- |
-| `src/ordering/model/` | The Order, its values, Commands, Events, View, and Policies, and the ports to Inventory and Billing |
-| **`src/ordering/model/handlers/`** | **What each Command, Policy, and function decides, the View's stage, and the port to the Catalog** |
+| `src/ordering/model/` | The Order, its values, Commands, Events, and View |
+| **`src/ordering/model/handlers/`** | **What each Command and function decides, the View's stage, and the port to the Catalog** |
 | `src/ordering/application/` | `Orders`, the way in; and the Message Listeners |
 | **`src/ordering/application/handlers/`** | **How a request becomes Place Order** |
 | `src/ordering/contracts/` | The Published Language, and the Events that Ordering receives |
@@ -42,7 +42,7 @@ Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers
 - **Each function has a handler of its own,** such as `OrderStatusReachHandler`, so that one added to the model later never needs a change
   to a file that is the user's.
 - **Stored data has no functions,** so `revive.ts` makes the model's types from it again whenever it is read.
-- **A Policy's handler only says whether to act** (D44). What it asks, and of whom, is generated from the Event Model.
+- **Ordering asks nothing of Inventory or Billing** (D44). It publishes what happened, and each has a listener that acts on it.
 - **An Optional collection is empty, never missing.** Any other Optional Field may be left out.
 - **An Event's `id` is `eventId` in code,** since `Source` in `domo-tactical` has a method named `id`.
 - **A shopper's own id comes from the session, never from the request.** `Orders.cancelOrder` and

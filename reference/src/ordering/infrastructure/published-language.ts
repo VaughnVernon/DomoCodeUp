@@ -27,6 +27,26 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         })),
         totalInCents: event.totalInCents,
       }
+    case 'ReservationRecorded':
+      return {
+        type: event.type,
+        version: '1.0.0',
+        id: event.eventId,
+        namespace: event.namespace,
+        occurredOn: event.occurredOn,
+        orderNumber: event.orderNumber,
+        backOrderedLines: event.backOrderedLines,
+      }
+    case 'BackOrderFillRecorded':
+      return {
+        type: event.type,
+        version: '1.0.0',
+        id: event.eventId,
+        namespace: event.namespace,
+        occurredOn: event.occurredOn,
+        orderNumber: event.orderNumber,
+        backOrderedLines: event.backOrderedLines,
+      }
     case 'OrderDispatched':
       return {
         type: event.type,
@@ -47,8 +67,6 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         orderNumber: event.orderNumber,
         reason: event.reason,
       }
-    case 'ReservationRecorded':
-    case 'BackOrderFillRecorded':
     case 'PaymentRecorded':
       return undefined
   }

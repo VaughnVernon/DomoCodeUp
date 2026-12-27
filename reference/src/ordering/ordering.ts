@@ -15,14 +15,10 @@ import { OrderStatusProjectionActor } from './infrastructure/OrderStatusProjecti
 import { toPublished } from './infrastructure/published-language'
 import type { OrderEvent } from './model/events'
 import type { Catalog } from './model/handlers/ports'
-import { CaptureOnReservation, ReserveOnPlacement } from './model/policies'
-import type { Billing, Inventory } from './model/ports'
 
 export interface OrderingPorts {
   readonly store: DocumentStore
   readonly catalog: Catalog
-  readonly inventory: Inventory
-  readonly billing: Billing
   readonly publisher: Publisher
   /** Told of an Event that was saved but that something here failed to handle. */
   readonly undelivered: (event: OrderEvent, error: unknown) => void
@@ -31,18 +27,12 @@ export interface OrderingPorts {
 /** Ordering, connected to what it needs. */
 export function ordering(ports: OrderingPorts) {
   const statuses = OrderStatusProjectionActor.start(ports.store)
-  const reserveOnPlacement = new ReserveOnPlacement(ports.inventory)
-  const captureOnReservation = new CaptureOnReservation(ports.billing)
 
   const handlers: ((event: OrderEvent) => Promise<void>)[] = [
     (event) => statuses.when(event),
     async (event) => {
       const published = toPublished(event)
       if (published) await ports.publisher.publish(published)
-    },
-    async (event) => {
-      if (event.type === 'OrderPlaced') await reserveOnPlacement.when(event)
-      if (event.type === 'ReservationRecorded' || event.type === 'BackOrderFillRecorded') await captureOnReservation.when(event)
     },
   ]
 

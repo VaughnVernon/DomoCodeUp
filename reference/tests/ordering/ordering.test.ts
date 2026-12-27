@@ -12,8 +12,7 @@ import { buyer, orderLines } from './examples'
 describe('Ordering', () => {
   let store: DocumentStore
   let published: PublishedEvent[]
-  const inventory = { reserveStock: vi.fn(async () => {}) }
-  const billing = { capturePayment: vi.fn(async () => {}) }
+  const publish = vi.fn(async (event: PublishedEvent) => void published.push(event))
   const undelivered = vi.fn()
   let context: ReturnType<typeof ordering>
 
@@ -27,11 +26,9 @@ describe('Ordering', () => {
     const products = orderLines.map((line) => line.product)
     context = ordering({
       store,
-      inventory,
-      billing,
       undelivered,
       catalog: { productOf: async (sku) => products.find((product) => product.sku === sku) },
-      publisher: { publish: async (event) => void published.push(event) },
+      publisher: { publish },
     })
   })
 
@@ -49,30 +46,34 @@ describe('Ordering', () => {
     return placed.value
   }
 
+  /** What the published Events say is still back-ordered, in turn. */
+  const reported = () => published.flatMap((event) => ('backOrderedLines' in event ? [event.backOrderedLines] : []))
+
   it('takes an order from placement to dispatch', async () => {
     const orderNumber = await place()
     const { listeners, orders } = context
-    expect(inventory.reserveStock).toHaveBeenCalledOnce()
 
     await listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1' })
-    expect(billing.capturePayment).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ orderNumber }))
-
     await listeners.paymentCaptured.receive({ orderNumber, paymentId: 'p-1' })
     await listeners.shipmentDispatched.receive({ orderNumber, shipmentId: 's-1' })
 
     expect(await orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Dispatched', shipmentId: 's-1', total: { cents: 4827 } })
-    expect(published.map(({ type, version }) => `${type} ${version}`)).toEqual(['OrderPlaced 2.0.0', 'OrderDispatched 2.0.0'])
+    expect(published.map(({ type, version }) => `${type} ${version}`)).toEqual([
+      'OrderPlaced 2.0.0',
+      'ReservationRecorded 1.0.0',
+      'OrderDispatched 2.0.0',
+    ])
     expect(undelivered).not.toHaveBeenCalled()
   })
 
-  it('asks for the payment once, however often the reservation is reported', async () => {
+  it('announces a reservation once, however often it is reported', async () => {
     const orderNumber = await place()
     await context.listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1' })
     await context.listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1' })
-    expect(billing.capturePayment).toHaveBeenCalledOnce()
+    expect(reported()).toEqual([[]])
   })
 
-  it('marks a back-ordered line on the Order, and draws no payment for it yet', async () => {
+  it('marks a back-ordered line on the Order, and says so', async () => {
     const orderNumber = await place()
     const stored = async () => (await store.read<OrderState>(orderNumber.value, 'Order')).state!.orderLines
     const [book, toteBag] = structuredClone(await stored())
@@ -81,22 +82,22 @@ describe('Ordering', () => {
 
     // Only `backOrdered` differs.
     expect(await stored()).toEqual([book, { ...toteBag, backOrdered: true }])
-    expect(billing.capturePayment).not.toHaveBeenCalled()
+    expect(reported()).toEqual([[toteBag!.id]])
   })
 
-  it('draws the payment once every back-ordered line is filled, and only once', async () => {
+  it('says which lines are still back-ordered as each is filled, and only once', async () => {
     const orderNumber = await place()
     const { listeners, orders } = context
     const lines = (await store.read<OrderState>(orderNumber.value, 'Order')).state!.orderLines.map(({ id }) => id)
 
     await listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1', backOrderedLines: lines })
     await listeners.backOrderFilled.receive({ orderNumber, filledLines: [lines[0]!] })
-    expect(billing.capturePayment).not.toHaveBeenCalled()
     expect(await orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Reserved', backOrderedLines: [lines[1]] })
 
     await listeners.backOrderFilled.receive({ orderNumber, filledLines: [lines[1]!] })
     await listeners.backOrderFilled.receive({ orderNumber, filledLines: [lines[1]!] })
-    expect(billing.capturePayment).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ orderNumber }))
+    // The last is what tells Billing that it can capture the payment.
+    expect(reported()).toEqual([lines, [lines[1]], []])
     expect(await orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Reserved', backOrderedLines: [] })
   })
 
@@ -145,7 +146,7 @@ describe('Ordering', () => {
   })
 
   it('keeps an order when a handler fails, and reports what was not delivered', async () => {
-    inventory.reserveStock.mockRejectedValueOnce(new Error('Inventory is down'))
+    publish.mockRejectedValueOnce(new Error('The broker is down'))
     const orderNumber = await place()
     expect(undelivered).toHaveBeenCalledOnce()
     expect(await context.orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Placed' })

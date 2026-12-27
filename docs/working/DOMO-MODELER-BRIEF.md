@@ -243,6 +243,8 @@ any type they use:
 
 **Checked in Ordering's Event Model:** all ten sources were suggested and added, with no errors, and the seven warnings are gone.
 
+**Since then,** D44 replaced Capture On Reservation with listeners in Billing, so its row below is history.
+
 **One thing to improve: "Could also come from" suggests two that are wrong,** and **Add all** would add them. It should not suggest
 these, or should leave them out of Add all:
 
@@ -270,7 +272,7 @@ yet", each for a Field that is in fact used:
   listener into a Command, has a Field of the same name and type, suggest it as another source.
 - **In the table,** show the first with a count of the others, and list them all when it is opened.
 - **Map ↓** adds a source when the Field already has one from another element. Today it can only add a Field or map an unmapped one.
-- **A Command can be mapped from a Policy** (D44). The check accepts it today where an arrow joins them, but the table of sources in
+- **A Command can be mapped from a Policy.** Ordering no longer needs it, since D44 changed, but it stays right for a Policy within one context. The check accepts it today where an arrow joins them, but the table of sources in
   `docs/user/22-event-modeling.md` and `MAPPING_SOURCES` don't list it, and the Command's hint doesn't mention it. Add it to all three.
 - To decide there: how it is stored. A model with one source must read back unchanged, and must not look changed when opened.
 - **Deploy it before any model uses it,** for the same reason as piece 8.

@@ -59,8 +59,8 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D40** | **The Domain Model can declare functions** on a Value Object, Entity, or Aggregate: a name, parameters, a return type, and a description, but no body. CodeUp! generates the method, and it calls the user's handler (D39). Moved from Phase 5 to before the CodeUp! artifact, so that generated types get their behavior back and the assembler can read functions from the start. Invariants and constraints stay in Phase 5; handlers cover them until then. | 2026-12-26 |
 | **D41** | **On a screen's Field, a Mapped From together with a Session origin means that the two must match.** The Order Status Screen's `buyer` comes from the View's `buyer` and from the session, so the View is shown only to its own Buyer; anyone else is told what they would be told if it did not exist. CodeUp! generates that check, on the server. **A Command still takes the person from the session only,** never from a screen, since a browser could send someone else's id. | 2026-12-26 |
 | **D42** | **A Field can have more than one Mapped From,** each from a different element. The View finds the order that each Event is about by that Event's `orderNumber`, and Cancel Order's Fields come from the screen or from the Payment Declined listener. Without this, CodeUp! would have to guess. | 2026-12-26 |
-| **D43** | **Inventory says when back-ordered lines have stock,** with its Event Back-Order Filled, which names those lines. Ordering records it with Record Back-Order Fill, and emits Back-Order Fill Recorded, which also names any lines still back-ordered. The Order stays Reserved. When none is left, Capture On Reservation asks for the payment, once. **The Order ships whole for now;** shipping the lines in stock first is ADR-0003, still only proposed. A repeat is recognized by the lines themselves (D21). | 2026-12-26 |
-| **D44** | **What a Policy asks of another context is that context's Command,** shown in its own Thread beside the Event that answers it, such as Inventory's Reserve Stock. The Policy has Fields, mapped from its Event, and the Command's Fields are mapped from the Policy. CodeUp! then generates the port and the Command, and the Policy's handler only says whether to ask. It does no I/O. | 2026-12-26 |
+| **D43** | **Inventory says when back-ordered lines have stock,** with its Event Back-Order Filled, which names those lines. Ordering records it with Record Back-Order Fill, and emits Back-Order Fill Recorded, which also names any lines still back-ordered. The Order stays Reserved. When none is left, Billing captures the payment, once (D44). **The Order ships whole for now;** shipping the lines in stock first is ADR-0003, still only proposed. A repeat is recognized by the lines themselves (D21). | 2026-12-26 |
+| **D44** | **A Policy between contexts is fulfilled by a Message Listener in the context that acts** (Vaughn). A Policy in a big-picture EventStorming says what must follow an Event; the listener is how that is done, and its Definition names the Policy it fulfills. Inventory's Order Placed Listener issues Reserve Stock. Billing's Reservation Recorded Listener issues Capture Payment, or its Back-Order Fill Recorded Listener does when lines were back-ordered; each does nothing while any line still is. So Ordering announces facts and asks nothing of either, and publishes Reservation Recorded and Back-Order Fill Recorded. Replaces an earlier D44, where Ordering's Policies issued those Commands. | 2026-12-26 |
 | **D45** | **Anyone, on any plan, can configure a CodeUp! artifact and see its readiness report.** Only generating code needs Pro and the CodeUp! add-on: the CLI, its keys, and the specification it reads. The server checks the purchase, not only the plan. | 2026-12-26 |
 | **D46** | **The readiness report helps; it never sells and never scares.** It is short, says what is ready first, and fixes what it can with one click. It is the same on every plan, and what a plan lacks is never one of its items. See "The readiness report". | 2026-12-26 |
 | **D47** | **Partial shipments come later, as a test of regeneration.** For now an order ships whole, and Inventory keeps the lines it holds while any other is back-ordered (added to ADR-0001). Once CodeUp! can generate and regenerate Ordering, the change is made in the models, with the user's handlers already written. See "Partial shipments". | 2026-12-26 |
@@ -498,12 +498,12 @@ protected regions or markers inside files. A file the user adds elsewhere isn't 
 | Handler | Beside | Example in the reference |
 | --- | --- | --- |
 | One for each Command | `model` | `RecordPaymentHandler` |
-| One for each Policy, to say whether to act | `model` | `CaptureOnReservationHandler` waits while a line is back-ordered; the Command it leads to is generated (D44) |
+| One for each Policy or listener that has to decide whether to act | `model`, `application` | None in Ordering: its listeners always act. In Billing, the Reservation Recorded Listener waits while a line is back-ordered (D44) |
 | One for each Derived Field of a View | `model` | `OrderStatusViewStatusHandler`: the models don't say which stage each Event sets. The rest of the View is generated from its Mapped Froms |
 | One for each function on a Value Object, Entity, or Aggregate (D40) | `model` | `MoneyPlusHandler`, called by the generated `Money.plus` |
 | Making a Command that needs another context's data | `application` | `PlaceOrderRequestHandler` gets each product from the Catalog |
 | Who may see a View, unless D41 says it | `application` | None: the Order Status View's check is generated |
-| Ports that the models don't show, and every port's adapter | `model`, `infrastructure` | `Catalog`; the ports to Inventory and Billing are generated (D44). The reference has no adapters, only stand-ins in its tests |
+| Ports that the models don't show, and every port's adapter | `model`, `infrastructure` | `Catalog`. The reference has no adapters, only stand-ins in its tests |
 
 **How a Command is handled:**
 
@@ -573,7 +573,7 @@ edited; the seeding script is out of date):
 | **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line, and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft. For D22, drafts of Product 1.0.0, and of Order Line, Order, and Order Placed 2.0.0 |
 | **Hexagonal,** Ordering Slice | Orders Resource, Orders, Order, Order Repository, PostgreSQL | The reference follows this one (D16) |
 | **ADR Log, Glossary** | Three decisions; every Domain Model term | |
-| **Event Model,** Ordering Event Model | Seventeen Threads: Ordering's six Commands; View Order Status after each of their Events (D24); and five that hold the Events of Inventory, Billing, and Shipping (D23). With Fields, Mapped From, and 31 scenarios with example values. Made 2026-12-25; approved 2026-12-26 | |
+| **Event Model,** Ordering Event Model | Eighteen Threads: Ordering's six Commands; View Order Status after each of their Events (D24); and six in Inventory, Billing, and Shipping (D23, D44). With Fields, Mapped From, and 31 scenarios with example values. Made 2026-12-25; approved 2026-12-26 | |
 | **Domain Story,** Ordering Domain Story | Ten sentences, from placing an order to following its status. Made 2026-12-25; to be reviewed | |
 
 **The Threads** (D8):
@@ -592,9 +592,8 @@ edited; the seeding script is out of date):
   Policy here before; Event Modeling expects a Command to come from a screen or an Automation. The Event is in its own
   context's Thread (D23): Reserve Stock (Inventory), Capture Payment and Decline Payment (Billing), and Dispatch Shipment
   (Shipping). CodeUp! generates nothing for those when it generates Ordering, except what Ordering needs to receive them.
-- **Ordering asks for the stock and the payment,** as its models show, in the order ADR-0001 gives. One Policy asks
-  Inventory to reserve when an order is placed; another asks Billing to capture once the reservation is recorded. Both
-  go out through ports.
+- **Inventory and Billing act on Ordering's Events** (D44), in the order ADR-0001 gives: Inventory reserves on Order Placed, and
+  Billing captures once every line is held. The Policies that say so are in the EventStorming, and each listener names its own.
 - **Names confirmed** (Vaughn, 2026-12-25): Reservation Recorded and Payment Recorded. They say what Ordering knows; Stock
   Reserved and Payment Captured stay the facts of Inventory and Billing. Each sets the stage in D18.
 - **Back-ordered lines** are marked on the Order Line and do not change the stage, as the Domain Model says. Splitting
@@ -602,11 +601,22 @@ edited; the seeding script is out of date):
 - **Left out:** the 15 minutes after which a reservation expires, and keeping it while a line is back-ordered, which belong to Inventory; and releasing stock or
   refunding after a cancelation, which Inventory and Billing do on Order Canceled.
 
-That is one Aggregate, rejections, a View, Policies in both directions, and Events published to other contexts.
-Inventory is Phase 4's second context: it receives the request to reserve and answers with Stock Reserved.
+That is one Aggregate, rejections, a View, listeners in both directions, and Events published to other contexts.
+Inventory is Phase 4's second context: it receives Order Placed and answers with Stock Reserved.
 
 **Models to add:** design-level EventStorming with the same Threads once Phase 1b allows it. The big-picture
 EventStorming stays big picture: it shows where a team starts.
+
+### An Orders Interchange Context
+
+An idea to weigh later (Vaughn, 2026-12-26). An Order Saga, in a context of its own, listens for every Event of the process and
+sends each next Command, by message or by API. For now each context listens for itself (D44), which is enough while the process is
+a short chain.
+
+- **For it:** the whole process is in one place, with its timeouts and what undoes a step, such as releasing stock when a payment is
+  declined. Partial shipments (D47) would make that worth more.
+- **Against it:** one more context, with state of its own to store, and one more thing that every step depends on.
+- **To keep straight:** only Ordering writes order state (ADR-0002). The Saga knows where the process is, not what the order is.
 
 ### Partial shipments
 
@@ -686,7 +696,7 @@ Complete the models of Ordering described in "The reference", then **write by ha
 this repository.
 
 **Complete 2026-12-26,** in `reference/`; its README says what is where. Vaughn reviewed it the same day, before functions (D40),
-back-orders (D43), the Policies' requests (D44), and the generated View (D42) were added, so those are still to be reviewed.
+back-orders (D43), and the generated View (D42) were added, and again after. Then D44 took Ordering's Policies out.
 Pieces 4, 9, and 10 of the brief were built for it.
 
 **Done when** its tests pass and Vaughn would accept the code in review. Everything later is measured against it.
@@ -820,7 +830,7 @@ before it ships (`PLAN-POLICIES.md` §9.2).
     - Settled 2026-12-26: scenarios now say that a quantity is at least one, and that a dispatch reported for a canceled
       order is refused.
     - A scenario compares Events only, so it cannot see a change that no Event shows.
-    - Settled by D44: what a Policy asks of another context is that context's Command.
+    - Settled by D44: Ordering asks nothing of Inventory or Billing; they act on its Events.
     - What Ordering asks of the Catalog is still only prose, so its port is written by hand. Suggested: the Order Checkout screen's lines
       hold only `sku` and `quantity`, as D22 says, and the Ordered Line's other Fields say that they are loaded from the Catalog.
     - The rest is in `reference/README.md`, under "What the models do not say yet".

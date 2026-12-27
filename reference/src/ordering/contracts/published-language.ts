@@ -23,6 +23,14 @@ export interface OrderPlaced extends Envelope<'OrderPlaced', '2.0.0'> {
   readonly orderLines: readonly OrderLine[]
   readonly totalInCents: number
 }
+export interface ReservationRecorded extends Envelope<'ReservationRecorded', '1.0.0'> {
+  readonly orderNumber: string
+  readonly backOrderedLines: readonly string[]
+}
+export interface BackOrderFillRecorded extends Envelope<'BackOrderFillRecorded', '1.0.0'> {
+  readonly orderNumber: string
+  readonly backOrderedLines: readonly string[]
+}
 export interface OrderDispatched extends Envelope<'OrderDispatched', '2.0.0'> {
   readonly orderNumber: string
   readonly shipmentId: string
@@ -32,4 +40,4 @@ export interface OrderCanceled extends Envelope<'OrderCanceled', '2.0.0'> {
   readonly reason: string
 }
 
-export type PublishedEvent = OrderPlaced | OrderDispatched | OrderCanceled
+export type PublishedEvent = OrderPlaced | ReservationRecorded | BackOrderFillRecorded | OrderDispatched | OrderCanceled
