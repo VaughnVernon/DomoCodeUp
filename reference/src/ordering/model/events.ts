@@ -50,6 +50,21 @@ export class ReservationRecorded extends OrderingEvent {
   }
 }
 
+/** Announces that back-ordered lines of an Order now have stock. */
+export class BackOrderFillRecorded extends OrderingEvent {
+  readonly type = 'BackOrderFillRecorded'
+
+  constructor(
+    readonly orderNumber: string,
+    /** The lines that now have stock. */
+    readonly filledLines: readonly Id[],
+    /** The lines still back-ordered. Empty when every line is held. */
+    readonly backOrderedLines: readonly Id[] = [],
+  ) {
+    super()
+  }
+}
+
 /** Announces that an Order is paid for and may be fulfilled. */
 export class PaymentRecorded extends OrderingEvent {
   readonly type = 'PaymentRecorded'
@@ -90,4 +105,10 @@ export class OrderCanceled extends OrderingEvent {
   }
 }
 
-export type OrderEvent = OrderPlaced | ReservationRecorded | PaymentRecorded | OrderDispatched | OrderCanceled
+export type OrderEvent =
+  | OrderPlaced
+  | ReservationRecorded
+  | BackOrderFillRecorded
+  | PaymentRecorded
+  | OrderDispatched
+  | OrderCanceled

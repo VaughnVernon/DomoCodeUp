@@ -11,6 +11,12 @@ export interface StockReserved {
   readonly reservationId: Id
   readonly backOrderedLines?: readonly Id[]
 }
+/** Inventory Context: The signal that back-ordered lines of an Order now have stock. */
+export interface BackOrderFilled {
+  readonly orderNumber: OrderNumber
+  /** The lines that now have stock. */
+  readonly filledLines: readonly Id[]
+}
 /** Billing Context: The signal that an Order becomes fulfillable. */
 export interface PaymentCaptured {
   readonly orderNumber: OrderNumber

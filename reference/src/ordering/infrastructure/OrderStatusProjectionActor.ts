@@ -2,8 +2,10 @@
 
 import { Actor, stage, type ActorProtocol } from 'domo-actors'
 import type { DocumentStore } from 'domo-tactical'
+import type { DataOf } from '../../stored-state/DataOf'
 import type { OrderEvent } from '../model/events'
 import { OrderStatusViewHandler } from '../model/handlers/OrderStatusViewHandler'
+import { orderStatusViewFrom } from '../model/revive'
 import type { OrderNumber } from '../model/values'
 import type { OrderStatusView, OrderStatusViews } from '../model/views'
 
@@ -28,14 +30,15 @@ export class OrderStatusProjectionActor extends Actor implements OrderStatusProj
 
   async when(event: OrderEvent): Promise<void> {
     const value = event.orderNumber
-    const read = await this.store.read<OrderStatusView>(value, TYPE)
-    const next = OrderStatusViewHandler.handle(read.state ?? undefined, event)
+    const read = await this.store.read<DataOf<OrderStatusView>>(value, TYPE)
+    const next = OrderStatusViewHandler.handle(read.state ? orderStatusViewFrom(read.state) : undefined, event)
     if (!next) throw new Error('An Event arrived for an order that has no Order Placed.')
     const written = await this.store.write(value, TYPE, next, Math.max(read.stateVersion, 0) + 1)
     if (!written.outcome.success) throw written.outcome.error
   }
 
   async viewOf(orderNumber: OrderNumber): Promise<OrderStatusView | undefined> {
-    return (await this.store.read<OrderStatusView>(orderNumber.value, TYPE)).state ?? undefined
+    const { state } = await this.store.read<DataOf<OrderStatusView>>(orderNumber.value, TYPE)
+    return state ? orderStatusViewFrom(state) : undefined
   }
 }

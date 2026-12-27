@@ -24,6 +24,17 @@ export class RecordReservation extends Command {
   }
 }
 
+/** Tells the Order which of its back-ordered lines now have stock. */
+export class RecordBackOrderFill extends Command {
+  constructor(
+    readonly orderNumber: OrderNumber,
+    /** The lines that now have stock. */
+    readonly filledLines: readonly Id[],
+  ) {
+    super()
+  }
+}
+
 /** Tells the Order that it has been paid for. */
 export class RecordPayment extends Command {
   constructor(

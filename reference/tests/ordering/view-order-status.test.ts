@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  BackOrderFillRecorded,
   OrderCanceled,
   OrderDispatched,
   OrderPlaced,
@@ -9,14 +10,17 @@ import {
   ReservationRecorded,
   type OrderEvent,
 } from '../../src/ordering/model/events'
+import { Money } from '../../src/ordering/model/values'
 import type { OrderStatusView } from '../../src/ordering/model/views'
 import { OrderStatusViewHandler } from '../../src/ordering/model/handlers/OrderStatusViewHandler'
 import { buyer, orderNumber, orderedLines } from './examples'
 
 const { value } = orderNumber
-const total = { cents: 4827 }
+const total = new Money(4827)
 const placed = new OrderPlaced(value, buyer.id, orderedLines, total.cents)
 const reserved = new ReservationRecorded(value, 'reservation-1')
+const backOrdered = new ReservationRecorded(value, 'reservation-1', ['line-2'])
+const filled = new BackOrderFillRecorded(value, ['line-2'])
 const paid = new PaymentRecorded(value, 'payment-1')
 const dispatched = new OrderDispatched(value, 'shipment-1')
 const canceled = new OrderCanceled(value, buyer.id, 'Changed my mind')
@@ -24,15 +28,18 @@ const canceled = new OrderCanceled(value, buyer.id, 'Changed my mind')
 const after = (...events: OrderEvent[]) => events.reduce<OrderStatusView | undefined>(OrderStatusViewHandler.handle, undefined)
 const common = { orderNumber, buyer, total, placedOn: placed.occurredOn, backOrderedLines: [] }
 
-// One View, in five Threads of the Event Model.
+// One View, in six Threads of the Event Model.
 describe('View Order Status', () => {
   it('Placed', () => {
     expect(after(placed)).toEqual({ ...common, status: 'Placed' })
   })
 
   it('Reserved, with a line back-ordered', () => {
-    const backOrdered = new ReservationRecorded(value, 'reservation-1', ['line-2'])
     expect(after(placed, backOrdered)).toEqual({ ...common, status: 'Reserved', backOrderedLines: ['line-2'] })
+  })
+
+  it('Back-order filled', () => {
+    expect(after(placed, backOrdered, filled)).toEqual({ ...common, status: 'Reserved' })
   })
 
   it('Captured', () => {

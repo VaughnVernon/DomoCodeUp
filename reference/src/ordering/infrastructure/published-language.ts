@@ -48,6 +48,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         reason: event.reason,
       }
     case 'ReservationRecorded':
+    case 'BackOrderFillRecorded':
     case 'PaymentRecorded':
       return undefined
   }

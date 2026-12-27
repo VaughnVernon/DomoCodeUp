@@ -4,10 +4,8 @@ import type { PlaceOrder } from '../commands'
 import { OrderPlaced } from '../events'
 import type { OrderResult } from '../Order'
 import { accepted, ignored, refused } from '../result'
-import type { OrderNumber, OrderState } from '../values'
-import { sum } from './money'
-import { asked, ordered, totalOf } from './order-line'
-import { PLACED } from './order-status'
+import { OrderStatus, type OrderNumber, type OrderState } from '../values'
+import { asked, ordered } from './order-line'
 
 /** Place Order does not carry the Order Number, which is assigned here, so it is given. */
 export class PlaceOrderHandler {
@@ -19,9 +17,9 @@ export class PlaceOrderHandler {
       return refused('A quantity is a whole number of at least one.')
 
     const lines = orderLines.map(asked)
-    const total = sum(lines.map(totalOf))
+    const total = lines.map((line) => line.total()).reduce((sum, total) => sum.plus(total))
     return accepted(
-      { orderNumber, buyer, status: PLACED, orderLines: lines, total },
+      { orderNumber, buyer, status: new OrderStatus('Placed', ['Placed']), orderLines: lines, total },
       new OrderPlaced(orderNumber.value, buyer.id, lines.map(ordered), total.cents),
     )
   }

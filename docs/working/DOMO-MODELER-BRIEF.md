@@ -1,8 +1,8 @@
 # Brief for the Domo Modeler session
 
 Ten pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 3, 4, 6, and 8 are built.** Do pieces 9 and 10, then piece 2:
-the reference is waiting for both. Pieces 5 and 7 are independent, and can be done at any time.
+numbers are given here. **Pieces 1, 3, 4, 6, 8, and 9 are built.** Do piece 10, then piece 2:
+the reference is waiting for 10. Pieces 5 and 7 are independent, and can be done at any time.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code, the assembler, and the readiness report are not part of this.
@@ -47,7 +47,10 @@ Read "Where decisions are kept" in the plan: it has the levels, the records, the
 - **A model that the viewer cannot open** must not have its name revealed by the artifact.
 - It needs a migration, which Vaughn runs.
 
-**To ask Vaughn:** which plans include it, and what others see.
+- **Who can use it** (D45): anyone, on any plan, Guest included, with the access above. Don't check the plan or the add-on
+  here; only generating code needs those, and that comes later. An artifact isn't a model, so it doesn't count toward a
+  plan's number of models.
+- **Its readiness report comes next** (D46), so leave room for it beside each context.
 
 **Done when** Ordering's artifact can select its Event Model, Domain Model, and Published Language, and the choices are
 still there after a reload, for another member, and after a selected model is deleted.
@@ -198,7 +201,7 @@ instead of offering a choice.
 **Done when** a new Field on any of the four shows Read Only checked and fixed, with nothing stored for it, and one on an
 Aggregate or Entity can still be checked or not.
 
-## 9. Functions in the Domain Model (D40)
+## 9. Functions in the Domain Model (D40): built 2026-12-26
 
 A Value Object, Entity, or Aggregate can hold data in the model but not say what it can do. So the reference's `reach` and
 `hasReached` are plain functions in the user's code, when they belong to Order Status. `.ddml` could declare them: its Money has
@@ -235,12 +238,14 @@ any type they use:
 
 ## 10. More than one Mapped From (D42)
 
-A Field can name one source, but some have several. In Ordering's Event Model this leaves six warnings, "Nothing maps from …
+A Field can name one source, but some have several. In Ordering's Event Model this leaves seven warnings, "Nothing maps from …
 yet", each for a Field that is in fact used:
 
 | Field | Mapped from today | Also comes from |
 | --- | --- | --- |
-| Order Status View's `orderNumber` | Order Placed | Reservation Recorded, Payment Recorded, Order Dispatched, and Order Canceled |
+| Order Status View's `orderNumber` | Order Placed | Reservation Recorded, Back-Order Fill Recorded, Payment Recorded, Order Dispatched, and Order Canceled |
+| Order Status View's `backOrderedLines` | Reservation Recorded | Back-Order Fill Recorded |
+| Capture On Reservation's `orderNumber` and `backOrderedLines` | Reservation Recorded | Back-Order Fill Recorded |
 | Cancel Order's `orderNumber` and `reason` | The Order Status Screen | The Payment Declined listener |
 
 - **A Field can have a Mapped From for each of several elements,** one at most for each. Each is of any kind there is now: a whole
@@ -252,9 +257,11 @@ yet", each for a Field that is in fact used:
   listener into a Command, has a Field of the same name and type, suggest it as another source.
 - **In the table,** show the first with a count of the others, and list them all when it is opened.
 - **Map ↓** adds a source when the Field already has one from another element. Today it can only add a Field or map an unmapped one.
+- **A Command can be mapped from a Policy** (D44). The check accepts it today where an arrow joins them, but the table of sources in
+  `docs/user/22-event-modeling.md` and `MAPPING_SOURCES` don't list it, and the Command's hint doesn't mention it. Add it to all three.
 - To decide there: how it is stored. A model with one source must read back unchanged, and must not look changed when opened.
 - **Deploy it before any model uses it,** for the same reason as piece 8.
 - `docs/user/22-event-modeling.md` and `04-editor-basics.md` need it.
 
-**Done when** the Fields above have all their sources in Ordering's Event Model, with no completeness error, and those six
+**Done when** the Fields above have all their sources in Ordering's Event Model, with no completeness error, and those seven
 warnings are gone.

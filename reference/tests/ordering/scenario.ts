@@ -3,19 +3,20 @@
 import { stage } from 'domo-actors'
 import { InMemoryDocumentStore, type DocumentStore, type DomainEvent } from 'domo-tactical'
 import { afterAll, beforeEach, expect } from 'vitest'
-import { CancelOrder, PlaceOrder, RecordDispatch, RecordPayment, RecordReservation } from '../../src/ordering/model/commands'
+import { CancelOrder, PlaceOrder, RecordBackOrderFill, RecordDispatch, RecordPayment, RecordReservation } from '../../src/ordering/model/commands'
 import type { OrderEvent } from '../../src/ordering/model/events'
 import type { Decision, Order } from '../../src/ordering/model/Order'
 import type { OrderState } from '../../src/ordering/model/values'
 import { DocumentOrderRepository } from '../../src/ordering/infrastructure/DocumentOrderRepository'
-import { cancelOrder, orderNumber, placeOrder, recordDispatch, recordPayment, recordReservation } from './examples'
+import { cancelOrder, orderNumber, placeOrder, recordBackOrderFill, recordDispatch, recordPayment, recordReservation } from './examples'
 
-type Command = PlaceOrder | RecordReservation | RecordPayment | RecordDispatch | CancelOrder
+type Command = PlaceOrder | RecordReservation | RecordBackOrderFill | RecordPayment | RecordDispatch | CancelOrder
 
 /** The Command that leads to each Given Event: an Aggregate that stores its state cannot replay Events. */
 const leadingTo = {
   OrderPlaced: placeOrder,
   ReservationRecorded: recordReservation,
+  BackOrderFillRecorded: recordBackOrderFill,
   PaymentRecorded: recordPayment,
   OrderDispatched: recordDispatch,
   OrderCanceled: cancelOrder,
@@ -40,6 +41,7 @@ afterAll(() => stage().close())
 const tell = (command: Command): Promise<Decision> => {
   if (command instanceof PlaceOrder) return order.placeOrder(command)
   if (command instanceof RecordReservation) return order.recordReservation(command)
+  if (command instanceof RecordBackOrderFill) return order.recordBackOrderFill(command)
   if (command instanceof RecordPayment) return order.recordPayment(command)
   if (command instanceof RecordDispatch) return order.recordDispatch(command)
   return order.cancelOrder(command)
@@ -50,9 +52,11 @@ const saved = async () => ({
   events: (await documents.getSources(orderNumber.value)).length,
 })
 
-export async function given(...events: (keyof typeof leadingTo)[]): Promise<void> {
-  for (const event of events) {
-    const led = await tell(leadingTo[event])
+/** Each Given Event by name, or with the Command that leads to it when its values are not the usual ones. */
+export async function given(...events: (keyof typeof leadingTo | [event: keyof typeof leadingTo, from: Command])[]): Promise<void> {
+  for (const each of events) {
+    const [event, from] = typeof each === 'string' ? [each, leadingTo[each]] : each
+    const led = await tell(from)
     expect(led.isSuccess() && led.value.map(({ type }) => type), `Given ${event}`).toEqual([event])
   }
 }

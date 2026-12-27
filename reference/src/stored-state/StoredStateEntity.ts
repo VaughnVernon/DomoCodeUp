@@ -1,4 +1,5 @@
 import { EntityActor, StorageException, type DocumentStore, type DomainEvent } from 'domo-tactical'
+import type { DataOf } from './DataOf'
 
 /**
  * The base of an Aggregate that stores its current state, and still emits Domain Events (D16).
@@ -8,7 +9,7 @@ import { EntityActor, StorageException, type DocumentStore, type DomainEvent } f
  * This belongs in `domo-tactical`, beside `EventSourcedEntity`. It is here until it is accepted there.
  */
 export abstract class StoredStateEntity<STATE> extends EntityActor {
-  private current: STATE | undefined
+  private current: DataOf<STATE> | undefined
   private version = 0
 
   protected constructor(
@@ -24,8 +25,11 @@ export abstract class StoredStateEntity<STATE> extends EntityActor {
    * nothing it does counts until `save`.
    */
   protected state(): STATE | undefined {
-    return structuredClone(this.current)
+    return this.current === undefined ? undefined : this.revive(structuredClone(this.current))
   }
+
+  /** The state from its stored data, which has none of its types' functions. */
+  protected abstract revive(data: DataOf<STATE>): STATE
 
   /** Runs before any other message, because the mailbox delivers in order. */
   override async start(): Promise<void> {
@@ -33,7 +37,7 @@ export abstract class StoredStateEntity<STATE> extends EntityActor {
   }
 
   protected override async restore(): Promise<void> {
-    const read = await this.store.read<STATE>(this.documentId, this.documentType)
+    const read = await this.store.read<DataOf<STATE>>(this.documentId, this.documentType)
     if (read.outcome.success && read.state !== null) {
       this.current = read.state
       this.version = read.stateVersion
@@ -53,7 +57,7 @@ export abstract class StoredStateEntity<STATE> extends EntityActor {
       if (error.result === 'ConcurrencyViolation') await this.restore()
       throw error
     }
-    this.current = next
+    this.current = next as DataOf<STATE>
     this.version += 1
   }
 }

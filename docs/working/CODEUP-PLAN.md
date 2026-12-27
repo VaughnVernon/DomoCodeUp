@@ -41,7 +41,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D22** | An Order Line holds a **Product:** SKU, description, and price, from the Catalog Context, as they were when the Order was placed. The browser sends the SKU and quantity only. | 2026-12-25 |
 | **D23** | **In an Event Model, another context's Event has its own Thread in its own Subdomain,** just left of the Thread that listens for it. A Message Listener there receives it. The source's Thread may show only the Event, or outline how it comes about. | 2026-12-25 |
 | **D24** | **In an Event Model, a View is shown again just right of each Event that updates it,** in a Thread of its own, named for the View and the stage. It is one View, not several: CodeUp! joins its Threads by the View's `logicalId`, generates one projection, and takes each Thread's scenarios as its tests. This is for clarity, and is not required: one Thread that receives every Event means the same. | 2026-12-26 |
-| **D25** | **No payment is drawn while a line is back-ordered.** Billing authorizes the full amount first (Payment Authorized), which holds it without drawing it; it is captured once the back-ordered lines are ready to ship. What tells Ordering that they are is open question 9. | 2026-12-26 |
+| **D25** | **No payment is drawn while a line is back-ordered.** Billing authorizes the full amount first (Payment Authorized), which holds it without drawing it; it is captured once the back-ordered lines are ready to ship. Inventory's Back-Order Filled tells Ordering that they are (D43). | 2026-12-26 |
 | **D26** | **A refused Command returns its reason; it is not thrown.** `domo-actors` treats a throw as a fault, and suspends and restarts the actor. An ignored Command succeeds with no Events. | 2026-12-26 |
 | **D27** | **Enum** is a Domain Model element with a name and a list of values. A Field uses it as its type, by `logicalId`, as it does any element. It is a type and not a Trait: a Trait says how data is used, and has no name or values to give. A Published Language still publishes it as `string`. | 2026-12-26 |
 | **D28** | **A Field holds One, a List, or a Set** of its type. This replaces Array, and is never an element of its own. `[]` means List, so existing Fields keep their meaning. In text: `List<OrderLine>`, `Set<Stage>`. No collection holds a collection. A Published Language publishes a Set as an array. | 2026-12-26 |
@@ -59,6 +59,10 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D40** | **The Domain Model can declare functions** on a Value Object, Entity, or Aggregate: a name, parameters, a return type, and a description, but no body. CodeUp! generates the method, and it calls the user's handler (D39). Moved from Phase 5 to before the CodeUp! artifact, so that generated types get their behavior back and the assembler can read functions from the start. Invariants and constraints stay in Phase 5; handlers cover them until then. | 2026-12-26 |
 | **D41** | **On a screen's Field, a Mapped From together with a Session origin means that the two must match.** The Order Status Screen's `buyer` comes from the View's `buyer` and from the session, so the View is shown only to its own Buyer; anyone else is told what they would be told if it did not exist. CodeUp! generates that check, on the server. **A Command still takes the person from the session only,** never from a screen, since a browser could send someone else's id. | 2026-12-26 |
 | **D42** | **A Field can have more than one Mapped From,** each from a different element. The View finds the order that each Event is about by that Event's `orderNumber`, and Cancel Order's Fields come from the screen or from the Payment Declined listener. Without this, CodeUp! would have to guess. | 2026-12-26 |
+| **D43** | **Inventory says when back-ordered lines have stock,** with its Event Back-Order Filled, which names those lines. Ordering records it with Record Back-Order Fill, and emits Back-Order Fill Recorded, which also names any lines still back-ordered. The Order stays Reserved. When none is left, Capture On Reservation asks for the payment, once. **The Order ships whole for now;** shipping the lines in stock first is ADR-0003, still only proposed. A repeat is recognized by the lines themselves (D21). | 2026-12-26 |
+| **D44** | **What a Policy asks of another context is that context's Command,** shown in its own Thread beside the Event that answers it, such as Inventory's Reserve Stock. The Policy has Fields, mapped from its Event, and the Command's Fields are mapped from the Policy. CodeUp! then generates the port and the Command, and the Policy's handler only says whether to ask. It does no I/O. | 2026-12-26 |
+| **D45** | **Anyone, on any plan, can configure a CodeUp! artifact and see its readiness report.** Only generating code needs Pro and the CodeUp! add-on: the CLI, its keys, and the specification it reads. The server checks the purchase, not only the plan. | 2026-12-26 |
+| **D46** | **The readiness report helps; it never sells and never scares.** It is short, says what is ready first, and fixes what it can with one click. It is the same on every plan, and what a plan lacks is never one of its items. See "The readiness report". | 2026-12-26 |
 
 ### How it runs
 
@@ -136,7 +140,7 @@ them. A second view of the same data has nothing to keep in step.
 | `previous.*`, `current.*` | Partly: Mapped From the Aggregate, or a Derived origin. Neither says before or after |
 | `assert` | Scenarios, including Rejected with its reason |
 | Value `validation`, `mask`, `range` | **Missing** (Phase 5) |
-| State-transformation functions, such as `transactDeposit` | Handlers, which the user owns (D39). A Value Object's `Functions` are declared in the Domain Model (D40), **not built yet** |
+| State-transformation functions, such as `transactDeposit` | Handlers, which the user owns (D39). A Value Object's `Functions` are declared in the Domain Model (D40) |
 
 ## What each model contributes
 
@@ -221,7 +225,7 @@ Generate  Bounded Context   Threads from                    Domain Model      Pu
   adds the artifact, checks it, and saves.
 - The user changes what is wrong or missing, such as adding an unlinked Event Model.
 - A context can also differ here from the Product's event sourced or stored state default.
-- Later, the readiness report shows beside each context: "Ready", or how many things are missing.
+- Later, the readiness report shows beside each context: "Ready", or how many things it still needs.
 
 **The badge:** each selected model's row in the dashboard has a small CodeUp! badge. Hovering lists the contexts that use
 the model, and clicking opens the Domain's artifact. It shows the selection and is not a switch, since one EventStorming
@@ -405,17 +409,38 @@ model content, so a change to a model's stored shape cannot break an installed C
 
 ### 2. The readiness report
 
-What is missing or ambiguous, by context and Thread, each linked to its element. **Useful before any code exists**, so
-it is the first thing to ship.
+What each context's Threads have, and what they still need, before code can be generated. **Useful before any code exists**, so
+it is the first thing to ship, and for everyone (D45).
 
-| Severity | Examples |
+**It is there to help** (D46). Someone who has never bought CodeUp! should finish reading it with a better model and the feeling
+that they are close:
+
+- **What is ready comes first:** "4 of 6 Threads are ready", then what the others need, one Thread at a time.
+- **Only what matters.** An item is there because the generated code would be missing something or would be wrong. If CodeUp! can do
+  without it, it isn't listed. A healthy model has an empty list, and the report says so.
+- **One item for each cause,** however many places it shows. One Field on five copies of an element is one item.
+- **Each item says what to do,** in a sentence, and what it makes possible. It doesn't grade the model, and has no score and no red.
+- **Nothing about plans among the items.** Where generating would start, one quiet line says what it needs.
+
+| Kind | Examples |
 | --- | --- |
-| **Blocks the Thread** | No element handles the Command. A Command reaches two Aggregates. A Field has no type |
-| **Warns** | A Command has no scenario, or no Rejected one. No Field has the ID trait. An Aggregate is an Entity in the Domain Model. A Command holds an Entity (D37). A scenario has no example values |
-| **Informs** | An element is in one model only |
+| **Needed,** before this Thread can be generated | Nothing handles the Command. A Command reaches two Aggregates (D17). A Field has no type |
+| **Suggested:** it can be generated, and this would make it better | A Command has no scenario, or none where it is refused. A scenario has no example values |
 
-Information completeness is already checked in Event Modeling (`completeness.ts`); the report includes its results
-rather than repeating its rules.
+**It fixes what it can.** Each item offers the most that is certain, since CodeUp! never guesses (D29):
+
+| When | The item offers | Examples |
+| --- | --- | --- |
+| There is one right answer | **Fix,** and **Fix all** for every such item | A type typed by name that matches one element: link it. An Aggregate that the Domain Model has as an Entity: change its type. A Field with one likely source: map it |
+| There are a few | **The choices,** each one click | No Field has the ID Trait: which one identifies it? |
+| Only a person knows | **Open it,** at the right place, with what can be filled in already there | A Command with no refused scenario: a new one opens with its Given and When, and the reason left empty |
+
+- **A fix shows what it will change first, and can be undone.** Nothing is changed by opening the report.
+- **It needs Edit access to that model.** With View access, the item says what to change and who can.
+- **A suggestion can be dismissed,** as a completeness warning can.
+
+Information completeness is already checked in Event Modeling (`completeness.ts`), with suggestions, Map all, and Undo. The report
+includes its results and uses its fixes, rather than repeating either.
 
 ### 3. Generate by rule
 
@@ -472,12 +497,12 @@ protected regions or markers inside files. A file the user adds elsewhere isn't 
 | Handler | Beside | Example in the reference |
 | --- | --- | --- |
 | One for each Command | `model` | `RecordPaymentHandler` |
-| One for each Policy | `model` | `CaptureOnReservationHandler` waits while a line is back-ordered |
+| One for each Policy, to say whether to act | `model` | `CaptureOnReservationHandler` waits while a line is back-ordered; the Command it leads to is generated (D44) |
 | One for each View, to apply Events | `model` | `OrderStatusViewHandler`: the models don't say which stage each Event sets |
-| Functions on Value Objects and Entities | `model` | `order-status.ts`, until the Domain Model can declare functions (D40); then each generated method calls its handler |
+| One for each function on a Value Object, Entity, or Aggregate (D40) | `model` | `MoneyPlusHandler`, called by the generated `Money.plus` |
 | Making a Command that needs another context's data | `application` | `PlaceOrderRequestHandler` gets each product from the Catalog |
 | Who may see a View, unless D41 says it | `application` | None: the Order Status View's check is generated |
-| Ports to other contexts, and their adapters | `model`, `infrastructure` | `ports.ts`; the reference has no adapters, only stand-ins in its tests |
+| Ports that the models don't show, and every port's adapter | `model`, `infrastructure` | `Catalog`; the ports to Inventory and Billing are generated (D44). The reference has no adapters, only stand-ins in its tests |
 
 **How a Command is handled:**
 
@@ -547,7 +572,7 @@ edited; the seeding script is out of date):
 | **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line, and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft. For D22, drafts of Product 1.0.0, and of Order Line, Order, and Order Placed 2.0.0 |
 | **Hexagonal,** Ordering Slice | Orders Resource, Orders, Order, Order Repository, PostgreSQL | The reference follows this one (D16) |
 | **ADR Log, Glossary** | Three decisions; every Domain Model term | |
-| **Event Model,** Ordering Event Model | Fourteen Threads: Ordering's five Commands; View Order Status after each of their Events (D24); and four that hold the Events of Inventory, Billing, and Shipping (D23). With Fields, Mapped From, and 25 scenarios with example values. Made 2026-12-25; approved 2026-12-26 | |
+| **Event Model,** Ordering Event Model | Seventeen Threads: Ordering's six Commands; View Order Status after each of their Events (D24); and five that hold the Events of Inventory, Billing, and Shipping (D23). With Fields, Mapped From, and 31 scenarios with example values. Made 2026-12-25; approved 2026-12-26 | |
 | **Domain Story,** Ordering Domain Story | Ten sentences, from placing an order to following its status. Made 2026-12-25; to be reviewed | |
 
 **The Threads** (D8):
@@ -556,10 +581,11 @@ edited; the seeding script is out of date):
 | --- | --- | --- |
 | Place Order | Place Order → Order Placed, by the Shopper | Placed. Rejected: no lines |
 | Record Reservation | Record Reservation → Reservation Recorded, from Inventory's Stock Reserved | Reserved. Reserved with some lines back-ordered. Rejected: already canceled. Ignored: already reserved, even once canceled |
+| Record Back-Order Fill | Record Back-Order Fill → Back-Order Fill Recorded, from Inventory's Back-Order Filled (D43) | The last line filled. One of two filled. Rejected: not yet reserved; already canceled. Ignored: already recorded |
 | Record Payment | Record Payment → Payment Recorded, from Billing's Payment Captured | Captured. Rejected: not yet reserved; already canceled. Ignored: already captured |
 | Record Dispatch | Record Dispatch → Order Dispatched, from Shipping's Shipment Dispatched | Dispatched. Rejected: payment not yet captured. Ignored: already dispatched |
 | Cancel Order | Cancel Order → Order Canceled, by the Shopper, or from Billing's Payment Declined | Canceled. Rejected: someone else's order; already dispatched. Ignored: already canceled |
-| View Order Status: Placed, Reserved, Captured, Dispatched, Canceled | The one View, after each of the five Events (D24) | One in each Thread, for its stage |
+| View Order Status: Placed, Reserved, Back-Order Filled, Captured, Dispatched, Canceled | The one View, after each of the six Events (D24) | One in each Thread, for its stage |
 
 - **Another context's Event arrives through a Message Listener,** which translates it into Ordering's Command. It was a
   Policy here before; Event Modeling expects a Command to come from a screen or an Automation. The Event is in its own
@@ -648,10 +674,11 @@ this repository.
 says what is where. What is left, in this order:
 
 1. **The rest of piece 4 of the brief,** a Value Object from flat Fields: done 2026-12-26, and the Event Model's Events are flat.
-2. **Functions in the Domain Model** (D40), piece 9 of the brief. Then Ordering's are declared.
+2. **Functions in the Domain Model** (D40), piece 9 of the brief: done 2026-12-26. Ordering's five are declared, and the reference has them as
+   generated methods, each with a handler of its own.
 3. **More than one Mapped From** (D42), piece 10 of the brief. Then the View and Cancel Order get their other sources.
-4. **The reference follows:** its types get those functions as methods, which call handlers. The check of who may see the
-   Order Status View is generated already (D41).
+4. **The reference follows** piece 10. Back-orders (D43), the Policies' requests (D44), and the check of who may see the Order Status View
+   (D41) are done.
 
 **Done when** its tests pass and Vaughn would accept the code in review. Everything later is measured against it.
 
@@ -676,12 +703,17 @@ generate code:
   to other models. Event Modeling's scenario and completeness code is generalized, not copied.
   **Done when** the reference, modeled again in EventStorming, assembles to the same Threads.
 
-**Done when** the reference assembles with no gaps, and removing any one scenario, Field, or link is reported.
+**Done when** the reference assembles with nothing needed, removing any one scenario, Field, or link is reported, and each of those that
+has one right answer is put back by its Fix.
 
 ### Phase 2: the CLI and rule-based generation
 
 `domo-codeup`, in this repository: `check` (the readiness report), `generate`, and `verify`. Offer `dcu_` keys in
 Account › Tools and accept them on the server, with the same live membership and entitlement checks CodeDig! gets, plus View access to every model read.
+
+⚠️ **The entitlement check must look at the purchase** (D45). `can(env, orgId, "codeup")` in Domo Modeler reads `plan_features` only, so
+it is true for every Pro organization, whether or not it bought the add-on. What was bought is in the subscription's `addons`.
+Nobody can buy it yet: it is "coming soon" in `addon-availability.ts` and `COMING_SOON_ADDONS`, which are emptied when CodeUp! ships.
 
 **Done when** the generated files match the reference's, a second run changes nothing, handlers survive a regeneration, and a
 deleted one is created again.
@@ -752,8 +784,7 @@ before it ships (`PLAN-POLICIES.md` §9.2).
 1. **Event sourced, or stored state?** Settled by D16: stored state.
 2. **Where is that choice recorded?** Settled by D14: a default at the Product level, which a Domain can change for
    one of its contexts. See "Where decisions are kept".
-3. **Does the readiness report need the CodeUp! add-on?** Suggested: no, include it wherever Event Modeling is. It
-   improves models for everyone and shows what CodeUp! would do.
+3. **Does the readiness report need the CodeUp! add-on?** Settled by D45: no.
 4. **May one Command change two Aggregates?** Settled by D17: no, it blocks the Thread.
 5. **Can an Event Model and an EventStorming feed one Context Map?** Settled by D14: not through links, which are one to
    one, but both can be selected as sources of Threads. Ordering's Event Model is selected, and stays unlinked.
@@ -772,16 +803,13 @@ before it ships (`PLAN-POLICIES.md` §9.2).
 8. **How does Shipping learn the shipping address?** Settled 2026-12-26 by D32: it asks the user identity service, by the
    buyer's id, which Order Placed publishes. That service is only pretended for now: a stand-in that answers with one of 5
    to 10 fake addresses, chosen at random. It is built with Shipping, which is what calls it (Phase 4).
-9. **What happens when a back-ordered line becomes ready to ship?** Open; it follows from D25. Nothing in the models says
-   that it is, so today such an order stays Reserved and is never captured or dispatched. A second Stock Reserved would
-   be ignored, since the order has already reached Reserved (D21). To settle: the Event that says so, and whether the
-   lines in stock ship first, which is ADR-0003 (still only proposed).
+9. **What happens when a back-ordered line becomes ready to ship?** Settled by D43. Whether the lines in stock ship first is ADR-0003.
 10. **What the reference code found missing in the models.** Open:
     - Settled 2026-12-26: scenarios now say that a quantity is at least one, and that a dispatch reported for a canceled
       order is refused.
     - A scenario compares Events only, so it cannot see a change that no Event shows.
-    - What a Policy asks of another context is only prose, so its port is written by hand. A Command in that context's
-      Thread, beside the Event already there, would say it.
+    - Settled by D44: what a Policy asks of another context is that context's Command.
+    - What Ordering asks of the Catalog is still only prose, so its port is written by hand.
     - The rest is in `reference/README.md`, under "What the models do not say yet".
 11. **What `domo-tactical` and `domo-actors` need.** Open:
     - `StoredStateEntity`, now in `reference/`;

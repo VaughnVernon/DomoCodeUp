@@ -1,6 +1,7 @@
 // Yours. CodeUp! created this file once, and never changes it.
 
 import type { OrderEvent } from '../events'
+import { Money } from '../values'
 import type { OrderStatusView } from '../views'
 
 /** The View after an Event. Order Placed starts it; without that there is nothing to update. */
@@ -11,7 +12,7 @@ export class OrderStatusViewHandler {
         orderNumber: { value: event.orderNumber },
         buyer: { id: event.buyerId },
         status: 'Placed',
-        total: { cents: event.totalInCents },
+        total: new Money(event.totalInCents),
         placedOn: event.occurredOn,
         backOrderedLines: [],
       }
@@ -20,6 +21,8 @@ export class OrderStatusViewHandler {
     switch (event.type) {
       case 'ReservationRecorded':
         return { ...view, status: 'Reserved', backOrderedLines: event.backOrderedLines }
+      case 'BackOrderFillRecorded':
+        return { ...view, backOrderedLines: event.backOrderedLines }
       case 'PaymentRecorded':
         return { ...view, status: 'Captured' }
       case 'OrderDispatched':

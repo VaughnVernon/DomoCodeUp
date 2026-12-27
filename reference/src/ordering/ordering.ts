@@ -2,6 +2,7 @@
 
 import type { DocumentStore } from 'domo-tactical'
 import {
+  BackOrderFilledListener,
   PaymentCapturedListener,
   PaymentDeclinedListener,
   ShipmentDispatchedListener,
@@ -13,8 +14,9 @@ import { DocumentOrderRepository } from './infrastructure/DocumentOrderRepositor
 import { OrderStatusProjectionActor } from './infrastructure/OrderStatusProjectionActor'
 import { toPublished } from './infrastructure/published-language'
 import type { OrderEvent } from './model/events'
-import type { Billing, Catalog, Inventory } from './model/handlers/ports'
+import type { Catalog } from './model/handlers/ports'
 import { CaptureOnReservation, ReserveOnPlacement } from './model/policies'
+import type { Billing, Inventory } from './model/ports'
 
 export interface OrderingPorts {
   readonly store: DocumentStore
@@ -40,7 +42,7 @@ export function ordering(ports: OrderingPorts) {
     },
     async (event) => {
       if (event.type === 'OrderPlaced') await reserveOnPlacement.when(event)
-      if (event.type === 'ReservationRecorded') await captureOnReservation.when(event)
+      if (event.type === 'ReservationRecorded' || event.type === 'BackOrderFillRecorded') await captureOnReservation.when(event)
     },
   ]
 
@@ -56,6 +58,7 @@ export function ordering(ports: OrderingPorts) {
     orders,
     listeners: {
       stockReserved: new StockReservedListener(orders),
+      backOrderFilled: new BackOrderFilledListener(orders),
       paymentCaptured: new PaymentCapturedListener(orders),
       paymentDeclined: new PaymentDeclinedListener(orders),
       shipmentDispatched: new ShipmentDispatchedListener(orders),

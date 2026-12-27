@@ -12,8 +12,8 @@ import { buyer, orderLines } from './examples'
 describe('Ordering', () => {
   let store: DocumentStore
   let published: PublishedEvent[]
-  const inventory = { reserve: vi.fn(async () => {}) }
-  const billing = { capture: vi.fn(async () => {}) }
+  const inventory = { reserveStock: vi.fn(async () => {}) }
+  const billing = { capturePayment: vi.fn(async () => {}) }
   const undelivered = vi.fn()
   let context: ReturnType<typeof ordering>
 
@@ -52,10 +52,10 @@ describe('Ordering', () => {
   it('takes an order from placement to dispatch', async () => {
     const orderNumber = await place()
     const { listeners, orders } = context
-    expect(inventory.reserve).toHaveBeenCalledOnce()
+    expect(inventory.reserveStock).toHaveBeenCalledOnce()
 
     await listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1' })
-    expect(billing.capture).toHaveBeenCalledExactlyOnceWith(orderNumber)
+    expect(billing.capturePayment).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ orderNumber }))
 
     await listeners.paymentCaptured.receive({ orderNumber, paymentId: 'p-1' })
     await listeners.shipmentDispatched.receive({ orderNumber, shipmentId: 's-1' })
@@ -69,7 +69,7 @@ describe('Ordering', () => {
     const orderNumber = await place()
     await context.listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1' })
     await context.listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1' })
-    expect(billing.capture).toHaveBeenCalledOnce()
+    expect(billing.capturePayment).toHaveBeenCalledOnce()
   })
 
   it('marks a back-ordered line on the Order, and draws no payment for it yet', async () => {
@@ -81,7 +81,23 @@ describe('Ordering', () => {
 
     // Only `backOrdered` differs.
     expect(await stored()).toEqual([book, { ...toteBag, backOrdered: true }])
-    expect(billing.capture).not.toHaveBeenCalled()
+    expect(billing.capturePayment).not.toHaveBeenCalled()
+  })
+
+  it('draws the payment once every back-ordered line is filled, and only once', async () => {
+    const orderNumber = await place()
+    const { listeners, orders } = context
+    const lines = (await store.read<OrderState>(orderNumber.value, 'Order')).state!.orderLines.map(({ id }) => id)
+
+    await listeners.stockReserved.receive({ orderNumber, reservationId: 'r-1', backOrderedLines: lines })
+    await listeners.backOrderFilled.receive({ orderNumber, filledLines: [lines[0]!] })
+    expect(billing.capturePayment).not.toHaveBeenCalled()
+    expect(await orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Reserved', backOrderedLines: [lines[1]] })
+
+    await listeners.backOrderFilled.receive({ orderNumber, filledLines: [lines[1]!] })
+    await listeners.backOrderFilled.receive({ orderNumber, filledLines: [lines[1]!] })
+    expect(billing.capturePayment).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ orderNumber }))
+    expect(await orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Reserved', backOrderedLines: [] })
   })
 
   it('cancels when the payment is declined', async () => {
@@ -129,7 +145,7 @@ describe('Ordering', () => {
   })
 
   it('keeps an order when a handler fails, and reports what was not delivered', async () => {
-    inventory.reserve.mockRejectedValueOnce(new Error('Inventory is down'))
+    inventory.reserveStock.mockRejectedValueOnce(new Error('Inventory is down'))
     const orderNumber = await place()
     expect(undelivered).toHaveBeenCalledOnce()
     expect(await context.orders.viewOrderStatus(buyer, orderNumber)).toMatchObject({ status: 'Placed' })
