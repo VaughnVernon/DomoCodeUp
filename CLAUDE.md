@@ -7,9 +7,8 @@ The other files in `docs/working/` are earlier ideas, kept for reference; where 
 
 ## Status (2026-12-26)
 
-- **Phase 0 is under way:** Ordering's models are complete, and the code CodeUp! should generate for it is in
-  `reference/`, written by hand and reviewed. It lacks only more than one Mapped From
-  (D42), which the Domo Modeler session builds (see Phase 0 in the plan). Don't start another phase until Vaughn says to.
+- **Phase 0 is complete:** Ordering's models are complete, and the code CodeUp! should generate for it is in
+  `reference/`, written by hand. Phase 1 is next; don't start it until Vaughn says to.
 - Built in Domo Modeler: the Aggregate element, and plain and Subdomain swimlanes in EventStorming and Flow.
 
 ## What goes where

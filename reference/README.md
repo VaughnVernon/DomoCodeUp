@@ -18,7 +18,7 @@ CodeUp! creates a handler that is missing, and never changes one that is there.
 | Where | Holds |
 | --- | --- |
 | `src/ordering/model/` | The Order, its values, Commands, Events, View, and Policies, and the ports to Inventory and Billing |
-| **`src/ordering/model/handlers/`** | **What each Command, Policy, and function decides, how Events change the View, and the port to the Catalog** |
+| **`src/ordering/model/handlers/`** | **What each Command, Policy, and function decides, the View's stage, and the port to the Catalog** |
 | `src/ordering/application/` | `Orders`, the way in; and the Message Listeners |
 | **`src/ordering/application/handlers/`** | **How a request becomes Place Order** |
 | `src/ordering/contracts/` | The Published Language, and the Events that Ordering receives |
@@ -55,22 +55,16 @@ Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers
 
 ## What the models do not say yet
 
-The Commands, Events, values, and View match the live models (2026-12-26). A generator that never guesses (D29) still could not
-know three things, because a Field can have only one Mapped From (D42, piece 10 of the brief):
+The Commands, Events, values, and View match the live models (2026-12-26), and so does where each Field comes from. What the
+models don't say is in `handlers`:
 
-| In the code | The models say |
-| --- | --- |
-| Every Event finds its Order Status View by `orderNumber` (`OrderStatusProjectionActor`) | Only that Order Placed supplies it |
-| Back-Order Fill Recorded supplies the View's `backOrderedLines`, and what Capture On Reservation decides by (`policies.ts`) | Only that Reservation Recorded does |
-| Payment Declined supplies Cancel Order's `orderNumber` and `reason` (`listeners.ts`) | Only that the screen does |
-
-**In `handlers`, because the models don't say them:** the port to the Catalog, and the View's stage after each Event.
-
-**To confirm when the generator is written:** that the models say enough to know that Place Order needs the Catalog, and which
-Fields come from the session. `application/Orders.ts` depends on both.
+- **The View's stage after each Event.** `status` is Derived, so `OrderStatusViewStatusHandler` decides it. The rest of the View is
+  generated from its Mapped Froms.
+- **The Catalog.** Only a description says that Place Order's products and prices come from there, so its port and
+  `PlaceOrderRequestHandler` are the user's. A generator could not know to create them: see open question 10 in the plan.
 
 **Conventions, not guesses.** The generator would do these the same way for any model: `Rejection` and `Decision`, `Result`,
-method names taken from Commands, a method such as `cancelOrderOnPaymentDeclined` for a Command that another context's Event
+the Event that supplies every Field a View must have starts that View, method names taken from Commands, a method such as `cancelOrderOnPaymentDeclined` for a Command that another context's Event
 leads to without a shopper, the repository's and publisher's ports, `eventId`, and a contract's `type` and `version`.
 
 **Provisional:** `consumed-events.ts`, until those contexts publish contracts (open question 6).

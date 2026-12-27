@@ -1,8 +1,8 @@
 # Brief for the Domo Modeler session
 
 Ten pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 3, 4, 6, 8, and 9 are built.** Do piece 10, then piece 2:
-the reference is waiting for 10. Pieces 5 and 7 are independent, and can be done at any time.
+numbers are given here. **Pieces 1, 3, 4, 6, 8, 9, and 10 are built.** Piece 2 is next, when Vaughn says
+to start Phase 1. Pieces 5 and 7 are independent, and can be done at any time.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code, the assembler, and the readiness report are not part of this.
@@ -239,7 +239,17 @@ any type they use:
 | Money | `plus(other: Money): Money` |
 | Money | `times(quantity: int): Money` |
 
-## 10. More than one Mapped From (D42)
+## 10. More than one Mapped From (D42): built 2026-12-26
+
+**Checked in Ordering's Event Model:** all ten sources were suggested and added, with no errors, and the seven warnings are gone.
+
+**One thing to improve: "Could also come from" suggests two that are wrong,** and **Add all** would add them. It should not suggest
+these, or should leave them out of Add all:
+
+- Order's `buyer` from Cancel Order. That buyer is whoever asks to cancel, not who placed the order.
+- Order Status View's `buyer` from Order Canceled. That is empty when Billing declines, and `buyer` decides who may see the View (D41).
+
+In both, the source is Optional and the Field is not, so a source like that should not be suggested.
 
 A Field can name one source, but some have several. In Ordering's Event Model this leaves seven warnings, "Nothing maps from …
 yet", each for a Field that is in fact used:

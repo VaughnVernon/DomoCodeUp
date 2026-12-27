@@ -3,7 +3,7 @@
 Generate working, tested code for Bounded Contexts from the models in Domo Modeler, deployable as a modular monolith or
 as microservices.
 
-**Status:** planned (2026-12-24). Only the Aggregate groundwork is built (D6, D7). Decisions made are under "Decisions"; the rest are open.
+**Status:** Phase 0 is complete (2026-12-26); Phase 1 is next. Decisions made are under "Decisions"; the rest are open.
 
 **Where the work is:** this repository holds the CLI, the generator, the Claude Code skill, the reference code, and all
 CodeUp! documents. The DomoModeler repository holds the assembler, its endpoint, the readiness report, the keys, and the
@@ -499,7 +499,7 @@ protected regions or markers inside files. A file the user adds elsewhere isn't 
 | --- | --- | --- |
 | One for each Command | `model` | `RecordPaymentHandler` |
 | One for each Policy, to say whether to act | `model` | `CaptureOnReservationHandler` waits while a line is back-ordered; the Command it leads to is generated (D44) |
-| One for each View, to apply Events | `model` | `OrderStatusViewHandler`: the models don't say which stage each Event sets |
+| One for each Derived Field of a View | `model` | `OrderStatusViewStatusHandler`: the models don't say which stage each Event sets. The rest of the View is generated from its Mapped Froms |
 | One for each function on a Value Object, Entity, or Aggregate (D40) | `model` | `MoneyPlusHandler`, called by the generated `Money.plus` |
 | Making a Command that needs another context's data | `application` | `PlaceOrderRequestHandler` gets each product from the Catalog |
 | Who may see a View, unless D41 says it | `application` | None: the Order Status View's check is generated |
@@ -685,15 +685,9 @@ Each is useful alone. The order puts the least certain part first.
 Complete the models of Ordering described in "The reference", then **write by hand the code CodeUp! should produce,** in
 this repository.
 
-**Written 2026-12-26,** in `reference/`, and reviewed by Vaughn the same day: good for what the models can say now. Its README
-says what is where. What is left, in this order:
-
-1. **The rest of piece 4 of the brief,** a Value Object from flat Fields: done 2026-12-26, and the Event Model's Events are flat.
-2. **Functions in the Domain Model** (D40), piece 9 of the brief: done 2026-12-26. Ordering's five are declared, and the reference has them as
-   generated methods, each with a handler of its own.
-3. **More than one Mapped From** (D42), piece 10 of the brief. Then the View and Cancel Order get their other sources.
-4. **The reference follows** piece 10. Back-orders (D43), the Policies' requests (D44), and the check of who may see the Order Status View
-   (D41) are done.
+**Complete 2026-12-26,** in `reference/`; its README says what is where. Vaughn reviewed it the same day, before functions (D40),
+back-orders (D43), the Policies' requests (D44), and the generated View (D42) were added, so those are still to be reviewed.
+Pieces 4, 9, and 10 of the brief were built for it.
 
 **Done when** its tests pass and Vaughn would accept the code in review. Everything later is measured against it.
 
@@ -827,7 +821,8 @@ before it ships (`PLAN-POLICIES.md` §9.2).
       order is refused.
     - A scenario compares Events only, so it cannot see a change that no Event shows.
     - Settled by D44: what a Policy asks of another context is that context's Command.
-    - What Ordering asks of the Catalog is still only prose, so its port is written by hand.
+    - What Ordering asks of the Catalog is still only prose, so its port is written by hand. Suggested: the Order Checkout screen's lines
+      hold only `sku` and `quantity`, as D22 says, and the Ordered Line's other Fields say that they are loaded from the Catalog.
     - The rest is in `reference/README.md`, under "What the models do not say yet".
 11. **What `domo-tactical` and `domo-actors` need.** Open:
     - `StoredStateEntity`, now in `reference/`;
