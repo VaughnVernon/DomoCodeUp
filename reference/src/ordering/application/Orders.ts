@@ -9,7 +9,6 @@ import type { OrderRepository } from '../model/OrderRepository'
 import type { Buyer, OrderNumber } from '../model/values'
 import type { OrderStatusView, OrderStatusViews } from '../model/views'
 import { PlaceOrderRequestHandler, type PlaceOrderRequest } from './handlers/PlaceOrderRequestHandler'
-import { ViewOrderStatusHandler } from './handlers/ViewOrderStatusHandler'
 
 export type EventsHandler = (events: readonly OrderEvent[]) => Promise<void>
 
@@ -53,9 +52,13 @@ export class Orders {
     return this.cancel(new CancelOrder(orderNumber, undefined, reason))
   }
 
-  /** `buyer` comes from the session, not from the request. */
+  /**
+   * The View, only for its own buyer: undefined for anyone else, as for one that does not exist. `buyer` comes from the
+   * session, not from the request.
+   */
   async viewOrderStatus(buyer: Buyer, orderNumber: OrderNumber): Promise<OrderStatusView | undefined> {
-    return ViewOrderStatusHandler.handle(buyer, await this.statuses.viewOf(orderNumber))
+    const view = await this.statuses.viewOf(orderNumber)
+    return view?.buyer.id === buyer.id ? view : undefined
   }
 
   private cancel(command: CancelOrder): Promise<Decision> {

@@ -15,4 +15,10 @@ describe('Place Order', () => {
     await when(new PlaceOrder(buyer, []))
     await thenRejected('An order has at least one line.')
   })
+
+  it('Refuses a quantity below one', async () => {
+    const [book, toteBag] = orderedLines
+    await when(new PlaceOrder(buyer, [book!, { ...toteBag!, quantity: 0 }]))
+    await thenRejected('A quantity is a whole number of at least one.')
+  })
 })

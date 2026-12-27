@@ -14,7 +14,7 @@ export class PlaceOrderHandler {
   static handle(order: OrderState | undefined, orderNumber: OrderNumber, { buyer, orderLines }: PlaceOrder): OrderResult {
     if (order) return ignored()
     if (orderLines.length === 0) return refused('An order has at least one line.')
-    // Not in the models yet. Without it, a negative quantity would lower the total.
+    // A negative quantity would lower the total.
     if (!orderLines.every(({ quantity }) => Number.isSafeInteger(quantity) && quantity >= 1))
       return refused('A quantity is a whole number of at least one.')
 

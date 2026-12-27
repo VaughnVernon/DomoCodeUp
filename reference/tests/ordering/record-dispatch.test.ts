@@ -17,6 +17,12 @@ describe('Record Dispatch', () => {
     await thenRejected("The order's payment is not captured.")
   })
 
+  it('Refuses a canceled order', async () => {
+    await given('OrderPlaced', 'ReservationRecorded', 'PaymentRecorded', 'OrderCanceled')
+    await when(recordDispatch)
+    await thenRejected('The order is canceled.')
+  })
+
   it('Ignores a dispatch already recorded', async () => {
     await given('OrderPlaced', 'ReservationRecorded', 'PaymentRecorded', 'OrderDispatched')
     await when(recordDispatch)

@@ -20,12 +20,12 @@ CodeUp! creates a handler that is missing, and never changes one that is there.
 | `src/ordering/model/` | The Order, its values, Commands, Events, View, and Policies |
 | **`src/ordering/model/handlers/`** | **What each Command and Policy decides, how Events change the View, the functions they use, and the ports to other contexts** |
 | `src/ordering/application/` | `Orders`, the way in; and the Message Listeners |
-| **`src/ordering/application/handlers/`** | **How a request becomes Place Order, and who may see an order's status** |
+| **`src/ordering/application/handlers/`** | **How a request becomes Place Order** |
 | `src/ordering/contracts/` | The Published Language, and the Events that Ordering receives |
 | `src/ordering/infrastructure/` | The repository, the projection's storage, the translation to the Published Language |
 | `src/ordering/ordering.ts` | Wiring |
 | `src/stored-state/` | A base class that belongs in `domo-tactical` |
-| `tests/ordering/` | One test for each of the Event Model's 23 scenarios, and the boundaries. `ordering.test.ts` is by hand |
+| `tests/ordering/` | One test for each of the Event Model's 25 scenarios, and the boundaries. `ordering.test.ts` is by hand |
 
 Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers/RecordReservationHandler.ts` and
 `tests/ordering/record-reservation.test.ts`.
@@ -42,7 +42,8 @@ Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers
 - **An Optional collection is empty, never missing.** Any other Optional Field may be left out.
 - **An Event's `id` is `eventId` in code,** since `Source` in `domo-tactical` has a method named `id`.
 - **A shopper's own id comes from the session, never from the request.** `Orders.cancelOrder` and
-  `Orders.viewOrderStatus` take it, and someone else's order is treated as one that does not exist.
+  `Orders.viewOrderStatus` take it, and someone else's order is treated as one that does not exist. The View's check is
+  generated, from the screen's `buyer` (D41).
   `cancelOrderOnPaymentDeclined` names no buyer to check, and is for Billing's listener only.
 - **Events are flat; everything else is rich.** The Order puts its values into an Event as scalars and strings, and whatever
   receives the Event builds the types it needs. Only the list of order lines has a type, `OrderedLine`, which is flat too.

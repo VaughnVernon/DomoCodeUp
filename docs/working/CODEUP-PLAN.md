@@ -476,7 +476,7 @@ protected regions or markers inside files. A file the user adds elsewhere isn't 
 | One for each View, to apply Events | `model` | `OrderStatusViewHandler`: the models don't say which stage each Event sets |
 | Functions on Value Objects and Entities | `model` | `order-status.ts`, until the Domain Model can declare functions (D40); then each generated method calls its handler |
 | Making a Command that needs another context's data | `application` | `PlaceOrderRequestHandler` gets each product from the Catalog |
-| Who may see a View, unless D41 says it | `application` | `ViewOrderStatusHandler`, until the reference follows D41 |
+| Who may see a View, unless D41 says it | `application` | None: the Order Status View's check is generated |
 | Ports to other contexts, and their adapters | `model`, `infrastructure` | `ports.ts`; the reference has no adapters, only stand-ins in its tests |
 
 **How a Command is handled:**
@@ -547,7 +547,7 @@ edited; the seeding script is out of date):
 | **Published Language,** Ordering PL (`HarborlineGoods.Orders`) | Thirteen schemas at 1.0.0, Order Placed among them, with Buyer, Order, Order Line, and Money | Order Canceled and Order Dispatched held only an id; each now has a fuller 1.1.0 draft. For D22, drafts of Product 1.0.0, and of Order Line, Order, and Order Placed 2.0.0 |
 | **Hexagonal,** Ordering Slice | Orders Resource, Orders, Order, Order Repository, PostgreSQL | The reference follows this one (D16) |
 | **ADR Log, Glossary** | Three decisions; every Domain Model term | |
-| **Event Model,** Ordering Event Model | Fourteen Threads: Ordering's five Commands; View Order Status after each of their Events (D24); and four that hold the Events of Inventory, Billing, and Shipping (D23). With Fields, Mapped From, and 23 scenarios with example values. Made 2026-12-25; approved 2026-12-26 | |
+| **Event Model,** Ordering Event Model | Fourteen Threads: Ordering's five Commands; View Order Status after each of their Events (D24); and four that hold the Events of Inventory, Billing, and Shipping (D23). With Fields, Mapped From, and 25 scenarios with example values. Made 2026-12-25; approved 2026-12-26 | |
 | **Domain Story,** Ordering Domain Story | Ten sentences, from placing an order to following its status. Made 2026-12-25; to be reviewed | |
 
 **The Threads** (D8):
@@ -650,8 +650,8 @@ says what is where. What is left, in this order:
 1. **The rest of piece 4 of the brief,** a Value Object from flat Fields: done 2026-12-26, and the Event Model's Events are flat.
 2. **Functions in the Domain Model** (D40), piece 9 of the brief. Then Ordering's are declared.
 3. **More than one Mapped From** (D42), piece 10 of the brief. Then the View and Cancel Order get their other sources.
-4. **The reference follows:** its types get those functions as methods, which call handlers, and the check of who may see the
-   Order Status View is generated (D41).
+4. **The reference follows:** its types get those functions as methods, which call handlers. The check of who may see the
+   Order Status View is generated already (D41).
 
 **Done when** its tests pass and Vaughn would accept the code in review. Everything later is measured against it.
 
@@ -777,9 +777,8 @@ before it ships (`PLAN-POLICIES.md` §9.2).
    be ignored, since the order has already reached Reserved (D21). To settle: the Event that says so, and whether the
    lines in stock ship first, which is ADR-0003 (still only proposed).
 10. **What the reference code found missing in the models.** Open:
-    - No rule says that a quantity is at least one. A negative quantity would lower the total, so the code refuses it;
-      the Event Model needs the scenario.
-    - No scenario covers a dispatch reported for a canceled order. The code refuses it.
+    - Settled 2026-12-26: scenarios now say that a quantity is at least one, and that a dispatch reported for a canceled
+      order is refused.
     - A scenario compares Events only, so it cannot see a change that no Event shows.
     - What a Policy asks of another context is only prose, so its port is written by hand. A Command in that context's
       Thread, beside the Event already there, would say it.
