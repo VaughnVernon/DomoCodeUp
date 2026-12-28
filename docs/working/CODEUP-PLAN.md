@@ -208,15 +208,28 @@ What CodeUp! does by convention (D57), each stated in the readiness report:
 - **Commands and Events that share scenarios share a stream.** A View's scenarios don't count, since one View can read several.
 - **Its identity** is the Field whose example value is the same in every Event and Command of each scenario that has a history. A Command
   with no such Field, such as Place Order, starts a new one.
-- **If two Fields are the same throughout,** as an id and a readable number could be, the report asks which one it is.
 - **Mapped From is a second check, not the source.** It stops where a value comes back from another context.
-- **The user names it once:** "These six Commands share `orderId`. What are they about?" The answer is kept in the artifact. It is the
-  name of an Aggregate that nobody has drawn, so the report also offers to add it.
-- **When a Command has no scenario, or they disagree,** the report asks. It never picks one.
+- **The user names it once:** "These six Commands share `orderId`. What is the name of the state that they change?" The answer is kept in the
+  artifact. It is the name of an Aggregate that nobody has drawn, so the report also offers to add it.
+
+**What the report asks when the scenarios don't settle it** (Vaughn, 2026-12-27). It never picks an answer. The words are in the brief's piece 12:
+
+| When | It asks for |
+| --- | --- |
+| No Field is found yet that the Commands share | The name of the state that they change, listing the Commands by name |
+| The scenarios join Commands that were given different names | Which of those names is right |
+| Two Fields are the same throughout, as an id and a readable number could be | Which one says which Order it is |
+| No scenario has a history to show the identity | Whether the one Field that could be it is |
+| A Command has no scenario | A scenario, since nothing else says whether it starts a new one |
+
+**The artifact keeps,** for each stream: an id that a rename doesn't change, its name, and its Commands. It also keeps the name of the Field chosen as its
+identity, and the user's own Record, Struct, or Type for its state, when there is one.
 
 Tried on Ordering, with the Order taken out (2026-12-27): 28 scenarios gave one stream, with all six Commands and all seven Events. Only
-its identity was the same throughout (`orderNumber` then, and `orderId` since D61). Mapped From alone lost Record Dispatch and Record Back-Order Fill. ⚠️ That is one kind of
-stream, so telling two apart is still to be tried.
+its identity was the same throughout (`orderNumber` then, and `orderId` since D61). Mapped From alone lost Record Dispatch and Record Back-Order Fill.
+
+The assembler, as built, finds that same one stream from the scenarios. It also keeps two kinds of stream apart, in a small model made for its tests.
+⚠️ Two in a real model are still to be tried.
 
 **Its state** is a generated Record, `OrderState`:
 
@@ -811,8 +824,8 @@ Pieces 4, 9, and 10 of the brief were built for it.
 | Functions on a Domain Service | 18 | **Built 2026-12-27** |
 | Behaviors in EventStorming and Event Modeling | 20 | **Built 2026-12-27** |
 | Auto-fill | 21 | Not started. After 19. Nothing waits for it |
-| The assembler | 12 | Next |
-| The readiness report and its endpoint | 13 | After 12. Completes Phase 1 |
+| The assembler | 12 | **Built 2026-12-27.** It needs migration 0020, for the names of streams |
+| The readiness report and its endpoint | 13 | Next. Completes Phase 1 |
 | Published Language sync reads the Fields table | 15 | Not started. Independent |
 | *Beside it, 1a:* Fields as text | 16 | Not started. Independent |
 | *Beside it, 1b:* the two kinds of swimlane | | **Built 2026-12-25** |
@@ -858,9 +871,9 @@ has one right answer is put back by its Fix.
 | --- | --- |
 | Generating one context in TypeScript, stored state (`src/generator/`) | Built. Its output is the reference's, byte for byte, outside `handlers` |
 | Writing into a project, `codeup.json`, and `verify` (`src/project/`, `src/cli/`) | Built |
-| `check` and `generate` from the command line, with a `dcu_` key | Waits for Domo Modeler's assembler (piece 12) and its endpoint for the CLI (piece 19). The words of `check` are written |
+| `check` and `generate` from the command line, with a `dcu_` key | Waits for Domo Modeler's endpoint for the CLI (piece 19), after 13. The assembler is built (piece 12). The words of `check` are written |
 | Domain Services, and Place Order's prices from the Catalog (D22, D54) | Built, from the live models |
-| An Aggregate without a Domain Model (D57) | To check once the assembler gives one. The generator already reads only the specification |
+| An Aggregate without a Domain Model (D57) | To check, now that the assembler can give one. The generator already reads only the specification |
 | `dcu_` keys, and the entitlement check | To build in Domo Modeler (piece 19) |
 | Packaging and release | Not started |
 

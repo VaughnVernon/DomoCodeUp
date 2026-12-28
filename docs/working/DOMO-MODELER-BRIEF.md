@@ -348,6 +348,16 @@ repository first; it is the contract.
   answer, those Threads are unready, with an item that asks.
 - **The artifact needs a place for that answer,** in the context's settings beside `matches`: for each stream, a stable id, its name, and its
   Commands' `logicalId`s. It needs a migration, which Vaughn runs. A Command added later joins a stream by its scenarios, without asking again.
+- **What the user is asked about a stream** (Vaughn, 2026-12-27). It asks for a name, since "What are they about?" was too open-ended:
+  - **Its name:** "These six Commands share `orderId`. What is the name of the state that they change?" When no shared Field is found yet:
+    "No Aggregate handles CancelOrder and PlaceOrder. What is the name of the state that they change?"
+  - **Which name,** when the scenarios join Commands that were given different ones: "The scenarios put Close and Open together, but they were
+    said to change Account and Closing. Choose the one that they change."
+  - **Which Field identifies it,** when the scenarios leave more than one: "Which Field says which Account it is: accountId or branchId?" When
+    no scenario has a history to show it: "Is accountId what says which Account it is?"
+  - **A scenario,** for a Command that has none, since nothing else says whether it starts a new one.
+- **Two optional parts of the stored answer,** added while building: `identity`, the Field chosen by that question, and `type`, the
+  `logicalId` of the user's own Record, Struct, or Type for the state.
 - **`settings`** (2026-12-27) come from `contextSettings` in `codeup-types.ts`, never from the columns, since a context in a monolith has the
   Product's language whatever its own says. If one is still null, nothing was decided: the context isn't ready, and the item opens the
   Product's defaults.
@@ -393,7 +403,8 @@ Read "The readiness report" in the plan. It is short, puts what is ready first, 
   Language and has no Fix. Dismissed, it comes back only when another contract is a Draft.
 - **What is done by convention** (D57) is one quiet line for the context, not an item: "No Domain Model is selected, so Order's Fields are its
   state." There is nothing to fix.
-- **A stream with no name** (D58) is needed, once for each stream: "These six Commands share `orderId`. What are they about?" It takes the name
+- **A stream with no name** (D58) is needed, once for each stream: "These six Commands share `orderId`. What is the name of
+  the state that they change?" It takes the name
   there, or adds an Aggregate with that name to their Threads. When the scenarios don't say which stream a Command belongs to, it lists
   those there are.
 - **A type that is defined nowhere** is needed, once for each type: choose a primitive type, or start a Domain Model with it.
