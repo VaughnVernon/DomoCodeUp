@@ -8,6 +8,7 @@ import { domain } from './typescript/domain'
 import { infrastructure } from './typescript/infrastructure'
 import { withImports } from './typescript/modules'
 import { projectFiles } from './typescript/project'
+import { skillFile } from './typescript/skill'
 import { storedState } from './typescript/stored-state'
 import { tests } from './typescript/tests'
 import { views } from './typescript/views'
@@ -42,6 +43,7 @@ export function generateContext(spec: ContextSpecification): GeneratedFile[] {
       ...tests(model, headers),
     ]),
     ...projectFiles(model.module),
+    skillFile,
   ]
   const seen = new Set<string>()
   for (const { path } of files) {

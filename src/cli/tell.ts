@@ -13,6 +13,7 @@ export function tellOutcome(project: string, { created, updated, removed, notes 
     counts.length ? `${project}: ${counts.join(', ')}.` : `${project}: nothing to change.`,
     ...(handlers.length ? [`Yours to write:\n${handlers.map((path) => `  ${path}`).join('\n')}`] : []),
     ...notes,
+    ...(handlers.length ? [`${handlers.length === 1 ? 'That handler is' : `Those ${handlers.length} files are`} yours to write. To have Claude Code write ${handlers.length === 1 ? 'it' : 'them'}, run \`claude\` in ${project}, then \`/codeup\`, or \`/codeup\` and the name of a Thread.`] : []),
   ].join('\n\n')
 }
 

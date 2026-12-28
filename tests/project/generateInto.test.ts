@@ -209,7 +209,10 @@ describe('The command', () => {
     expect(said).toMatch(/^shop: \d+ created\./)
     expect(said).toContain(`Yours to write:\n`)
     expect(said).toContain(`  ${HANDLER}`)
-    expect(said.endsWith(DRAFTS)).toBe(true)
+    expect(said).toContain(DRAFTS)
+    expect(said.endsWith('To have Claude Code write them, run `claude` in shop, then `/codeup`, or `/codeup` and the name of a Thread.')).toBe(true)
+    // Nothing is new, so there is nothing to hand over.
+    expect(tellOutcome('shop', generate(referenceProject()))).not.toContain('/codeup')
   })
 
   it('gives the readiness report in its own words', () => {

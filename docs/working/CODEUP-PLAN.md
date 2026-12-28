@@ -89,8 +89,12 @@ codebase behind; Claude Code then works on that codebase.
 | --- | --- | --- |
 | 1. Get the key | Domo Modeler, Account › Tools | Download the CLI and create a CodeUp! key (`dcu_…`). It is shown once; only its hash is stored |
 | 2. `domo-codeup generate` | The user's own terminal, not Claude Code | Asks for the key, fetches the specification into memory, writes the code, tests, manifest, and skill, and exits |
-| 3. `/codeup Place Order` | The user's own Claude Code, in the project | Claude reads the generated code, writes the behavior, and runs the tests |
+| 3. `/codeup Place Order` | The user's own Claude Code, in the project | Claude reads the generated code, writes the behavior, and runs the tests. **`/codeup` alone** writes every Thread that has something unwritten, one at a time |
 | 4. `domo-codeup verify` | Anywhere, including by Claude | Checks that no generated file was altered. Needs no key and no network |
+
+**CodeUp! never starts Claude Code** (Vaughn, 2026-12-27). It was just given a key, it is the user's account and cost, and some will write the
+handlers by hand. So when there are new handlers, **`generate` ends by saying what comes next:** "Those 16 files are yours to write. To have Claude Code
+write them, run `claude` in shop, then `/codeup`, or `/codeup` and the name of a Thread."
 
 **The key** works as CodeDig!'s does:
 
@@ -558,6 +562,9 @@ What D16 means for the generated code (`domo-tactical` 0.5.1, read 2026-12-25):
   `domo-tactical`, so that generated projects do not each carry a copy.
 
 ### 4. Claude writes the behavior
+
+**The skill is written, and not yet tried** (2026-12-27): `src/generator/typescript/skill.md`, which the CLI writes to `.claude/skills/codeup/SKILL.md`. It is
+CodeUp!'s, so each run rewrites it, and `verify` checks it.
 
 A short Claude Code skill, written by the CLI, says that this is a CodeUp! codebase, which files are generated, that
 `handlers` is the user's, the conventions, and how to run the tests. It holds no model data. It takes one Thread at a time:

@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import type { GeneratedFile } from '../generator/GeneratedFile'
 import { generateContext, generateDocuments } from '../generator/generate'
 import { DEPENDENCIES } from '../generator/typescript/project'
+import { skillFile } from '../generator/typescript/skill'
 import { pascal } from '../generator/typescript/names'
 import type { ContextSpecification, ContractSpec, DomainDocuments, LogicalId } from '../specification/ContextSpecification'
 import { MANIFEST, emptyManifest, hashOf, isInside, parseManifest, written, type ContextRecord, type FileRecord, type Manifest } from './manifest'
@@ -65,7 +66,7 @@ export function generateInto(project: string, { specifications, documents }: Inp
     if (spec.leftOut.length) notes.push(`Not ready yet, so not generated: ${sentence(spec.leftOut.map(({ name }) => name))}. The readiness report says what to do.`)
     contexts[id] = recordOf(spec)
     for (const file of generateContext(spec)) {
-      const shared = !file.path.includes(`/`) || file.path.startsWith('src/stored-state/')
+      const shared = !file.path.includes(`/`) || file.path.startsWith('src/stored-state/') || file.path === skillFile.path
       const known = wanted.get(file.path)
       if (known && !shared) throw new Error(`Two contexts would both have ${file.path}. Rename one of them.`)
       if (!known) wanted.set(file.path, { file, record: fileRecord(file, shared ? undefined : id) })

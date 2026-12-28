@@ -30,7 +30,7 @@ function errorsIn(directory: string): string[] {
 describe('Ordering', () => {
   it('is generated as the reference has it, except for what is in `handlers`', () => {
     const files = [...generateContext(ordering()), ...generateDocuments(documents())].filter(({ owner }) => owner === 'codeup')
-    expect(files).toHaveLength(38)
+    expect(files).toHaveLength(39)
     for (const { path, content } of files) expect(content, path).toBe(readFileSync(join('reference', path), 'utf8'))
   })
 
@@ -44,6 +44,14 @@ describe('Ordering', () => {
     const project = withDependencies(emptyProject())
     generateInto(project, { specifications: [ordering()] })
     expect(errorsIn(project)).toEqual([])
+  })
+
+  it('has a skill for Claude Code that is the same for every project, and says nothing of the models', () => {
+    const skill = (spec: ContextSpecification) => file(generateContext(spec), '.claude/skills/codeup/SKILL.md')
+    expect(skill(ordering())).toMatch(/^---\nname: codeup\n/)
+    expect(skill(lending())).toBe(skill(ordering()))
+    // Place Order is only its example of a Thread's name.
+    expect(skill(ordering())).not.toMatch(/Harborline|Ordering|OrderPlaced|logical-|dcu_/)
   })
 
   it('compiles when an Optional List comes before a Field that is required', () => {

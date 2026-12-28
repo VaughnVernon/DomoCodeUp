@@ -132,6 +132,10 @@
     }
   },
   "files": {
+    ".claude/skills/codeup/SKILL.md": {
+      "owner": "codeup",
+      "hash": "c664fd5a058edbf6facf5b20f192d82cd941c1fdaaad3038c2a6957ab7af49e9"
+    },
     ".gitignore": {
       "owner": "user"
     },
