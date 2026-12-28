@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-two pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 18, and 20 are built.** Phase 1 has started
-(Vaughn, 2026-12-26), so piece 12 is next, then 22, 13, 19, and 15, in that order (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and needs
-only 12 and 13. Piece 21 comes after 19. Piece 22 is small, and is before 13 because the report includes that check. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 18, 20, and 22 are built.** Phase 1 has started
+(Vaughn, 2026-12-26), so piece 12 is next, then 13, 19, and 15, in that order (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and needs
+only 12 and 13. Piece 21 comes after 19. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -526,7 +526,7 @@ Read "Auto-fill" in the plan: it has what is filled in, and from what. In EventS
 Fields that its Events report, and maps every one of the View's that an Event has; a deleted one doesn't come back; an edited one no longer follows its
 source; and turning it on again changes nothing.
 
-## 22. Enrichment means not necessarily mapped further (D62)
+## 22. Enrichment means not necessarily mapped further (D62): built 2026-12-27, 21:48
 
 - **No "Nothing maps from…" for a Field with the Enrichment Trait.** In `event-modeling/model/completeness.ts`, the condition for `no-destination`
   exempts only Functional.
