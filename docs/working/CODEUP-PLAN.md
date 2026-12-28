@@ -208,7 +208,7 @@ What CodeUp! does by convention (D57), each stated in the readiness report:
 - **Commands and Events that share scenarios share a stream.** A View's scenarios don't count, since one View can read several.
 - **Its identity** is the Field whose example value is the same in every Event and Command of each scenario that has a history. A Command
   with no such Field, such as Place Order, starts a new one.
-- **Mapped From is a second check, not the source.** It stops where a value comes back from another context.
+- **Mapped From is a second check, not the source.** See below.
 - **The user names it once:** "These six Commands share `orderId`. What is the name of the state that they change?" The answer is kept in the
   artifact. It is the name of an Aggregate that nobody has drawn, so the report also offers to add it.
 
@@ -221,6 +221,16 @@ What CodeUp! does by convention (D57), each stated in the readiness report:
 | Two Fields are the same throughout, as an id and a readable number could be | Which one says which Order it is |
 | No scenario has a history to show the identity | Whether the one Field that could be it is |
 | A Command has no scenario | A scenario, since nothing else says whether it starts a new one |
+
+**What Mapped From adds** (Vaughn, 2026-12-27). It never picks an answer, names a stream, or joins Commands:
+
+- **When it disagrees with the scenarios,** the report asks which is right: they point to different Fields, or a Field is mapped and no scenario
+  has the same example value in both.
+- **When a question is asked anyway,** it can add what it suggests, and the user still answers.
+- **When it isn't there, that means nothing,** since it stops where a value comes back from another context. Record Dispatch's `orderId` comes back from
+  Shipping, for example.
+- **When no scenario has a history, it suggests nothing.** A Command that starts something new passes all its Fields on to its Event, so any of them
+  could be suggested.
 
 **The artifact keeps,** for each stream: an id that a rename doesn't change, its name, and its Commands. It also keeps the name of the Field chosen as its
 identity, and the user's own Record, Struct, or Type for its state, when there is one.
