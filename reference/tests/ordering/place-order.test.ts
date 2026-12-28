@@ -35,4 +35,14 @@ describe('Place Order', () => {
     )
     await thenRefused('A quantity is a whole number of at least one.')
   })
+
+  it('Refuses a product the Catalog does not have', async () => {
+    await when(
+      new PlaceOrder(buyer, [
+        { lineId: 'line-1', sku: 'book-iddd', quantity: 1, assumedPriceInCents: 3999 },
+        { lineId: 'line-2', sku: 'not-in-catalog', quantity: 1, assumedPriceInCents: 1000 },
+      ]),
+    )
+    await thenRefused('The Catalog does not have that product.')
+  })
 })

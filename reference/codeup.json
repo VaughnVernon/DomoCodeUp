@@ -95,7 +95,7 @@
         },
         {
           "name": "Ordering Event Model",
-          "contentHash": "sha256:e2394814226e6276e7394555867d01f589363ab0737d85088a7333dcb0b756ee",
+          "contentHash": "sha256:246acbad28cab5dda7b3720a8d53b43749f06c9b4fed5b5711a073ae3b55c1fe",
           "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
           "type": "event-modeling"
         },
@@ -111,7 +111,7 @@
         "language": "typescript",
         "persistence": "stored-state"
       },
-      "specification": "c7d79291de1b27a54384ec3b01c32292cf5cea509371ec064ba6051f7d32b2dd",
+      "specification": "0a9c2d042bb008c99e4b63bcde686d576a4e53e9cdb64de0bf96201ffc71db30",
       "threads": {
         "thread_cancel": "Cancel Order",
         "thread_dispatch": "Record Dispatch",
@@ -158,6 +158,9 @@
     "docs/glossary/ordering-glossary.md": {
       "owner": "codeup",
       "hash": "5ac2a5b465d36366127a04cab594538648fd95dea12932d41f80a83aad4614cc"
+    },
+    "package-lock.json": {
+      "owner": "user"
     },
     "package.json": {
       "owner": "user"
@@ -523,7 +526,7 @@
     "tests/ordering/place-order.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "065535483c3bb151eb59a34f889d0aae48dc114bdddf4dc882edee0e085cb20f"
+      "hash": "9178770c440ddc192a0f98cf68393c9807b69301fe1d9265867acba72107f292"
     },
     "tests/ordering/record-back-order-fill.test.ts": {
       "owner": "codeup",
@@ -538,7 +541,7 @@
     "tests/ordering/record-payment.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "359d20efff41788e7f89a1aa9c1b2ca81daa3b31162195b624f52d304f952ad3"
+      "hash": "d7d07733dcd5730784f2c3bf7ca45bcc010dfa90d8afb8cb1b547eb7d8f6a1c9"
     },
     "tests/ordering/record-reservation.test.ts": {
       "owner": "codeup",

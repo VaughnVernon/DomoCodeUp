@@ -700,10 +700,10 @@ edited; the seeding script is out of date):
 
 | Thread | Command → Event | Scenarios |
 | --- | --- | --- |
-| Place Order | Place Order → Order Placed, by the Shopper | Placed. Rejected: no lines |
+| Place Order | Place Order → Order Placed, by the Shopper | Placed. Rejected: no lines; a quantity below one; a product that the Catalog doesn't have |
 | Record Reservation | Record Reservation → Reservation Recorded, from Inventory's Stock Reserved | Reserved. Reserved with some lines back-ordered. Rejected: already canceled. Ignored: already reserved, even once canceled |
 | Record Back-Order Fill | Record Back-Order Fill → Back-Order Fill Recorded, from Inventory's Back-Order Filled (D43) | The last line filled. One of two filled. Rejected: not yet reserved; already canceled. Ignored: already recorded |
-| Record Payment | Record Payment → Payment Recorded, from Billing's Payment Captured | Captured. Rejected: not yet reserved; already canceled. Ignored: already captured |
+| Record Payment | Record Payment → Payment Recorded, from Billing's Payment Captured | Captured. Rejected: not yet reserved; a line back-ordered; already canceled. Ignored: already captured |
 | Record Dispatch | Record Dispatch → Order Dispatched, from Shipping's Shipment Dispatched | Dispatched. Rejected: payment not yet captured. Ignored: already dispatched |
 | Cancel Order | Cancel Order → Order Canceled, by the Shopper, or from Billing's Payment Declined | Canceled. Rejected: someone else's order; already dispatched. Ignored: already canceled |
 | View Order Status: Placed, Reserved, Back-Order Filled, Captured, Dispatched, Canceled | The one View, after each of the six Events (D24) | One in each Thread, for its stage |
@@ -846,7 +846,7 @@ Pieces 4, 9, and 10 of the brief were built for it.
 | *Beside it, 1b:* reference points, within a model and then to others | | Not started. No piece yet |
 
 The format is written and checked: a trial assembled Ordering from its live models, with its 6 Commands, 6
-Events, and 31 scenarios (34 since D54), all as the reference has them. The trial found these, for the assembler and the report:
+Events, and 31 scenarios (34 since D54, and 36 since 2026-12-28), all as the reference has them. The trial found these, for the assembler and the report:
 
 - **A context has different elements in each model.** The Context Map's Ordering and the Domain Model's Ordering Context share no
   `logicalId`, and an Event Model has only a Subdomain. So the artifact records which box in the Domain Model is which context.
@@ -898,7 +898,7 @@ scenario that starts from another Aggregate's Event, and a name that generated c
 - **Only a Purpose's first paragraph becomes a comment.** A Definition goes to the handler that carries it out, and a `domo` block in a
   Specification is left out, since it repeats the Fields.
 - **`package.json`, `tsconfig.json`, `vitest.config.ts`, and `.gitignore` are the user's:** created when missing. If `package.json` lacks
-  what the generated code needs, the run says what to install.
+  what the generated code needs, the run says what to install. **`package-lock.json` is too,** and only comes with a new `package.json`, since it fits no other (2026-12-28).
 
 `domo-codeup`, in this repository: `check` (the readiness report), `generate`, and `verify`. Offer `dcu_` keys in
 Account › Tools and accept them on the server, with the same live membership and entitlement checks CodeDig! gets, plus View access to every model read.
@@ -930,6 +930,20 @@ The skill, the conventions, and the check that generated files were not altered.
 
 **Done when** the reference's tests pass from newly created handlers, on several runs in a row, with no person
 editing code. Record how often it succeeds and what it costs; that decides whether Phase 4 starts.
+
+**Runs so far.** The results are in `docs/marketing/CODEUP-LOW-COST-SOLUTION-PROVIDER.md`, for use outside too.
+
+| Run | Generated tests | The reference's `ordering.test.ts` | Time | Cost |
+| --- | --- | --- | --- | --- |
+| 1: 2026-12-28, Claude Opus 5.6 at high effort, `/codeup` with no Thread named | 36 of 36 | 24 of 25 | 2 min 23 s | $1.15 |
+
+What run 1 found:
+
+- **A product that the Catalog doesn't have** had no scenario, which is the one test that failed. Place Order is refused (Vaughn, 2026-12-28), in scenario 35.
+- **A payment could be recorded while a line was back-ordered,** against D25, in the reference too. Record Payment is refused (Vaughn, 2026-12-28), in scenario 36.
+- **`npm install` fails in a new project** with npm 10.9 (tried 10.9.0 and 10.9.11), because of how it resolves vitest 4.1. It works with npm 11, or with a lock file.
+  So a new project gets a `package-lock.json` (Vaughn, 2026-12-28).
+- **Whether the View's `filledLines` should show every fill,** or only the latest, is still open.
 
 **Then change the business:** add partial shipments to Ordering's models (D47), and regenerate. **Done when** the generated files follow, no
 handler is lost or overwritten, and the ones that need attention are named.

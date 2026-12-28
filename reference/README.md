@@ -29,7 +29,7 @@ CodeUp! creates a handler that is missing, and never changes one that is there.
 | `src/stored-state/` | A base class that belongs in `domo-tactical` |
 | `.claude/skills/codeup/` | How Claude Code writes the handlers, when it is asked to |
 | `docs/adr/`, `docs/glossary/` | Ordering's decisions and its Glossary (D51) |
-| `tests/ordering/` | One test for each of the Event Model's 34 scenarios, and the boundaries. `ordering.test.ts` is by hand |
+| `tests/ordering/` | One test for each of the Event Model's 36 scenarios, and the boundaries. `ordering.test.ts` is by hand |
 | **`tests/ordering/handlers/`** | **What the two Domain Services answer in those tests** |
 
 Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers/RecordReservationHandler.ts` and

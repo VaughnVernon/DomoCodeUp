@@ -31,7 +31,7 @@
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "type": "event-modeling",
       "name": "Ordering Event Model",
-      "contentHash": "sha256:e2394814226e6276e7394555867d01f589363ab0737d85088a7333dcb0b756ee"
+      "contentHash": "sha256:246acbad28cab5dda7b3720a8d53b43749f06c9b4fed5b5711a073ae3b55c1fe"
     },
     {
       "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
@@ -3617,6 +3617,38 @@
             "outcome": "refused",
             "reason": "A quantity is a whole number of at least one."
           }
+        },
+        {
+          "id": "scenario_35",
+          "name": "Refuses a product the Catalog does not have",
+          "kind": "command",
+          "given": [],
+          "when": {
+            "element": "logical-01MAQS48J026CKTAMDSKV9TXY6",
+            "values": {
+              "fld_placeOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_placeOrder_orderLines": [
+                {
+                  "lineId": "line-1",
+                  "sku": "book-iddd",
+                  "quantity": 1,
+                  "assumedPriceInCents": 3999
+                },
+                {
+                  "lineId": "line-2",
+                  "sku": "not-in-catalog",
+                  "quantity": 1,
+                  "assumedPriceInCents": 1000
+                }
+              ]
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The Catalog does not have that product."
+          }
         }
       ]
     },
@@ -4680,6 +4712,61 @@
           "then": {
             "outcome": "refused",
             "reason": "The order's stock is not reserved."
+          }
+        },
+        {
+          "id": "scenario_36",
+          "name": "Refuses an order with a line back-ordered",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_orderPlaced_readableNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_my3eznaexs7mhr": "reservation-1",
+                "fld_my3eznaeycr3zs": [
+                  "line-2"
+                ]
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0JN2RAD5RM7C8AJPB",
+            "values": {
+              "fld_recordPayment_orderNumber": {
+                "value": "01a2b807-be88-7a3e-9c41-5d20f8b67e13"
+              },
+              "fld_recordPayment_paymentId": "payment-1"
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order has a line back-ordered."
           }
         },
         {
