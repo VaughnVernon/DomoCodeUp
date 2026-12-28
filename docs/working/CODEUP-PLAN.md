@@ -78,6 +78,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D59** | **Stored state and event sourcing are both supported, with and without an Aggregate** (Vaughn), by the context's setting; neither is a special default. **A Command's handler is given the state and the Command, and returns the new state and the Events.** The new state is what is stored, or when event sourced, a snapshot if it is time for one. **A View's projection** is given the View as it is, the Event, and the new state. See "Writing and reading". | 2026-12-27 |
 | **D60** | **Auto-fill** (Vaughn): a setting of an EventStorming or Event Model that fills in an Aggregate's and a View's Fields from the Commands and Events around them. It only adds, what was deleted stays deleted, and what a person edits is theirs. What it adds is in the Domo model, where it can be seen and corrected, so nothing is left to a convention in the generator. Never called "derive": the Derived Trait means a value with no source in another element. See "Auto-fill". | 2026-12-27 |
 | **D61** | **An identity is a generated UUIDv7, and what people read is another Field** (Vaughn). Order has `orderId`, which can't be guessed and is unique everywhere, and `orderNumber`, which the Domain Service Order Number Provider gives an accepted Order. An Order is never found by its number. **Each Event also has an id of its own,** a UUIDv7 as well, since a journal needs one for each entry and an Aggregate's id would repeat through its stream. ⚠️ A UUIDv7 sorts by time only roughly, across servers, so **order comes from the stream's version and the journal's global position,** never from an id. A natural key, such as a `sku`, can still be an identity (D36). | 2026-12-27 |
+| **D62** | **The Enrichment Trait means that a Field isn't necessarily mapped any further** (Vaughn). So the completeness check doesn't say "Nothing maps from…" about it. It still needs a source, and it isn't Optional: a value has to be there unless it has that Trait too. | 2026-12-27 |
 
 ### How it runs
 
@@ -799,10 +800,10 @@ Pieces 4, 9, and 10 of the brief were built for it.
 | The specification format, its checks, and the Ordering samples | here | **Done 2026-12-26** |
 | Enum, List, and Set | 1 | **Built 2026-12-26** |
 | The CodeUp! artifact, the Product's defaults, each context's own settings, and the badge | 2 | **Built 2026-12-27** |
-| Functions on a Domain Service | 18 | In progress (Vaughn, 2026-12-27) |
-| Behaviors in EventStorming and Event Modeling | 20 | In progress (Vaughn, 2026-12-27) |
+| Functions on a Domain Service | 18 | **Built 2026-12-27** |
+| Behaviors in EventStorming and Event Modeling | 20 | **Built 2026-12-27** |
 | Auto-fill | 21 | Not started. After 19. Nothing waits for it |
-| The assembler | 12 | After 18 |
+| The assembler | 12 | Next |
 | The readiness report and its endpoint | 13 | After 12. Completes Phase 1 |
 | Published Language sync reads the Fields table | 15 | Not started. Independent |
 | *Beside it, 1a:* Fields as text | 16 | Not started. Independent |

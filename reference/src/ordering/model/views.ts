@@ -14,6 +14,8 @@ export interface OrderStatusView {
   readonly status: Stage
   readonly total: Money
   readonly placedOn: Timestamp
+  /** The lines that now have stock. */
+  readonly filledLines: readonly Id[]
   /** Empty when there are none. */
   readonly backOrderedLines: readonly Id[]
   readonly shipmentId?: Id
@@ -46,14 +48,16 @@ export function orderStatusViewAfter(view: OrderStatusView | undefined, event: O
       status,
       total: new Money(event.totalInCents),
       placedOn: event.occurredOn,
+      filledLines: [],
       backOrderedLines: [],
     }
   }
   if (!view) return undefined
   switch (event.type) {
     case 'ReservationRecorded':
-    case 'BackOrderFillRecorded':
       return { ...view, status, backOrderedLines: event.backOrderedLines }
+    case 'BackOrderFillRecorded':
+      return { ...view, status, filledLines: event.filledLines, backOrderedLines: event.backOrderedLines }
     case 'PaymentRecorded':
       return { ...view, status }
     case 'OrderDispatched':

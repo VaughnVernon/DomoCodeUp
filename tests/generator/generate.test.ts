@@ -46,6 +46,18 @@ describe('Ordering', () => {
     expect(errorsIn(project)).toEqual([])
   })
 
+  it('compiles when an Optional List comes before a Field that is required', () => {
+    const project = withDependencies(emptyProject())
+    const spec = changed(ordering(), (spec) => {
+      const { fields } = named(spec.commands, 'RecordReservation')
+      const list = fields.findIndex(({ name }: any) => name === 'backOrderedLines')
+      fields.unshift(...fields.splice(list, 1))
+    })
+    generateInto(project, { specifications: [spec] })
+    expect(errorsIn(project)).toEqual([])
+    expect(readFileSync(join(project, 'tests/ordering/examples.ts'), 'utf8')).toContain('new RecordReservation([], orderId,')
+  })
+
   it('takes from the browser only what a screen gives, and never an identity that this context makes', () => {
     const files = generateContext(ordering())
     expect(file(files, 'src/ordering/application/requests.ts')).not.toContain('lineId')

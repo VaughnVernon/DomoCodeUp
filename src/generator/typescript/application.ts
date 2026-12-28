@@ -2,7 +2,7 @@ import type { AggregateSpec, AutomationSpec, CommandSpec, FieldSource, FieldSpec
 import { GenerationError } from '../GeneratedFile'
 import { canBeMissing, isOptional, type Model } from './Model'
 import { NOT_WRITTEN, about, rules } from './domain'
-import { Expressions, givable, inOrder, rootOf, type Root } from './expressions'
+import { Expressions, givable, inOrder, leftOut, rootOf, type Root } from './expressions'
 import { call, comment, line, oneLine, type Code } from './layout'
 import type { Module } from './modules'
 import { camel, pascal, spoken } from './names'
@@ -76,7 +76,7 @@ export function application(model: Model, headers: { generated: string; user: st
       const others = command.fields.filter((field) => !session.includes(field))
       const parameter = (field: FieldSpec) => `${camel(field.name)}: ${model.coded(field)}${canBeMissing(field) ? ' | undefined' : ''}`
       const own = (field: FieldSpec) => `${camel(field.name)}: ${model.coded(field)}`
-      const make = (value: (field: FieldSpec) => Code | undefined) => call(`new ${pascal(command.name)}`, inOrder(command.fields.map(value)))
+      const make = (value: (field: FieldSpec) => Code | undefined) => call(`new ${pascal(command.name)}`, inOrder(command.fields, value))
       const fromSession = session.length ? `${listedCode(session)} ${session.length === 1 ? 'comes' : 'come'} from the session, not from the request.` : undefined
 
       if (loaded.length) {
@@ -227,7 +227,8 @@ ${methods.join('\n\n')}
       const issued = commands.map((command) => {
         const { session, loaded } = asked(model, command)
         if (loaded.length) throw new GenerationError(`${each.name} issues ${command.name}, part of which is loaded, which can't be generated yet.`)
-        const values = command.fields.filter((field) => !session.includes(field)).map((field) => {
+        const passed = command.fields.filter((field) => !session.includes(field))
+        const values = passed.map((field) => {
           const source = field.mappedFrom?.find(({ element }) => element === each.logicalId)
           if (source) return expressions.mapped(field, source, root).code
           if (isOptional(field) || field.defaultValue !== undefined) return undefined
@@ -235,7 +236,7 @@ ${methods.join('\n\n')}
         })
         const service = camel(model.names(model.find(spec.aggregates, command.aggregate)).service)
         const method = `this.${service}.${model.methodOf(command)}`
-        return session.length ? call(`${method}On${pascal(event.name)}`, values.map((value) => value ?? 'undefined')) : [`${method}(`, call(`new ${pascal(command.name)}`, inOrder(values)), ')']
+        return session.length ? call(`${method}On${pascal(event.name)}`, values.map((value, at) => value ?? leftOut(passed[at]!))) : [`${method}(`, call(`new ${pascal(command.name)}`, inOrder(passed, (field) => values[passed.indexOf(field)])), ')']
       })
       const [only, ...more] = issued
       const answers = !more.length && !decides ? answerOf(model, commands[0]!) : 'Promise<void>'

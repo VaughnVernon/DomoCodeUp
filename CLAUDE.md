@@ -2,7 +2,7 @@
 
 Generates microservices or a modular monolith, based on Domain-Driven Design, from Domo Modeler's models.
 
-**Read `docs/working/CODEUP-PLAN.md` first.** It holds the decisions (D1 to D61), the phases, and the open questions.
+**Read `docs/working/CODEUP-PLAN.md` first.** It holds the decisions (D1 to D62), the phases, and the open questions.
 The other files in `docs/working/` are earlier ideas, kept for reference; where they differ, the plan wins.
 
 ## Status (2026-12-26)

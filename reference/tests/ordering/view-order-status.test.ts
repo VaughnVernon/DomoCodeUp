@@ -27,6 +27,7 @@ describe('View Order Status', () => {
       status: 'Placed',
       total: new Money(4827),
       placedOn: expect.any(String),
+      filledLines: [],
       backOrderedLines: [],
     })
   })
@@ -39,6 +40,7 @@ describe('View Order Status', () => {
       status: 'Reserved',
       total: new Money(4827),
       placedOn: expect.any(String),
+      filledLines: [],
       backOrderedLines: ['line-2'],
     })
   })
@@ -51,6 +53,7 @@ describe('View Order Status', () => {
       status: 'Reserved',
       total: new Money(4827),
       placedOn: expect.any(String),
+      filledLines: ['line-2'],
       backOrderedLines: [],
     })
   })
@@ -63,6 +66,7 @@ describe('View Order Status', () => {
       status: 'Captured',
       total: new Money(4827),
       placedOn: expect.any(String),
+      filledLines: [],
       backOrderedLines: [],
     })
   })
@@ -75,6 +79,7 @@ describe('View Order Status', () => {
       status: 'Dispatched',
       total: new Money(4827),
       placedOn: expect.any(String),
+      filledLines: [],
       backOrderedLines: [],
       shipmentId: 'shipment-1',
     })
@@ -88,6 +93,7 @@ describe('View Order Status', () => {
       status: 'Canceled',
       total: new Money(4827),
       placedOn: expect.any(String),
+      filledLines: [],
       backOrderedLines: [],
       canceledBecause: 'Changed my mind',
     })

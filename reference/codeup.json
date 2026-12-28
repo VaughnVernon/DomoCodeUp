@@ -95,12 +95,12 @@
         },
         {
           "name": "Ordering Event Model",
-          "contentHash": "sha256:be494a66812378fb002bcfce1afc871206f9bd4269ddfbd7bebf40742f4d0ab7",
+          "contentHash": "sha256:e2394814226e6276e7394555867d01f589363ab0737d85088a7333dcb0b756ee",
           "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
           "type": "event-modeling"
         },
         {
-          "name": "Ordering PL",
+          "name": "Ordering Published Language",
           "contentHash": "sha256:20a3e87c13df6f65aba5fdced79bb7eb992583e8e001a58a15a8c7ec693d32c3",
           "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
           "type": "published-language"
@@ -111,12 +111,13 @@
         "language": "typescript",
         "persistence": "stored-state"
       },
-      "specification": "f35869a402a05899c9a5600d4211d4547023b4a19d8bc1af3a48e1f181376e35",
+      "specification": "c7d79291de1b27a54384ec3b01c32292cf5cea509371ec064ba6051f7d32b2dd",
       "threads": {
         "thread_cancel": "Cancel Order",
         "thread_dispatch": "Record Dispatch",
         "thread_fill": "Record Back-Order Fill",
-        "thread_my6cprsw2nrinc": "Order Pricing",
+        "thread_my6cprsw2nrinc": "Confirm Order Pricing",
+        "thread_my6n8xny2zg1xc": "Order Number",
         "thread_pay": "Record Payment",
         "thread_place": "Place Order",
         "thread_place_rejected": "Place Order: Rejected",
@@ -455,7 +456,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "b364fa61d024c8183b2b84db8ef42fb00689c899b99894605dc802f6115946c6"
+      "hash": "46d424060ac60c9d782442f9914b4b7bb32dff452d0228068cee7bd82c1fa4e3"
     },
     "src/ordering/ordering.ts": {
       "owner": "codeup",
@@ -546,7 +547,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "7c8dda4f96c703d68f2112fd2730293b43a31ed9d193caac696b953002b9bc95"
+      "hash": "2af309355d575b7aced63aacebf6d2e251824ffbe80f58e2ea26ae12ab0e5296"
     },
     "tsconfig.json": {
       "owner": "user"

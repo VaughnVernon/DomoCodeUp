@@ -1,10 +1,9 @@
 # Brief for the Domo Modeler session
 
-Twenty-one pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, and 10 are built.** Phase 1 has started
-(Vaughn, 2026-12-26), so piece 18 is next, then 12, 13, and 15 (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and
-needs only 12 and 13. Piece 20 is in progress (Vaughn, 2026-12-27). Piece 21 comes after 19. Pieces 5, 7, 11, 14, and 16 are
-independent, and can be done at any time. Piece 17 is easier after 14.
+Twenty-two pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 18, and 20 are built.** Phase 1 has started
+(Vaughn, 2026-12-26), so piece 12 is next, then 22, 13, 19, and 15, in that order (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and needs
+only 12 and 13. Piece 21 comes after 19. Piece 22 is small, and is before 13 because the report includes that check. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -447,7 +446,7 @@ Reference points come after this, as pieces of their own.
 
 **Done when** Ordering, modeled again in swimlanes, has the same scenarios as its Event Model, and the check finds the same things.
 
-## 18. Functions on a Domain Service (D54)
+## 18. Functions on a Domain Service (D54): built 2026-12-27, 15:35
 
 `canHaveFunctions` in `components/shared/model/element-functions.ts` allows a Value Object, an Entity, and an Aggregate. **Add
 `domainService`.** It declares what an Aggregate can ask of it, and has no Fields, so functions are all that it says.
@@ -481,7 +480,7 @@ rename of Requested Line or Product.
 **Done when** a `dcu_` key gets Ordering's specification, equal to the sample except for its hashes, and each of these is refused: no key, a
 `dcd_` key, a revoked key, a former member, Pro without the add-on, and a member who can't open one of the models.
 
-## 20. Behaviors in EventStorming and Event Modeling (D56)
+## 20. Behaviors in EventStorming and Event Modeling (D56): built 2026-12-27, 18:18
 
 Many users won't make a Domain Model, so what an element can do must be declared where they work.
 
@@ -497,6 +496,13 @@ Many users won't make a Domain Model, so what an element can do must be declared
 
 **Done when** Order Pricing's function can be made in an Event Model with no Domain Model, is the same in an EventStorming and a Domain
 Model that have Order Pricing, and survives an edit to its Properties in each.
+
+**As built:**
+
+- Functions go one way: from EventStorming or an Event Model, to the Context Map, to the Domain Model, where the user reviews them.
+  Nothing comes back from the Domain Model to the first two, so the models can differ.
+- An Entity or a Value Object in EventStorming doesn't show functions, and keeps any that it has.
+- In an Event Model, a type that isn't drawn there, such as `Product`, is only a name. What it holds isn't known without a Domain Model.
 
 ## 21. Auto-fill (D60)
 
@@ -519,3 +525,15 @@ Read "Auto-fill" in the plan: it has what is filled in, and from what. In EventS
 **Done when,** on a copy of Ordering's Event Model with the Order's and the Order Status View's Fields removed, turning it on gives the Order the 12
 Fields that its Events report, and maps every one of the View's that an Event has; a deleted one doesn't come back; an edited one no longer follows its
 source; and turning it on again changes nothing.
+
+## 22. Enrichment means not necessarily mapped further (D62)
+
+- **No "Nothing maps from…" for a Field with the Enrichment Trait.** In `event-modeling/model/completeness.ts`, the condition for `no-destination`
+  exempts only Functional.
+- **It still needs a source,** unless it is also Derived or Functional. That doesn't change.
+- **Its meaning,** in `TRAIT_INFO` and `docs/user/04-editor-basics.md`, says "not required" now, which reads as Optional. Suggested: "Useful to whatever
+  receives it, and not necessarily mapped any further."
+- A warning already dismissed on such a Field stays dismissed if the Trait is removed later.
+
+**Done when** Reserve Stock's `orderLines`, in Ordering's Event Model, has a warning without the Trait and none with it; and
+an Enrichment Field with no source is still an error.

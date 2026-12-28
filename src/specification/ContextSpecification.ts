@@ -98,7 +98,7 @@ export interface FieldSpec {
   readonly mappedFrom?: readonly FieldSource[]
 }
 
-export type Trait = 'derived' | 'functional' | 'id' | 'optional' | 'readOnly' | 'status'
+export type Trait = 'derived' | 'enrichment' | 'functional' | 'id' | 'optional' | 'readOnly' | 'secure' | 'status' | 'tag'
 export type Origin = 'calculated' | 'clock' | 'decided' | 'external' | 'generated' | 'loaded' | 'session'
 
 /** Never a name that nobody could match: a Thread that needs such a Field is not ready. */

@@ -113,7 +113,7 @@ export class Expressions {
         throw new GenerationError(`Nothing gives ${made!.name} its ${field.name}. Map it, or make it Optional.`)
       return { field, value }
     })
-    if (this.model.isClass(made)) return call(`new ${this.model.nameOf(type)}`, inOrder(values.map(({ value }) => value?.code)))
+    if (this.model.isClass(made)) return call(`new ${this.model.nameOf(type)}`, inOrder(values.map(({ field }) => field), (field) => values.find((each) => each.field === field)?.value?.code))
     return object(
       values.flatMap(({ field, value }) =>
         value ? [member(camel(field.name), value)] : field.holds !== 'one' ? [`${camel(field.name)}: []`] : field.defaultValue !== undefined ? [entry(camel(field.name), this.literal(field.defaultValue, field))] : [],
@@ -162,8 +162,12 @@ export function givable(model: Model, type: TypeRef, inside: readonly TypeRef[] 
 export const member = (name: string, { code, missing }: Value): Code =>
   missing ? ['...(', code, ' !== undefined && ', object([entry(name, code)]), ')'] : entry(name, typeof code === 'string' ? code : code)
 
-/** Arguments, with `undefined` where one is left out before another, and nothing at the end. */
-export function inOrder(values: readonly (Code | undefined)[]): Code[] {
+/** The argument for a Field that is left out before another: an empty list when it holds several, since a list is never missing. */
+export const leftOut = (field: FieldSpec): Code => (isOptional(field) && field.holds !== 'one' && field.defaultValue === undefined ? '[]' : 'undefined')
+
+/** Arguments for these Fields, with nothing at the end for those left out. */
+export function inOrder(fields: readonly FieldSpec[], valueOf: (field: FieldSpec) => Code | undefined): Code[] {
+  const values = fields.map(valueOf)
   const last = values.findLastIndex((value) => value !== undefined)
-  return values.slice(0, last + 1).map((value) => value ?? 'undefined')
+  return values.slice(0, last + 1).map((value, at) => value ?? leftOut(fields[at]!))
 }

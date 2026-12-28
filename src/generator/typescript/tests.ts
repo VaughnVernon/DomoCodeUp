@@ -77,14 +77,14 @@ export function tests(model: Model, headers: { test: string; user: string }): Mo
     if (usual && canonical(usual) === canonical(values)) return camel(command.name)
     return newCommand(command, values)
   }
-  const newCommand = (command: CommandSpec, values: Values) => call(`new ${pascal(command.name)}`, inOrder(command.fields.map((field) => valuesFor(field, values))))
+  const newCommand = (command: CommandSpec, values: Values) => call(`new ${pascal(command.name)}`, inOrder(command.fields, (field) => valuesFor(field, values)))
   const given = (event: EventSpec) => event.fields.filter((field) => envelopeOf(field) === undefined)
   const eventCode = (event: EventSpec, values: Values): Code => {
     const usual = usualEvent(event)
     if (usual && canonical(own(event, usual)) === canonical(own(event, values))) return camel(event.name)
     return newEvent(event, values)
   }
-  const newEvent = (event: EventSpec, values: Values) => call(`new ${pascal(event.name)}`, inOrder(given(event).map((field) => valuesFor(field, values))))
+  const newEvent = (event: EventSpec, values: Values) => call(`new ${pascal(event.name)}`, inOrder(given(event), (field) => valuesFor(field, values)))
   /** Without what an Event's class fills in by itself, and with an Optional List that is empty as if it were left out. */
   const own = (event: EventSpec, values: Values): Values =>
     Object.fromEntries(given(event).flatMap((field) => { const value = values[field.id]; return value === undefined || (isOptional(field) && Array.isArray(value) && !value.length) ? [] : [[field.id, value]] }))

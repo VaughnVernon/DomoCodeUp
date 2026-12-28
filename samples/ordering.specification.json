@@ -31,12 +31,12 @@
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "type": "event-modeling",
       "name": "Ordering Event Model",
-      "contentHash": "sha256:be494a66812378fb002bcfce1afc871206f9bd4269ddfbd7bebf40742f4d0ab7"
+      "contentHash": "sha256:e2394814226e6276e7394555867d01f589363ab0737d85088a7333dcb0b756ee"
     },
     {
       "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
       "type": "published-language",
-      "name": "Ordering PL",
+      "name": "Ordering Published Language",
       "contentHash": "sha256:20a3e87c13df6f65aba5fdced79bb7eb992583e8e001a58a15a8c7ec693d32c3"
     }
   ],
@@ -2585,6 +2585,27 @@
           ]
         },
         {
+          "id": "fld_my6myeq93i8a0x",
+          "name": "filledLines",
+          "description": "The lines that now have stock.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+              "path": [
+                "fld_fillRecorded_filledLines"
+              ]
+            }
+          ]
+        },
+        {
           "id": "fld_statusView_backOrderedLines",
           "name": "backOrderedLines",
           "type": {
@@ -2803,6 +2824,27 @@
               "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
               "path": [
                 "fld_statusView_placedOn"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fld_my6mzqc55l8e8z",
+          "name": "filledLines",
+          "description": "The lines that now have stock.",
+          "type": {
+            "kind": "primitive",
+            "name": "Id"
+          },
+          "holds": "list",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+              "path": [
+                "fld_my6myeq93i8a0x"
               ]
             }
           ]
@@ -3464,8 +3506,7 @@
         "logical-01KYTEDD1PBKN424PPZ595GF3G",
         "logical-01M08DK3X9B0GHG14SWARNW9GR",
         "logical-01MAQS48J026CKTAMDSKV9TXY6",
-        "logical-01MAQS48J07TWTKWSF57WP3R7N",
-        "logical-01MAX4D73WB8YT7K8MAYVK21GE"
+        "logical-01MAQS48J07TWTKWSF57WP3R7N"
       ],
       "scenarios": [
         {
@@ -3580,6 +3621,15 @@
       ]
     },
     {
+      "id": "thread_my6n8xny2zg1xc",
+      "name": "Order Number",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01MAX4D73WB8YT7K8MAYVK21GE"
+      ],
+      "scenarios": []
+    },
+    {
       "id": "thread_place_rejected",
       "name": "Place Order: Rejected",
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
@@ -3641,7 +3691,7 @@
     },
     {
       "id": "thread_my6cprsw2nrinc",
-      "name": "Order Pricing",
+      "name": "Confirm Order Pricing",
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "elements": [
         "logical-01MAWNCY67H1XZRXRV4KCGAPDD"
@@ -4507,7 +4557,10 @@
               "fld_statusView_status": "Reserved",
               "fld_statusView_total": {
                 "cents": 4827
-              }
+              },
+              "fld_my6myeq93i8a0x": [
+                "line-2"
+              ]
             }
           }
         }

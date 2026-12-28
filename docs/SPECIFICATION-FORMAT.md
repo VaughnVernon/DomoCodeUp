@@ -56,6 +56,7 @@ together. Its origin and its sources are from the model with the Threads. If the
   own. Only the handlers of those Commands are given it.
 - **An identity with the origin Generated, inside a type that a screen sends,** such as Requested Line's `lineId`, is made by this
   context. The CLI never takes it from a request.
+- **The Enrichment Trait** says that a Field isn't necessarily mapped any further (D62). It doesn't make it Optional.
 - **`receivedBy`** is each other context with a listener for the Event. Such an Event must have a contract. Any other may have one.
 - **A contract's version** is the newest that isn't Deprecated, a Draft included (D49). Its `status` says which, so that the generated
   contract's comment and the end of a run can remind the team to publish.
