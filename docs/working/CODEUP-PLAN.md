@@ -301,7 +301,8 @@ any code is written.
   together in a monolith, and others each a service. Only a service can have its own language; a monolith is one application, in the
   Product's.
 - Linked models are suggested, and the user can change the selection. A selected model needs no link to the Context Map:
-  elements that share no `logicalId` are matched by name, and the user confirms the matches.
+  elements that share no `logicalId` are matched by type and name, with nothing to confirm (Vaughn, 2026-12-28). Selecting both models for
+  one context is what relates them. The user is asked only when that doesn't settle it.
 - `codeup.json` records what was used: the decisions, the models, and their hashes. It is a record, not a place to
   decide.
 - What concerns one machine or one run, such as the output folder, stays with the CLI.
@@ -501,7 +502,8 @@ the CLI's memory (D10). To change it, change a model. `docs/SPECIFICATION-FORMAT
 - **Joining is by `logicalId`,** which already travels Event Model → Context Map → Domain Model.
 - **Threads of both kinds become the same `ThreadSpec`,** so nothing after the assembler knows which model it came from.
 - **A context may use both.** The same Thread modeled in both is reported, and the user picks one.
-- **Same name, different `logicalId`:** reported as a likely match for the user to confirm. Never joined silently.
+- **No shared `logicalId`:** joined by type and name (Vaughn, 2026-12-28): with the Domain Model's elements in the Bounded Context that was
+  chosen there, and, for an Event, with a contract that isn't another Event's. When two could be it, the report asks which.
 - **Conflicts** (the two models disagree on a type or a Field) are reported. The Domain Model wins for structure, the
   model with the Threads for behavior.
 - **Layout is left out:** positions, sizes, colors.
@@ -835,7 +837,7 @@ Pieces 4, 9, and 10 of the brief were built for it.
 | Behaviors in EventStorming and Event Modeling | 20 | **Built 2026-12-27** |
 | Auto-fill | 21 | Not started. After 19. Nothing waits for it |
 | The assembler | 12 | **Built 2026-12-27.** It needs migration 0020, for the names of streams |
-| The readiness report and its endpoint | 13 | Next. Completes Phase 1 |
+| The readiness report and its endpoint | 13 | 13a, the report, is built (2026-12-28). 13b is next, and completes Phase 1 |
 | Published Language sync reads the Fields table | 15 | Not started. Independent |
 | *Beside it, 1a:* Fields as text | 16 | Not started. Independent |
 | *Beside it, 1b:* the two kinds of swimlane | | **Built 2026-12-25** |
@@ -848,7 +850,8 @@ Events, and 31 scenarios (34 since D54), all as the reference has them. The tria
 
 - **A context has different elements in each model.** The Context Map's Ordering and the Domain Model's Ordering Context share no
   `logicalId`, and an Event Model has only a Subdomain. So the artifact records which box in the Domain Model is which context.
-- **Order Placed's contract isn't linked to its Event,** though the names match. The user confirms it once, and that is recorded too.
+- **Order Placed's contract isn't linked to its Event,** though the names match. It is matched by type and name, with
+  nothing to confirm (Vaughn, 2026-12-28).
 - **The models agree** on every type they share. They differ only in Traits, so both models' Traits count.
 
 The CodeUp! artifact, the Product's defaults, their records, and the badge ("Where decisions are kept"), then the assembler, the endpoint, and the

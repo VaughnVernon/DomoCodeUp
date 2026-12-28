@@ -45,7 +45,7 @@ Read "Where decisions are kept" in the plan: it has the levels, the records, the
   elements, with different `logicalId`s and names, and one Domain Model can hold several contexts. So a context's settings
   also hold the `logicalId` of its Bounded Context in the Domain Model. Suggest the one with the same `logicalId`, or else the same
   name, with or without "Context" at the end. The user can change it.
-- **Confirmed matches** (added 2026-12-26). Elements that share no `logicalId` are matched by name only when the user says so, once.
+- **Confirmed matches** (added 2026-12-26). Elements that share no `logicalId` are matched by type and name, with nothing to confirm (Vaughn, 2026-12-28): a Thread's with the Domain Model's in the Bounded Context that was chosen there, and an Event with its contract. The user is asked only when that doesn't settle it.
   Leave a place in the context's settings for pairs of ids. Piece 13 fills it; for example, the Order Placed contract isn't linked
   to its Event.
 - **ADR Logs and Glossary** (D51, added 2026-12-26). The artifact itself, not a context, selects any number of ADR Logs and Glossaries of
@@ -336,7 +336,7 @@ repository first; it is the contract.
 - **A pure module,** beside the readers it uses: model contents and settings in, `AssembledContext` out. It reads Fields, scenarios,
   functions, and contracts with the code that the editors already use, never with its own.
 - **Copy `ContextSpecification.ts` and `problems.ts` as they are,** with a note of where they came from. A change starts here.
-- **Joining:** by `logicalId`, then by a confirmed match. A name alone is only a suggestion, for the report. A Field's type typed as
+- **Joining:** by `logicalId`, then by a confirmed match. Then by type and name (Vaughn, 2026-12-28): with the Domain Model's elements in the chosen Bounded Context, and, for an Event, with a contract that isn't another Event's. No feature links an EventStorming or Event Model to a Domain Model without a Context Map, so selecting both for one context is what relates them. When two could be it, the report says so. A Field's type typed as
   text that matches exactly one element of the context is that element.
 - **`services`** (added 2026-12-27, D54): each Domain Service in this context's Threads, with its functions from the Domain Model.
   **`commands` follow the arrows, not the Thread:** for each Aggregate with an arrow to the service, the Commands in that Aggregate's
@@ -370,7 +370,7 @@ repository first; it is the contract.
   `logicalId` of the user's own Record, Struct, or Type for the state.
 - **As built:** `assembleContext` and `assembleDocuments`, in `components/codeup/assembler/`. `assembleContext` gives `{ specification?, readiness }`, with
   no specification while the Product has no defaults. Tenant migration 0020 has the `streams` column.
-- **Order Placed's contract has no `logicalId`,** so its match has to be confirmed once before the Threads with that Event are ready. Piece 13 offers it.
+- **Order Placed's contract has no `logicalId`,** so it is matched by type and name, as the Published Language's own Sync does (Vaughn, 2026-12-28). Before that, the match had to be confirmed once.
 - **`settings`** (2026-12-27) come from `contextSettings` in `codeup-types.ts`, never from the columns, since a context in a monolith has the
   Product's language whatever its own says. If one is still null, nothing was decided: the context isn't ready, and the item opens the
   Product's defaults.
