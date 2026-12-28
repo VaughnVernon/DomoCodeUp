@@ -1,13 +1,15 @@
 ---
 name: codeup
-description: Write the behavior that CodeUp! leaves to you, in this project's `handlers` directories, one Thread at a time, until its tests pass. Use when asked to write or change a handler, or to implement a Thread, Command, or View, in code that CodeUp! generated.
+description: Write the behavior that CodeUp! doesn't generate, in this project's `handlers` directories, one Thread at a time, until its tests pass. Use when asked to write or change a handler, or to implement a Thread, Command, or View, in code that CodeUp! generated.
 argument-hint: "[Thread, such as Place Order]"
 ---
 
 # Write a CodeUp! Thread
 
+These instructions are for Claude Code. "You" is Claude, and "the user" is the person who asked.
+
 CodeUp! generated this project from Domain-Driven Design models. The models say what each Command, Event, and View is, and the scenarios say
-what has to happen. What they can't say is in `handlers`, and that is yours to write.
+what has to happen. What they can't say goes in `handlers`, and the user has asked you to write it.
 
 The Thread to write: $ARGUMENTS
 
@@ -15,11 +17,12 @@ If no Thread is named there, write every one that has something unwritten, one a
 
 ## What you may change
 
-- **Only files in a `handlers` directory,** under `src` or `tests`. You can add files of your own there.
+- **Only files in a `handlers` directory,** under `src` or `tests`. You can add files there.
 - **Everything else that CodeUp! generated is rewritten on its next run.** `codeup.json` lists it, with `"owner": "codeup"`. Never edit it, and
   never change a generated test or type to make a test pass.
 - **A handler that is already written belongs to someone.** Change it only if this Thread needs it, and say what you changed.
-- **Don't run `domo-codeup generate`,** and don't ask for a Domo key. Nothing here needs one.
+- **Leave generating to the user.** They run `domo-codeup generate` in their own terminal, since it asks for their Domo key, and a key should never
+  be in this conversation. If the code has to be generated again, such as after a change to the models, say so, and let them run it.
 
 ## Steps
 
