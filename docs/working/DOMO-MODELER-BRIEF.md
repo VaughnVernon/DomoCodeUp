@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-two pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 18, 20, and 22 are built.** Phase 1 has started
-(Vaughn, 2026-12-26), so piece 12 is next, then 13, 19, and 15, in that order (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and needs
-only 12 and 13. Piece 21 comes after 19. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 18, 20, and 22 are built.** Phase 1 has started
+(Vaughn, 2026-12-26), so piece 13 is next, then 19, and 15, in that order (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and needs
+only 13 now. Piece 21 comes after 19. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -328,7 +328,7 @@ something (`canHaveFunctions` and `mustReturn` in `components/shared/model/eleme
 **Done when** a Rule with a function made in the Domain Model reads back the same, a Policy made a Rule in an Event Model or
 EventStorming arrives as one in the Context Map and the Domain Model, and every existing Policy reads as a plain one.
 
-## 12. The assembler
+## 12. The assembler: built 2026-12-27, 23:00
 
 Turns the models that a context's artifact selects into its Context Specification. Read `docs/SPECIFICATION-FORMAT.md` in this
 repository first; it is the contract.
@@ -356,8 +356,21 @@ repository first; it is the contract.
   - **Which Field identifies it,** when the scenarios leave more than one: "Which Field says which Account it is: accountId or branchId?" When
     no scenario has a history to show it: "Is accountId what says which Account it is?"
   - **A scenario,** for a Command that has none, since nothing else says whether it starts a new one.
+- **Mapped From is a second check on streams, never the source** (Vaughn, 2026-12-27). It never picks an answer, names a stream, or joins
+  Commands. A mapping that isn't there means nothing, since it stops where a value comes back from another context. One that is there is used so:
+  - **It says something else than the scenarios:** needed. "Which Field of Close says which Account it is about: account or by? The scenarios
+    suggest by, and Mapped From suggests account. Correct the one that is wrong." Or, of the Events' Fields: "Which Field says which Account it
+    is: accountId or branchId? The scenarios suggest branchId, and Mapped From suggests accountId."
+  - **It is mapped, and no scenario has the same value in both:** needed. "accountId is mapped from Close's account, and no scenario has the same
+    example value in both. Correct the example values, or the Mapped From."
+  - **The scenarios leave more than one Field:** the question adds "Mapped From suggests accountId." when it points to just one.
+  - **A Command has no scenario:** the item adds "Mapped From suggests that its account says which." It still asks for the scenario.
+  - **No scenario has a history:** no suggestion. A Command that starts something new passes every Field on to its Event, so any could be suggested.
 - **Two optional parts of the stored answer,** added while building: `identity`, the Field chosen by that question, and `type`, the
   `logicalId` of the user's own Record, Struct, or Type for the state.
+- **As built:** `assembleContext` and `assembleDocuments`, in `components/codeup/assembler/`. `assembleContext` gives `{ specification?, readiness }`, with
+  no specification while the Product has no defaults. Tenant migration 0020 has the `streams` column.
+- **Order Placed's contract has no `logicalId`,** so its match has to be confirmed once before the Threads with that Event are ready. Piece 13 offers it.
 - **`settings`** (2026-12-27) come from `contextSettings` in `codeup-types.ts`, never from the columns, since a context in a monolith has the
   Product's language whatever its own says. If one is still null, nothing was decided: the context isn't ready, and the item opens the
   Product's defaults.
