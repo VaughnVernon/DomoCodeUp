@@ -108,7 +108,7 @@ export class Expressions {
   structure(type: TypeRef, valueOf: (field: FieldSpec) => Value | undefined): Code {
     const made = this.model.typeOf(type)
     const values = this.model.fieldsOf(type).map((field) => {
-      const value = valueOf(field) ?? (this.making && isMade(field) ? { code: 'randomUUID()', missing: false } : undefined)
+      const value = valueOf(field) ?? (this.making && isMade(field) ? { code: 'uuidv7()', missing: false } : undefined)
       if (!value && !isOptional(field) && field.defaultValue === undefined)
         throw new GenerationError(`Nothing gives ${made!.name} its ${field.name}. Map it, or make it Optional.`)
       return { field, value }

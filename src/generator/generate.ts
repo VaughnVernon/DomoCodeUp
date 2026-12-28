@@ -22,6 +22,7 @@ export function generateContext(spec: ContextSpecification): GeneratedFile[] {
   const { language, persistence } = spec.settings
   if (language !== 'typescript') throw new GenerationError(`${language === 'java' ? 'Java' : 'C#'} can't be generated yet. TypeScript can.`)
   if (persistence !== 'stored-state') throw new GenerationError("An event-sourced context can't be generated yet. One that stores its current state can.")
+  if (spec.streams.length) throw new GenerationError(`${spec.context.name} has Commands that no Aggregate handles, and those can't be generated yet. Add an Aggregate to their Threads.`)
   if (!spec.aggregates.length) throw new GenerationError(`${spec.context.name} has no Thread that is ready, so there is nothing to generate yet.`)
 
   const model = new Model(spec)

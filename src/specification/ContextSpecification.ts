@@ -30,6 +30,8 @@ export interface ContextSpecification {
   readonly otherContexts: readonly OtherContext[]
   readonly types: readonly TypeSpec[]
   readonly aggregates: readonly AggregateSpec[]
+  /** What Commands decide from where no Aggregate handles them. */
+  readonly streams: readonly StreamSpec[]
   readonly services: readonly DomainServiceSpec[]
   readonly commands: readonly CommandSpec[]
   /** What this context emits. */
@@ -155,25 +157,52 @@ export interface AggregateSpec extends ElementSpec {
   readonly repository?: ElementSpec
 }
 
+/**
+ * A kind of stream (D58): the Events that Commands with no Aggregate decide from, and the state that those Events add up to.
+ * Whether the Events or the state is stored is the context's setting.
+ */
+export interface StreamSpec {
+  readonly id: string
+  /** What it is about, in the user's words, such as Order. */
+  readonly name: string
+  /** The name of the one of `state` that says which stream. Every Event of the stream carries it. */
+  readonly identity: string
+  readonly state: readonly StreamFieldSpec[]
+  /** The user's own Record or other type for the state, when a Domain Model has one. It has every Field of `state`. */
+  readonly type?: LogicalId
+}
+
+/** One value of a stream's state, which is the latest that any of these Events said. */
+export interface StreamFieldSpec {
+  readonly name: string
+  readonly type: TypeRef
+  readonly holds: FieldSpec['holds']
+  readonly from: readonly { readonly event: LogicalId; readonly field: MemberId }[]
+}
+
 /** A Domain Service (D54): what an Aggregate asks while it decides on a Command. It may have to ask another context. */
 export interface DomainServiceSpec extends ElementSpec {
   readonly functions: readonly FunctionSpec[]
-  /** The Commands in whose Threads it is. */
+  /** The Commands whose Aggregate has an arrow to it, in the Command's own Thread. It can be in another. */
   readonly commands: readonly LogicalId[]
 }
 
 export interface CommandSpec extends ElementSpec {
   readonly fields: readonly FieldSpec[]
-  /** The one Aggregate that handles it (D17). */
-  readonly aggregate: LogicalId
-  /** The Field that says which one. Left out when the Command makes a new one. */
+  /** The one Aggregate that handles it (D17). A Command has this or `stream`, and never both. */
+  readonly aggregate?: LogicalId
+  /** The kind of stream that it decides from, when no Aggregate handles it (D58). */
+  readonly stream?: string
+  /** The Field that says which Aggregate or stream. Left out when the Command makes a new one. */
   readonly identifiedBy?: MemberId
   readonly emits: readonly LogicalId[]
 }
 
 export interface EventSpec extends ElementSpec {
   readonly fields: readonly FieldSpec[]
-  readonly aggregate: LogicalId
+  /** What it is an Event of: this or `stream`, and never both. */
+  readonly aggregate?: LogicalId
+  readonly stream?: string
   /** The other contexts that have something receiving it. There are some only when it has a contract. */
   readonly receivedBy: readonly LogicalId[]
   readonly contract?: ContractRef

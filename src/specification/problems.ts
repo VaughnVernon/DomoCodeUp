@@ -100,14 +100,41 @@ export function problemsIn(spec: ContextSpecification): string[] {
 
   for (const type of spec.types) if (type.aggregate) isOneOf(spec.aggregates, [type.aggregate], type.name)
   for (const aggregate of spec.aggregates) leads(aggregate.fields, [aggregate.identity], `${aggregate.name}'s identity`)
+  const decided = ({ name, aggregate, stream }: { readonly name: string; readonly aggregate?: LogicalId; readonly stream?: string }) => {
+    if ((aggregate === undefined) === (stream === undefined)) problem(`${name} needs an Aggregate or a stream, and not both.`)
+    if (aggregate !== undefined) isOneOf(spec.aggregates, [aggregate], name)
+    if (stream !== undefined && !spec.streams.some(({ id }) => id === stream)) problem(`${name} refers to ${stream}, which is not a stream here.`)
+  }
+  for (const stream of spec.streams) {
+    if (spec.streams.some((other) => other !== stream && (other.id === stream.id || other.name === stream.name))) problem(`The stream ${stream.name} is there twice.`)
+    const events = spec.events.filter((event) => event.stream === stream.id)
+    const identity = stream.state.find(({ name }) => name === stream.identity)
+    if (!identity) problem(`${stream.name}'s identity is ${stream.identity}, which its state does not have.`)
+    for (const event of events) if (identity && !identity.from.some((from) => from.event === event.logicalId)) problem(`${event.name} does not say which ${stream.name} it is about.`)
+    const type = stream.type === undefined ? undefined : types.get(stream.type)
+    if (stream.type !== undefined && (!type || type.kind === 'enum')) problem(`${stream.name}'s state has a type that is not here: ${stream.type}.`)
+    for (const { name, type: of, holds, from } of stream.state) {
+      const at = `${stream.name}.${name}`
+      typed(of, at)
+      if (stream.state.filter((field) => field.name === name).length > 1) problem(`${at} is there twice.`)
+      if (type && type.kind !== 'enum' && !type.fields.some((field) => field.name === name)) problem(`${at} is not in ${type.name}.`)
+      if (!from.length) problem(`${at} comes from no Event.`)
+      for (const { event: id, field: fieldId } of from) {
+        const event = events.find(({ logicalId }) => logicalId === id)
+        const field = event?.fields.find((each) => each.id === fieldId)
+        if (!field) problem(`${at} comes from ${id}, ${fieldId}, which is not in one of its Events.`)
+        else if (JSON.stringify(typeKey(field)) !== JSON.stringify(typeKey({ type: of, holds }))) problem(`${at} is not the type that ${event!.name}.${field.name} is.`)
+      }
+    }
+  }
   for (const command of spec.commands) {
-    isOneOf(spec.aggregates, [command.aggregate], command.name)
+    decided(command)
     isOneOf(spec.events, command.emits, command.name)
     if (command.identifiedBy) leads(command.fields, [command.identifiedBy], `${command.name}'s identity`)
   }
   for (const service of spec.services) isOneOf(spec.commands, service.commands, service.name)
   for (const event of spec.events) {
-    isOneOf(spec.aggregates, [event.aggregate], event.name)
+    decided(event)
     if (event.receivedBy.length && !event.contract) problem(`${event.name} is received by another context, and has no contract.`)
     for (const id of event.receivedBy) if (!contexts.has(id)) problem(`${event.name} is received by ${id}, which is not a context here.`)
   }
@@ -185,6 +212,8 @@ export function problemsIn(spec: ContextSpecification): string[] {
     }
   }
 }
+
+const typeKey = ({ type, holds }: Pick<FieldSpec, 'type' | 'holds'>) => [type.kind, type.kind === 'element' ? type.logicalId : type.name, holds]
 
 const DOCUMENT_PATHS: Record<DocumentSpec['kind'], RegExp> = {
   decision: /^docs\/adr\/[a-z0-9-]+\/\d{4,}-[a-z0-9-]+\.md$/,

@@ -34,6 +34,12 @@ export class Money {
   }
 }
 
+/** The identity of an Order, unique everywhere. */
+export interface OrderId {
+  /** A UUIDv7. */
+  readonly value: Id
+}
+
 /** What was actually bought, and at what price. */
 export class OrderLine {
   constructor(
@@ -51,9 +57,9 @@ export class OrderLine {
   }
 }
 
-/** The identity of an Order. */
+/** What people call an Order by. */
 export interface OrderNumber {
-  /** Any unique string. Nothing depends on its format. */
+  /** Nothing depends on its format. */
   readonly value: string
 }
 
@@ -121,7 +127,9 @@ export type Stage = 'Placed' | 'Rejected' | 'Reserved' | 'Captured' | 'Dispatche
 
 /** The consistency boundary for a purchase, and the only thing that may change order state. */
 export interface OrderState {
-  readonly orderNumber: OrderNumber
+  readonly orderId: OrderId
+  /** What people call the Order by. A rejected Order has none. */
+  readonly orderNumber?: OrderNumber
   readonly buyer: Buyer
   /** The only Field that can change. */
   status: OrderStatus

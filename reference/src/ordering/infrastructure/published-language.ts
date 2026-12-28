@@ -16,6 +16,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         id: event.eventId,
         namespace: event.namespace,
         occurredOn: event.occurredOn,
+        orderId: event.orderId,
         orderNumber: event.orderNumber,
         buyerId: event.buyerId,
         orderLines: event.orderLines.map((orderLine) => ({
@@ -34,7 +35,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         id: event.eventId,
         namespace: event.namespace,
         occurredOn: event.occurredOn,
-        orderNumber: event.orderNumber,
+        orderId: event.orderId,
         backOrderedLines: event.backOrderedLines,
       }
     case 'BackOrderFillRecorded':
@@ -44,7 +45,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         id: event.eventId,
         namespace: event.namespace,
         occurredOn: event.occurredOn,
-        orderNumber: event.orderNumber,
+        orderId: event.orderId,
         backOrderedLines: event.backOrderedLines,
       }
     case 'OrderDispatched':
@@ -54,7 +55,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         id: event.eventId,
         namespace: event.namespace,
         occurredOn: event.occurredOn,
-        orderNumber: event.orderNumber,
+        orderId: event.orderId,
         shipmentId: event.shipmentId,
       }
     case 'OrderCanceled':
@@ -64,7 +65,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         id: event.eventId,
         namespace: event.namespace,
         occurredOn: event.occurredOn,
-        orderNumber: event.orderNumber,
+        orderId: event.orderId,
         reason: event.reason,
       }
     case 'OrderRejected':

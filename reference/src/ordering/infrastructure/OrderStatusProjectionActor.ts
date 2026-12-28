@@ -4,7 +4,7 @@ import { Actor, type ActorProtocol, stage } from 'domo-actors'
 import type { DocumentStore } from 'domo-tactical'
 import type { DataOf } from '../../stored-state/DataOf'
 import { orderStatusViewFrom } from '../model/revive'
-import type { OrderNumber } from '../model/values'
+import type { OrderId } from '../model/values'
 import { type OrderStatusView, orderStatusViewAfter, type OrderStatusViewEvent, type OrderStatusViews } from '../model/views'
 
 const TYPE = 'OrderStatusView'
@@ -27,7 +27,7 @@ export class OrderStatusProjectionActor extends Actor implements OrderStatusProj
   }
 
   async when(event: OrderStatusViewEvent): Promise<void> {
-    const key = event.orderNumber
+    const key = event.orderId
     const read = await this.store.read<DataOf<OrderStatusView>>(key, TYPE)
     const next = orderStatusViewAfter(read.state ? orderStatusViewFrom(read.state) : undefined, event)
     if (!next) throw new Error(`${event.type} arrived before anything that starts its Order Status View.`)
@@ -35,8 +35,8 @@ export class OrderStatusProjectionActor extends Actor implements OrderStatusProj
     if (!written.outcome.success) throw written.outcome.error
   }
 
-  async viewOf(orderNumber: OrderNumber): Promise<OrderStatusView | undefined> {
-    const { state } = await this.store.read<DataOf<OrderStatusView>>(orderNumber.value, TYPE)
+  async viewOf(orderId: OrderId): Promise<OrderStatusView | undefined> {
+    const { state } = await this.store.read<DataOf<OrderStatusView>>(orderId.value, TYPE)
     return state ? orderStatusViewFrom(state) : undefined
   }
 }

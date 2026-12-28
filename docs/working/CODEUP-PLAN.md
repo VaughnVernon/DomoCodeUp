@@ -47,18 +47,18 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D28** | **A Field holds One, a List, or a Set** of its type. This replaces Array, and is never an element of its own. `[]` means List, so existing Fields keep their meaning. In text: `List<OrderLine>`, `Set<Stage>`. No collection holds a collection. A Published Language publishes a Set as an array. | 2026-12-26 |
 | **D29** | **CodeUp! never guesses.** What the models do not say is not generated; the readiness report names it instead, with a suggestion where it can, such as "this description seems to list fixed values". If generating the code would need a guess, a modeling feature is missing, and it must be built. | 2026-12-26 |
 | **D30** | **CodeUp! is an artifact in the dashboard,** one per Domain, with its own record, as a Published Language has. It holds each Bounded Context's choices, and later its readiness report. The defaults stay with the Product. Replaces the Domain's dialog in D15. | 2026-12-26 |
-| **D31** | **A Domain Event carries the individual Fields of the Command that caused it,** not the Aggregate as one Field. What the Aggregate itself decides is added. Order Placed therefore carries the buyer and the order lines from Place Order, and the order number and total from the Order. | 2026-12-26 |
+| **D31** | **A Domain Event carries the individual Fields of the Command that caused it,** not the Aggregate as one Field. What the Aggregate itself decides is added. Order Placed therefore carries the buyer and the order lines from Place Order, and the order's id, number, and total from the Order. | 2026-12-26 |
 | **D32** | **Ordering holds no shipping address.** A user identity service has it, by the buyer's id. One address for each user is supported for now; later, a shopper could choose among several registered with their account. | 2026-12-26 |
 | **D33** | **A shopper may cancel or follow only their own order.** Cancel Order, Order Canceled, and the Order Status View carry the buyer. Anyone else is told "There is no such order", as for an order that does not exist. When Billing declines a payment, no shopper is asking, and the buyer is empty. | 2026-12-26 |
 | **D34** | **Id is a Field type,** like `string`, and choosing it checks the ID Trait. A Published Language publishes it as `string`. | 2026-12-26 |
 | **D35** | **Events are flat:** their own fields are scalars and strings, such as `buyerId`, and not data types to navigate, such as `buyer.id`. A Message Listener is then easier to write. Commands, Aggregates, and Value Objects stay as they are. The Published Language's docs show both designs, since both integrate equally well. A list of structures keeps one type, which is flat too: Order Line. The reference, the Domain Model, the Event Model, and the contract drafts follow this. | 2026-12-26 |
-| **D36** | **A product is identified by its `sku`,** which is Harborline's own and assigned in the Catalog. A manufacturer's code can clash with another's, so it is never the identity. If products come in variations later, the Catalog can group their SKUs under a product id, and Ordering does not change. **An Order Number is any unique string,** such as a ULID or UUID, and nothing depends on its format. | 2026-12-26 |
+| **D36** | **A product is identified by its `sku`,** which is Harborline's own and assigned in the Catalog. A manufacturer's code can clash with another's, so it is never the identity. If products come in variations later, the Catalog can group their SKUs under a product id, and Ordering does not change. (What identifies an Order is D61's.) | 2026-12-26 |
 | **D37** | **An Order Line stays an Entity,** and `backOrdered` is the only one of its Fields that can change. **A Command never holds an Entity.** Place Order holds the flat Ordered Line, as Order Placed does. It has no `backOrdered`, so no caller can set that. | 2026-12-26 |
 | **D38** | **ReadOnly is a Field Trait:** the Field is given its value when the element is created, and never changes. **Every Field of a Command, Domain Event, Value Object, or Record is always ReadOnly,** by rule: nobody has to check it, and a missing Trait there is never a gap in the model. The Trait is for an Aggregate or Entity, whose Fields can otherwise change. On a List or Set, nothing is added or removed, but an Entity in it can still change its own Fields. The generated Field cannot be assigned again (`readonly` in TypeScript, `final` in Java). The ID Trait does not imply it, since a Field such as a payment id can be filled in later. | 2026-12-26 |
 | **D39** | **CodeUp! generates everything that the models can supply, in the normal directories, and the user's code goes in `handlers`** (`handler` in Java, `Handlers` in .NET), a subdirectory, package, or namespace of whatever calls it. A generated method calls the user's handler and applies what it decides. CodeUp! creates a handler that is missing, and otherwise never touches that directory. A handler that the user deletes is created again, clean. See "Files, ownership, and the manifest". Replaces a separate directory for generated files. | 2026-12-26 |
 | **D40** | **The Domain Model can declare functions** on a Value Object, Entity, or Aggregate: a name, parameters, a return type, and a description, but no body. CodeUp! generates the method, and it calls the user's handler (D39). Moved from Phase 5 to before the CodeUp! artifact, so that generated types get their behavior back and the assembler can read functions from the start. Invariants and constraints stay in Phase 5; handlers cover them until then. | 2026-12-26 |
 | **D41** | **On a screen's Field, a Mapped From together with a Session origin means that the two must match.** The Order Status Screen's `buyer` comes from the View's `buyer` and from the session, so the View is shown only to its own Buyer; anyone else is told what they would be told if it did not exist. CodeUp! generates that check, on the server. **A Command still takes the person from the session only,** never from a screen, since a browser could send someone else's id. | 2026-12-26 |
-| **D42** | **A Field can have more than one Mapped From,** each from a different element. The View finds the order that each Event is about by that Event's `orderNumber`, and Cancel Order's Fields come from the screen or from the Payment Declined listener. Without this, CodeUp! would have to guess. | 2026-12-26 |
+| **D42** | **A Field can have more than one Mapped From,** each from a different element. The View finds the order that each Event is about by that Event's `orderId`, and Cancel Order's Fields come from the screen or from the Payment Declined listener. Without this, CodeUp! would have to guess. | 2026-12-26 |
 | **D43** | **Inventory says when back-ordered lines have stock,** with its Event Back-Order Filled, which names those lines. Ordering records it with Record Back-Order Fill, and emits Back-Order Fill Recorded, which also names any lines still back-ordered. The Order stays Reserved. When none is left, Billing captures the payment, once (D44). **The Order ships whole for now;** shipping the lines in stock first is ADR-0003, still only proposed. A repeat is recognized by the lines themselves (D21). | 2026-12-26 |
 | **D44** | **A Policy between contexts is fulfilled by a Message Listener in the context that acts** (Vaughn). A Policy in a big-picture EventStorming says what must follow an Event; the listener is how that is done, and its Definition names the Policy it fulfills. Inventory's Order Placed Listener issues Reserve Stock. Billing's Reservation Recorded Listener issues Capture Payment, or its Back-Order Fill Recorded Listener does when lines were back-ordered; each does nothing while any line still is. So Ordering announces facts and asks nothing of either, and publishes Reservation Recorded and Back-Order Fill Recorded. Replaces an earlier D44, where Ordering's Policies issued those Commands. | 2026-12-26 |
 | **D45** | **Anyone, on any plan, can configure a CodeUp! artifact and see its readiness report.** Only generating code needs Pro and the CodeUp! add-on: the CLI, its keys, and the specification it reads. The server checks the purchase, not only the plan. | 2026-12-26 |
@@ -70,8 +70,14 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D51** | **The Domain's ADR Logs and Glossary are written into the codebase** (Vaughn), as Markdown in `docs/adr/` and `docs/glossary/`, so that people and Claude Code know why the code is as it is and what its words mean. The artifact selects them: a linked one is selected to start with, and can be taken out. They are generated files, so a change is made in Domo Modeler. Every decision is there with its status, and only an Accepted one is to be followed. | 2026-12-26 |
 | **D52** | **An Aggregate's Commands and functions can be mixed, but one action is not declared twice** (Vaughn; until experience says otherwise). A function named as a Command that the Aggregate handles, ignoring case, is that Command, and the Command wins: its Fields' sources, scenarios, and Events depend on it. If the parameters agree, being the Command or its Fields in order, the report suggests removing the function. If they disagree, the Thread waits until the user keeps the Command's, changes the Command, or renames the function. A function that changes the Aggregate and has no Command is suggested as one. The editor notes it and never blocks. The generated method takes the Command, so a new Field doesn't change its signature. | 2026-12-26 |
 | **D53** | **A context stays as it was when a Thread generated for it before is no longer ready** (Vaughn). Its files hold several Threads' code together, so one Thread's can't be kept while the others change. The run names the Thread, and the context's other changes wait until it is ready. Refines D50. | 2026-12-26 |
-| **D54** | **An Aggregate can ask a Domain Service while it decides on a Command** (Vaughn). Order calls `OrderPricing.confirmPricing(orderLines)`, which queries the Catalog, and the answer decides between Order Placed and **Order Rejected.** The interface is generated in the `model`; the user writes what it does in `infrastructure/handlers`. A Domain Service is given to the handlers of the Commands in whose Threads it is, and its answer is always waited for. **Order Rejected is an Event,** and the Order is saved at the stage Rejected, so that it is known how often this happens; any other refusal is still only returned (D26). A Command with more than one way to turn out tells whoever asked which Events it led to. The Order asks before Order Placed, so that Inventory and Billing never act on a price that isn't confirmed. | 2026-12-27 |
+| **D54** | **An Aggregate can ask a Domain Service while it decides on a Command** (Vaughn). Order calls `OrderPricing.confirmPricing(orderLines)`, which queries the Catalog, and the answer decides between Order Placed and **Order Rejected.** The interface is generated in the `model`; the user writes what it does in `infrastructure/handlers`. A Domain Service is given to the handlers of the Commands whose Aggregate has an arrow to it, wherever the service is drawn (changed the same day, when Vaughn gave Order Pricing a Thread of its own), and its answer is always waited for. **Order Rejected is an Event,** and the Order is saved at the stage Rejected, so that it is known how often this happens; any other refusal is still only returned (D26). A Command with more than one way to turn out tells whoever asked which Events it led to. The Order asks before Order Placed, so that Inventory and Billing never act on a price that isn't confirmed. | 2026-12-27 |
 | **D55** | **Who may see a View depends on who asks for it** (Vaughn). *A screen shows it, and the Domo models say whose it is:* the check is generated (D41). *A screen shows it, and the Domo models don't say:* the user writes the check in an access handler, and requests fail until then. *No screen shows it:* there is no person to check, so it has neither a way for one to ask nor an access handler. Another context may still query it, as Ordering does the Catalog's product pricing; then what is checked is the calling service. That is generated once queries between contexts are. | 2026-12-27 |
+| **D56** | **Behaviors can be declared in EventStorming and Event Modeling too** (Vaughn), on an Aggregate, a Domain Service, and a Policy, since many users won't make a Domain Model. They are the same functions, on the same element, wherever it is drawn. Not in Domain Storytelling or Flow Architecture yet, since no Threads come from those. Extends D40. | 2026-12-27 |
+| **D57** | **A Domain Model is optional** (Vaughn). Without one, CodeUp! uses **conventions:** the same for every model, documented, and stated in the readiness report. A convention isn't a guess, which would be about one model (D29). See "Without a Domain Model". | 2026-12-27 |
+| **D58** | **Commands with no Aggregate decide from a stream** (Vaughn), and a Command Handler does the reading and saving. The scenarios say which Events are in it, and which Field says which one. The user names it once. Its state is a generated Record of what its Events say. | 2026-12-27 |
+| **D59** | **Stored state and event sourcing are both supported, with and without an Aggregate** (Vaughn), by the context's setting; neither is a special default. **A Command's handler is given the state and the Command, and returns the new state and the Events.** The new state is what is stored, or when event sourced, a snapshot if it is time for one. **A View's projection** is given the View as it is, the Event, and the new state. See "Writing and reading". | 2026-12-27 |
+| **D60** | **Auto-fill** (Vaughn): a setting of an EventStorming or Event Model that fills in an Aggregate's and a View's Fields from the Commands and Events around them. It only adds, what was deleted stays deleted, and what a person edits is theirs. What it adds is in the Domo model, where it can be seen and corrected, so nothing is left to a convention in the generator. Never called "derive": the Derived Trait means a value with no source in another element. See "Auto-fill". | 2026-12-27 |
+| **D61** | **An identity is a generated UUIDv7, and what people read is another Field** (Vaughn). Order has `orderId`, which can't be guessed and is unique everywhere, and `orderNumber`, which the Domain Service Order Number Provider gives an accepted Order. An Order is never found by its number. **Each Event also has an id of its own,** a UUIDv7 as well, since a journal needs one for each entry and an Aggregate's id would repeat through its stream. ⚠️ A UUIDv7 sorts by time only roughly, across servers, so **order comes from the stream's version and the journal's global position,** never from an id. A natural key, such as a `sku`, can still be an identity (D36). | 2026-12-27 |
 
 ### How it runs
 
@@ -181,6 +187,77 @@ carry behavior:
 That is right for those models. It means CodeUp! reads the Event Model or EventStorming directly and joins it to the
 Domain Model.
 
+### Without a Domain Model
+
+What CodeUp! does by convention (D57), each stated in the readiness report:
+
+| What the Domo models have | What is generated |
+| --- | --- |
+| An Aggregate with Fields, in an Event Model or EventStorming | The same as with a Domain Model: its Fields are its state |
+| No Aggregate | A Command Handler that decides from a stream (D58) |
+| A Field with a primitive type | That type |
+| A Field with a type that is defined nowhere, such as `Money` | Nothing until it is settled. The report offers a primitive type, or a small Domain Model started from what is there |
+
+**Which stream** (D58). A Command's Given is the history that it decides from, so the scenarios answer it:
+
+- **Commands and Events that share scenarios share a stream.** A View's scenarios don't count, since one View can read several.
+- **Its identity** is the Field whose example value is the same in every Event and Command of each scenario that has a history. A Command
+  with no such Field, such as Place Order, starts a new one.
+- **If two Fields are the same throughout,** as an id and a readable number could be, the report asks which one it is.
+- **Mapped From is a second check, not the source.** It stops where a value comes back from another context.
+- **The user names it once:** "These six Commands share `orderId`. What are they about?" The answer is kept in the artifact. It is the
+  name of an Aggregate that nobody has drawn, so the report also offers to add it.
+- **When a Command has no scenario, or they disagree,** the report asks. It never picks one.
+
+Tried on Ordering, with the Order taken out (2026-12-27): 28 scenarios gave one stream, with all six Commands and all seven Events. Only
+its identity was the same throughout (`orderNumber` then, and `orderId` since D61). Mapped From alone lost Record Dispatch and Record Back-Order Fill. ⚠️ That is one kind of
+stream, so telling two apart is still to be tried.
+
+**Its state** is a generated Record, `OrderState`:
+
+- **One Field for each name and type** that its Events have, and the latest Event's value. The same name with two types is for the user to settle.
+- **Not what is about the Event itself:** its own `id`, `namespace`, and `occurredOn`.
+- **Which Events have happened** is kept too. No Event says that an order is canceled, except by having happened.
+- **How an Event is applied is generated, and the user can replace it,** one Event at a time. "The latest" is wrong for a List that adds up.
+- **The user's own Record, Struct, or Type** is used instead, when a Domain Model has one.
+
+### Auto-fill
+
+What D60 fills in:
+
+| Target | From |
+| --- | --- |
+| **A View's Fields** | The Events with an arrow to it, each Field mapped from its Event |
+| **An Aggregate's Fields** | Its Events say **which,** since what an Event reports is likelier to be kept than what a Command carries. Its Commands say **what type,** since Events are flat (D35): `Buyer`, and not `buyerId` |
+| **An Aggregate's Behaviors** | The Commands that it handles, **shown and not stored,** since a Command is already its behavior (D52) |
+
+- **What is about the Event itself is left out:** its own `id`, `namespace`, and `occurredOn`.
+- **It is a first draft, for the user to trim.** Ordering's Events have 12 such Fields, and its Order has six. One of those, `status`, is in no Event,
+  so a status is suggested and never added.
+- **Streams are still needed** (D58), for a model that has no Aggregate at all.
+
+### Writing and reading
+
+The same shape for both settings, with or without an Aggregate (D59):
+
+| | Is given | Returns | The generated code then |
+| --- | --- | --- | --- |
+| **A Command's handler** | The state, and the Command | The new state and the Events, or ignored, or refused | Saves, and then publishes |
+| **A View's projection** | The View as it is, the Event, and the new state | The View as it is now | Saves the View |
+
+- **The reference's handlers already return both:** `accepted(order, new PaymentRecorded(...))`.
+- **Stored state:** the new state is saved with its Events in one write.
+- **Event sourced:** the Events are appended. The new state is a snapshot, when snapshots are used and it is time for one.
+- ⚠️ **When event sourced, the new state and the Events must agree,** or a snapshot would differ from the stream that it stands for. So applying
+  Events is a generated function that a handler can use to make its new state, and a generated test checks, for every scenario, that
+  applying the Events gives the state that the handler returned.
+- **A View is generated from its Mapped Froms.** An Event's Fields come first. A Field mapped from the Aggregate is read from the new state. What no
+  Mapped From says is a handler, as `OrderStatusViewStatusHandler` is.
+- **Another context's View is made from Events only,** and never from this one's state.
+- **`domo-tactical` 0.5.1 has what this needs:** `SourcedEntity` can take and restore a snapshot, and a `Projectable` carries state, Events, or both.
+
+**Open:** when it is time for a snapshot. Off until someone needs it, since a short stream gains nothing.
+
 ## Where decisions are kept
 
 **In Domo Modeler, at the Domain and Product levels (D14). The CLI only reads them.** Everyone on the team then
@@ -189,10 +266,12 @@ any code is written.
 
 | Level | Decisions | Why there |
 | --- | --- | --- |
-| **Domain** | For each Bounded Context: the models that supply its Threads (EventStorming, Event Modeling, or both), its Domain Model, and its Published Language. Where it differs from the Product: event sourced or stored state | The Context Map belongs to a Domain, and so do its contexts |
+| **Domain** | For each Bounded Context: the models that supply its Threads (EventStorming, Event Modeling, or both), its Domain Model, and its Published Language. Where it differs from the Product: deployment, language, and event sourced or stored state | The Context Map belongs to a Domain, and so do its contexts |
 | **Product** | Defaults: target language, monolith or services, event sourced or stored state | Choices for the whole system, which span its Domains |
 
-- A context uses the Product's default unless its Domain says otherwise.
+- A context uses the Product's default unless its Domain says otherwise. **One Domain can have both** (Vaughn, 2026-12-27): some contexts
+  together in a monolith, and others each a service. Only a service can have its own language; a monolith is one application, in the
+  Product's.
 - Linked models are suggested, and the user can change the selection. A selected model needs no link to the Context Map:
   elements that share no `logicalId` are matched by name, and the user confirms the matches.
 - `codeup.json` records what was used: the decisions, the models, and their hashes. It is a record, not a place to
@@ -236,7 +315,7 @@ Generate  Bounded Context   Threads from                    Domain Model      Pu
 - Linked models are already selected, for each context they have something for. For a fully linked Domain, the user
   adds the artifact, checks it, and saves.
 - The user changes what is wrong or missing, such as adding an unlinked Event Model.
-- A context can also differ here from the Product's event sourced or stored state default.
+- A context can also differ here from the Product's deployment, language, and event sourced or stored state.
 - Later, the readiness report shows beside each context: "Ready", or how many things it still needs.
 
 **The badge:** each selected model's row in the dashboard has a small CodeUp! badge. Hovering lists the contexts that use
@@ -719,8 +798,11 @@ Pieces 4, 9, and 10 of the brief were built for it.
 | --- | --- | --- |
 | The specification format, its checks, and the Ordering samples | here | **Done 2026-12-26** |
 | Enum, List, and Set | 1 | **Built 2026-12-26** |
-| The CodeUp! artifact, the Product's defaults, and the badge | 2 | Next |
-| The assembler | 12 | After 2 |
+| The CodeUp! artifact, the Product's defaults, each context's own settings, and the badge | 2 | **Built 2026-12-27** |
+| Functions on a Domain Service | 18 | In progress (Vaughn, 2026-12-27) |
+| Behaviors in EventStorming and Event Modeling | 20 | In progress (Vaughn, 2026-12-27) |
+| Auto-fill | 21 | Not started. After 19. Nothing waits for it |
+| The assembler | 12 | After 18 |
 | The readiness report and its endpoint | 13 | After 12. Completes Phase 1 |
 | Published Language sync reads the Fields table | 15 | Not started. Independent |
 | *Beside it, 1a:* Fields as text | 16 | Not started. Independent |
@@ -767,12 +849,13 @@ has one right answer is put back by its Fix.
 | --- | --- |
 | Generating one context in TypeScript, stored state (`src/generator/`) | Built. Its output is the reference's, byte for byte, outside `handlers` |
 | Writing into a project, `codeup.json`, and `verify` (`src/project/`, `src/cli/`) | Built |
-| `check` and `generate` from the command line, with a `dcu_` key | Waits for Domo Modeler's assembler (piece 12) and an endpoint for the CLI. The words of `check` are written |
+| `check` and `generate` from the command line, with a `dcu_` key | Waits for Domo Modeler's assembler (piece 12) and its endpoint for the CLI (piece 19). The words of `check` are written |
 | Domain Services, and Place Order's prices from the Catalog (D22, D54) | Built, from the live models |
-| `dcu_` keys, and the entitlement check | To build in Domo Modeler |
+| An Aggregate without a Domain Model (D57) | To check once the assembler gives one. The generator already reads only the specification |
+| `dcu_` keys, and the entitlement check | To build in Domo Modeler (piece 19) |
 | Packaging and release | Not started |
 
-**It stops, and says why,** instead of guessing (D29), for: Java and C#, event sourcing, Processors, Process Managers, and Sagas, a
+**It stops, and says why,** instead of guessing (D29), for: Java and C#, event sourcing, a Command with no Aggregate (Phase 3a), Processors, Process Managers, and Sagas, a
 scenario that starts from another Aggregate's Event, and a name that generated code already uses, such as `Promise`.
 
 **Settled while building it, for Vaughn to confirm:**
@@ -793,6 +876,16 @@ Nobody can buy it yet: it is "coming soon" in `addon-availability.ts` and `COMIN
 ready." It exits normally. `codeup.json` records each contract's version and status, so a Draft that changed or was published since
 the last run is mentioned too.
 
+**User acceptance testing starts when this phase is complete.** What it can cover, phase by phase:
+
+| After | A user can try |
+| --- | --- |
+| Phase 1 | The artifact and the readiness report, in the dashboard. No CLI |
+| **Phase 2** | **The CLI, against their own models:** `check`, `generate`, regenerate after a change, and `verify`. One context at a time, in TypeScript, with stored state. They write the handlers |
+| Phase 3 | The same, with Claude Code writing the handlers from the skill. The first complete experience |
+| Phase 3a | Event sourcing, and models with no Aggregate |
+| Phase 4 | Several contexts: a monolith, services, or both together |
+
 **Done when** the generated files match the reference's, a second run changes nothing, handlers survive a regeneration, and a
 deleted one is created again.
 
@@ -806,11 +899,20 @@ editing code. Record how often it succeeds and what it costs; that decides wheth
 **Then change the business:** add partial shipments to Ordering's models (D47), and regenerate. **Done when** the generated files follow, no
 handler is lost or overwritten, and the ones that need attention are named.
 
+### Phase 3a: event sourcing, and Commands with no Aggregate
+
+Both settings, with and without an Aggregate (D58, D59). The specification format has streams already. First a reference by hand, as in Phase 0:
+Ordering with its Order event sourced, and Ordering with no Order at all.
+
+**Done when** Ordering's scenarios pass in all four arrangements, the handlers are the same in both settings, and two kinds of stream in
+one context are told apart.
+
 ### Phase 4: a second context
 
 Integration, the in-process bus, one broker adapter, and the import rule.
 
-**Done when** both contexts pass the same tests as a monolith and as two services.
+**Done when** both contexts pass the same tests as a monolith and as two services, and a third arrangement works: two contexts in a
+monolith, and one as a service.
 
 ### Phase 5: invariants and constraints
 

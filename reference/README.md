@@ -23,13 +23,13 @@ CodeUp! creates a handler that is missing, and never changes one that is there.
 | `src/ordering/application/` | `Orders`, the way in; and the Message Listeners |
 | `src/ordering/contracts/` | The Published Language, and the Events that Ordering receives |
 | `src/ordering/infrastructure/` | The repository, the projection's storage, the translation to the Published Language |
-| **`src/ordering/infrastructure/handlers/`** | **Order Pricing, which queries the Catalog** |
+| **`src/ordering/infrastructure/handlers/`** | **Order Pricing, which queries the Catalog; and Order Number Provider** |
 | `src/ordering/ordering.ts` | Wiring |
 | `codeup.json` | What was generated, from which models, so that the next run can tell what changed |
 | `src/stored-state/` | A base class that belongs in `domo-tactical` |
 | `docs/adr/`, `docs/glossary/` | Ordering's decisions and its Glossary (D51) |
 | `tests/ordering/` | One test for each of the Event Model's 34 scenarios, and the boundaries. `ordering.test.ts` is by hand |
-| **`tests/ordering/handlers/`** | **What Order Pricing answers in those tests** |
+| **`tests/ordering/handlers/`** | **What the two Domain Services answer in those tests** |
 
 Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers/RecordReservationHandler.ts` and
 `tests/ordering/record-reservation.test.ts`.
@@ -40,7 +40,7 @@ Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers
   restarts the actor. A shopper who cancels too late is not a fault.
 - **An ignored Command succeeds with no Events.**
 - **A handler returns `accepted`, `ignored`, or `refused`,** and does no I/O itself. Place Order's
-  asks a Domain Service, Order Pricing, and waits for its answer (D54). It is given a copy of the Order, so it can change
+  asks two Domain Services, Order Pricing and then Order Number Provider, and waits for their answers (D54). It is given a copy of the Order, so it can change
   what is not ReadOnly, and nothing it does counts until the Order is saved.
 - **A structure in the Domain Model is generated as an interface,** or as a class when the model declares functions on it (D40): `Money`,
   `OrderLine`, and `OrderStatus`. The Order's is `OrderState`, since `Order` is what receives its Commands.
@@ -51,6 +51,8 @@ Start with `src/ordering/model/OrderActor.ts`, then `src/ordering/model/handlers
   as Rejected, and `Orders.placeOrder` answers with that Event, so the shopper can be shown each price as it is now (D22, D54).
 - **Ordering asks nothing of Inventory or Billing** (D44). It publishes what happened, and each has a listener that acts on it.
 - **An Optional collection is empty, never missing.** Any other Optional Field may be left out.
+- **An identity is a UUIDv7,** and what people read is another Field (D61): an Order has an `orderId` and an `orderNumber`, and is only ever
+  found by its id. Each Event has an id of its own.
 - **An Event's `id` is `eventId` in code,** since `Source` in `domo-tactical` has a method named `id`.
 - **A shopper's own id comes from the session, never from the request.** `Orders.cancelOrder` and
   `Orders.viewOrderStatus` take it, and someone else's order is treated as one that does not exist. The View's check is
@@ -69,7 +71,9 @@ don't say is in `handlers`:
   generated from its Mapped Froms.
 - **How Order Pricing asks the Catalog.** The Domo models say what the Order asks of Order Pricing, not how that reaches the Catalog.
   `OrderPricingHandler` has the query, the Catalog's View, and its translation into Ordering's Product. What sends it, such as HTTP, is left out.
-- **What Order Pricing answers in each scenario,** which is in `OrderPricingStandIn`.
+- **What an order number looks like, and where the next one comes from.** `OrderNumberProviderHandler` has Harborline's format, and asks for a
+  sequence, such as a database's. The sequence is left out.
+- **What the Domain Services answer in each scenario,** which is in `OrderPricingStandIn` and `OrderNumberProviderStandIn`.
 
 **Conventions, not guesses.** The generator would do these the same way for any model: `Rejection` and `Decision`, `Result`,
 the Event that supplies every Field a View must have starts that View, method names taken from Commands, a method such as `cancelOrderOnPaymentDeclined` for a Command that another context's Event

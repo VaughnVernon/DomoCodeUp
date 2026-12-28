@@ -8,7 +8,7 @@ describe('Record Payment', () => {
   it('Records a payment', async () => {
     await given('OrderPlaced', 'ReservationRecorded')
     await when(recordPayment)
-    await thenEmitted({ type: 'PaymentRecorded', orderNumber: 'HQ799-3714-5580', paymentId: 'payment-1' })
+    await thenEmitted({ type: 'PaymentRecorded', orderId: '01a2b807-be88-7a3e-9c41-5d20f8b67e13', paymentId: 'payment-1' })
   })
 
   it('Refuses an order not yet reserved', async () => {

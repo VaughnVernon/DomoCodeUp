@@ -20,6 +20,7 @@ interface Envelope<NAME extends string, VERSION extends string> {
 
 /** OrderPlaced 2.0.0. Draft: it can still change until it is published. */
 export interface OrderPlaced extends Envelope<'OrderPlaced', '2.0.0'> {
+  readonly orderId: string
   readonly orderNumber: string
   readonly buyerId: string
   readonly orderLines: readonly OrderLine[]
@@ -28,25 +29,25 @@ export interface OrderPlaced extends Envelope<'OrderPlaced', '2.0.0'> {
 
 /** ReservationRecorded 1.0.0. Draft: it can still change until it is published. */
 export interface ReservationRecorded extends Envelope<'ReservationRecorded', '1.0.0'> {
-  readonly orderNumber: string
+  readonly orderId: string
   readonly backOrderedLines: readonly string[]
 }
 
 /** BackOrderFillRecorded 1.0.0. Draft: it can still change until it is published. */
 export interface BackOrderFillRecorded extends Envelope<'BackOrderFillRecorded', '1.0.0'> {
-  readonly orderNumber: string
+  readonly orderId: string
   readonly backOrderedLines: readonly string[]
 }
 
 /** OrderDispatched 2.0.0. Draft: it can still change until it is published. */
 export interface OrderDispatched extends Envelope<'OrderDispatched', '2.0.0'> {
-  readonly orderNumber: string
+  readonly orderId: string
   readonly shipmentId: string
 }
 
 /** OrderCanceled 2.0.0. Draft: it can still change until it is published. */
 export interface OrderCanceled extends Envelope<'OrderCanceled', '2.0.0'> {
-  readonly orderNumber: string
+  readonly orderId: string
   readonly reason: string
 }
 

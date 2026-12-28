@@ -15,7 +15,7 @@ describe('Place Order: Rejected', () => {
     )
     await thenEmitted({
       type: 'OrderRejected',
-      orderNumber: 'HQ799-3714-5580',
+      orderId: '01a2b807-be88-7a3e-9c41-5d20f8b67e13',
       buyerId: 'buyer-1',
       priceDifferences: [{ sku: 'book-iddd', assumedPriceInCents: 2999, officialPriceInCents: 3999 }],
     })

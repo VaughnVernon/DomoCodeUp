@@ -14,10 +14,11 @@ import { DocumentOrderRepository } from './infrastructure/DocumentOrderRepositor
 import { OrderStatusProjectionActor } from './infrastructure/OrderStatusProjectionActor'
 import { toPublished } from './infrastructure/published-language'
 import type { OrderEvent } from './model/events'
-import type { OrderPricing } from './model/services'
+import type { OrderNumberProvider, OrderPricing } from './model/services'
 
 export interface OrderingPorts {
   readonly store: DocumentStore
+  readonly orderNumberProvider: OrderNumberProvider
   readonly orderPricing: OrderPricing
   readonly publisher: Publisher
   /** Told of an Event that was saved but that something here failed to handle. */
@@ -45,7 +46,11 @@ export function ordering(ports: OrderingPorts) {
       for (const handle of handlers) await handle(event).catch((error: unknown) => ports.undelivered(event, error))
   }
 
-  const orders = new Orders(new DocumentOrderRepository(ports.store, ports.orderPricing), orderStatusViews, deliver)
+  const orders = new Orders(
+    new DocumentOrderRepository(ports.store, ports.orderNumberProvider, ports.orderPricing),
+    orderStatusViews,
+    deliver,
+  )
   return {
     orders,
     listeners: {

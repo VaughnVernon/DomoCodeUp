@@ -1,9 +1,10 @@
 # Brief for the Domo Modeler session
 
-Eighteen pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+Twenty-one pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, and 10 are built.** Phase 1 has started
-(Vaughn, 2026-12-26), so piece 12 is next, then 13 and 15 (Vaughn, 2026-12-26). Pieces 5, 7, 11, 14,
-16, and 18 are independent, and can be done at any time. Piece 17 is easier after 14.
+(Vaughn, 2026-12-26), so piece 18 is next, then 12, 13, and 15 (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and
+needs only 12 and 13. Piece 20 is in progress (Vaughn, 2026-12-27). Piece 21 comes after 19. Pieces 5, 7, 11, 14, and 16 are
+independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -33,7 +34,7 @@ Generating code is not part of this.
 **Done when** Order Status can be modeled as `code: Stage` and `stagesReached: Set<Stage>`, saved, copied, exported, and
 read back unchanged, and every existing Field with Array reads as List.
 
-## 2. The CodeUp! artifact (D14, D15, D30): built 2026-12-27, 14:41, with additions to come
+## 2. The CodeUp! artifact (D14, D15, D30): built 2026-12-27, 14:41, and its additions, 15:20
 
 Read "Where decisions are kept" in the plan: it has the levels, the records, the layout, and the badge.
 
@@ -78,9 +79,6 @@ still there after a reload, for another member, and after a selected model is de
   deployed as a service: in a monolith it has the Product's, whatever was chosen. `contextSettings` in
   `components/codeup/codeup-types.ts` decides, and the assembler must use it. The format needs no change, since each context's
   specification already has all three.
-
-**Not deployed yet:** the row for an Interchange Context, the Published Language's badge, and the deployment and language overrides
-(tenant migration 0019).
 
 ## 3. Id as a Field type (D34): built 2026-12-26, 11:30
 
@@ -341,14 +339,27 @@ repository first; it is the contract.
 - **Copy `ContextSpecification.ts` and `problems.ts` as they are,** with a note of where they came from. A change starts here.
 - **Joining:** by `logicalId`, then by a confirmed match. A name alone is only a suggestion, for the report. A Field's type typed as
   text that matches exactly one element of the context is that element.
-- **`services`** (added 2026-12-27, D54): each Domain Service in this context's Threads, with its functions from the Domain Model, and
-  as `commands` the Commands in the same Threads. A Domain Service with no functions makes its Threads unready.
+- **`services`** (added 2026-12-27, D54): each Domain Service in this context's Threads, with its functions from the Domain Model.
+  **`commands` follow the arrows, not the Thread:** for each Aggregate with an arrow to the service, the Commands in that Aggregate's
+  Thread. Order Pricing is in a Thread of its own, and serves Place Order. A Domain Service with no functions makes those Threads unready.
+- **The Domain Model is optional** (D57, 2026-12-27). An artifact with none selected is not a problem. The Aggregate's Fields, and the functions
+  on it and on a Domain Service, are then read from the model with the Threads. A type that is defined nowhere makes its Threads unready.
+- **`streams`** (D58, 2026-12-27) are for Commands that no Aggregate handles, which no longer makes a Thread unready. "Without a Domain
+  Model" in the plan has the rules, and the format has the shape. **Never pick a stream or name it for the user:** until the artifact has the
+  answer, those Threads are unready, with an item that asks.
+- **The artifact needs a place for that answer,** in the context's settings beside `matches`: for each stream, a stable id, its name, and its
+  Commands' `logicalId`s. It needs a migration, which Vaughn runs. A Command added later joins a stream by its scenarios, without asking again.
+- **`settings`** (2026-12-27) come from `contextSettings` in `codeup-types.ts`, never from the columns, since a context in a monolith has the
+  Product's language whatever its own says. If one is still null, nothing was decided: the context isn't ready, and the item opens the
+  Product's defaults.
 - **A Thread's context** is its Subdomain's, which the Context Map names on each Bounded Context.
 - **Deterministic:** compare by code unit, not by locale. Hash what was read, without positions.
 - **Never a guess** (D29). What can't be worked out makes that Thread unready, with an item that says why.
 
 **Done when** Ordering's live models give exactly `samples/ordering.specification.json`, except for the hashes; the same models with
-their nodes and edges shuffled give the same bytes; and `problemsIn` finds nothing for any model in the tests.
+their nodes and edges shuffled give the same bytes; and `problemsIn` finds nothing for any model in the tests. Also, with the Order removed and
+its stream named, all six Commands and seven Events are in one stream, by `orderId`, as `tests/specification/streams.test.ts` has it; and two
+Aggregates' Commands, with both Aggregates removed, are in two.
 
 **The Domain's documents** (D51) are assembled beside it, as `DomainDocuments`: see "The Domain's documents" in the format. Use
 `adr-markdown.ts` and `glossaryToMarkdown`, so that there is one export. `decisionToMarkdown` and `decisionLogToIndex` always write a
@@ -367,6 +378,12 @@ Read "The readiness report" in the plan. It is short, puts what is ready first, 
 - **Draft contracts** (D49) are one suggestion for the context, never needed: "The reminder about Drafts" in the plan has the words. Order
   them so that a contract comes after those it uses, and name the contexts that receive them. It opens the Published
   Language and has no Fix. Dismissed, it comes back only when another contract is a Draft.
+- **What is done by convention** (D57) is one quiet line for the context, not an item: "No Domain Model is selected, so Order's Fields are its
+  state." There is nothing to fix.
+- **A stream with no name** (D58) is needed, once for each stream: "These six Commands share `orderId`. What are they about?" It takes the name
+  there, or adds an Aggregate with that name to their Threads. When the scenarios don't say which stream a Command belongs to, it lists
+  those there are.
+- **A type that is defined nowhere** is needed, once for each type: choose a primitive type, or start a Domain Model with it.
 - **A function that is a Command already** (D52), on an Aggregate, by name and ignoring case:
   - *parameters agree* (the Command itself, or its Fields' names and types in order): a suggestion. Its Fix removes the function, and
     gives the Command its description if the Command has no Definition.
@@ -437,9 +454,68 @@ Reference points come after this, as pieces of their own.
 
 - Everything else is as piece 9 has it. A function with no return type is allowed: it asks for something to be done.
 - **Ordering's Domain Model already has one,** stored through the API on 2026-12-27: Order Pricing, with
-  `confirmPricing(orderLines: List<RequestedLine>): Set<Product>`. Properties doesn't show it until this is built. Make sure that nothing
+  `confirmPricing(orderLines: List<RequestedLine>): Set<Product>`. Order Number Provider has one too, since 2026-12-27: `nextOrderNumber(): OrderNumber`. Properties doesn't show them until this is built. Make sure that nothing
   drops it before then: saving Order Pricing's Properties, Change Type, copying, and syncing.
 - `docs/user/12-domain-model.md` says which elements can have functions.
 
 **Done when** Order Pricing's function shows under Show Behaviors, and is saved, copied, exported, and read back unchanged, following a
 rename of Requested Line or Product.
+
+## 19. The CLI's endpoint and its keys (D10, D45)
+
+`domo-codeup check` and `generate` are waiting for this. It is the last thing before users can try the CLI.
+
+- **One endpoint for the CLI,** with a `dcu_` key: for a Domain, its CodeUp! artifact's contexts to generate, each as an
+  `AssembledContext`, and its `DomainDocuments`. The CLI says which major of the format it reads. If the server can't answer in that one,
+  it says plainly that the CLI needs an update.
+- **It is the only one that returns a specification.** Piece 13's, for the browser, never does.
+- **Every request checks, on the server:** the key, the member's current membership, the purchase of the add-on, and View access to the
+  Domain and to every model that is read, with the same answer as piece 13 when one can't be opened.
+- ⚠️ **Check the purchase, not only the plan.** `can(env, orgId, "codeup")` and `verifyToken` in `workers/api/lib/domo-tools-tokens.ts` both
+  read plan features, which are true for every Pro organization. The purchase is in the subscription's `addons`.
+- **Testing before it can be bought:** the add-on is "coming soon", so nobody has it. Vaughn decides how a test organization is given
+  it. Not by leaving out the check.
+- **Keys:** the server can already mint `dcu_` keys (`TOKEN_PREFIX`). Offer them in Account › Tools, to those organizations only until release.
+- **Never store or log what is returned,** and answer with `Cache-Control: no-store`. Limit how often it can be asked, as Code Dig imports are.
+
+**Done when** a `dcu_` key gets Ordering's specification, equal to the sample except for its hashes, and each of these is refused: no key, a
+`dcd_` key, a revoked key, a former member, Pro without the add-on, and a member who can't open one of the models.
+
+## 20. Behaviors in EventStorming and Event Modeling (D56)
+
+Many users won't make a Domain Model, so what an element can do must be declared where they work.
+
+- **Show Behaviors in Properties,** as in the Domain Model (pieces 9 and 18), for an Aggregate, a Domain Service, and once piece 11 is
+  built, a Policy. Use the same table, rules, and `elementProperties.functions`. Don't make a second kind of function.
+- **It is one element,** so its functions are the same in every model that has it, as its Fields are. Check that they travel by sync in each
+  direction, and that a model that doesn't show them never drops them.
+- **Types** are chosen from what that model's Fields can already use.
+- **An Aggregate's Commands are not functions** (D52). In these models the Commands are right beside it, so say so where it is empty: "Its Commands are
+  already its behavior. Add a function only for something else that it can do."
+- **Not in** Domain Storytelling or Flow Architecture, until Threads can come from those.
+- `docs/user/` needs it for both editors.
+
+**Done when** Order Pricing's function can be made in an Event Model with no Domain Model, is the same in an EventStorming and a Domain
+Model that have Order Pricing, and survives an edit to its Properties in each.
+
+## 21. Auto-fill (D60)
+
+Read "Auto-fill" in the plan: it has what is filled in, and from what. In EventStorming and Event Modeling.
+
+- **A setting of the model,** shared by everyone who edits it, and off for every model that exists. Turning it on first shows what it would add.
+  Turning it off adds nothing more and removes nothing.
+- **It only adds.** It never changes, reorders, or removes what a person wrote. A Field that is there already, by name and ignoring case, isn't added.
+- **What was deleted stays deleted,** so remember it by its source, and not by its name. There is a way to bring it back.
+- **Edited means the user's.** Until then, a Field that it added follows its source: a new name, a new type, or its removal.
+- **What it added looks different** until it is accepted or edited. How is for Vaughn to choose.
+- **Each Field is mapped from its source,** so the completeness check has nothing to say about it.
+- **It can be undone in one step,** and two people editing at once must not both add the same Field.
+- **Behaviors:** list the Commands that an Aggregate handles above its functions, read-only, each opening its Command. Store nothing.
+- **A status is suggested,** and never added, for an Aggregate with several Events and no Field with the Status Trait.
+- Build on what the completeness check has for carrying a Field to a neighbor, mapping it, and undoing that (`event-modeling/model/completeness.ts`).
+- **Never call it "derive"** in the UI or the docs: Derived is a Trait with another meaning.
+- `docs/user/` needs it for both editors.
+
+**Done when,** on a copy of Ordering's Event Model with the Order's and the Order Status View's Fields removed, turning it on gives the Order the 12
+Fields that its Events report, and maps every one of the View's that an Event has; a deleted one doesn't come back; an edited one no longer follows its
+source; and turning it on again changes nothing.

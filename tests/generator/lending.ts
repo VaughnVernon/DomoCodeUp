@@ -76,6 +76,7 @@ export const lending = (): ContextSpecification => ({
     },
     { logicalId: 'copy', name: 'Copy', identity: 'copy.copyId', fields: [field('copy.copyId', 'Id', { traits: ['id', 'readOnly'] }), field('copy.onLoan', 'boolean')], functions: [] },
   ],
+  streams: [],
   services: [
     {
       logicalId: 'standing',

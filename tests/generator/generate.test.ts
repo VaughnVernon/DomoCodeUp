@@ -49,13 +49,13 @@ describe('Ordering', () => {
   it('takes from the browser only what a screen gives, and never an identity that this context makes', () => {
     const files = generateContext(ordering())
     expect(file(files, 'src/ordering/application/requests.ts')).not.toContain('lineId')
-    expect(file(files, 'src/ordering/application/Orders.ts')).toContain('lineId: randomUUID(),')
+    expect(file(files, 'src/ordering/application/Orders.ts')).toContain('lineId: uuidv7(),')
   })
 
   it('gives a Domain Service to the Command that asks it, and to no other', () => {
     const actor = file(generateContext(ordering()), 'src/ordering/model/OrderActor.ts')
     expect(actor.match(/this\.orderPricing/g)).toHaveLength(1)
-    expect(actor).toContain('this.apply(await PlaceOrderHandler.handle(this.state(), this.orderNumber, command, this.orderPricing))')
+    expect(actor).toContain('this.apply(await PlaceOrderHandler.handle(this.state(), this.orderId, command, this.orderNumberProvider, this.orderPricing))')
   })
 })
 
@@ -127,7 +127,7 @@ describe('What would need a guess', () => {
     refused((spec) => (spec.settings.language = 'java')).toThrow("Java can't be generated yet")
     refused((spec) => (spec.settings.persistence = 'event-sourced')).toThrow("An event-sourced context can't be generated yet")
     refused((spec) => (named(spec.automations, 'StockReservedListener').kind = 'saga')).toThrow("StockReservedListener is a saga, which can't be generated yet")
-    refused((spec) => delete named(spec.automations, 'StockReservedListener').fields[0].mappedFrom).toThrow('StockReservedListener.orderNumber says nothing about where it comes from')
+    refused((spec) => delete named(spec.automations, 'StockReservedListener').fields[0].mappedFrom).toThrow('StockReservedListener.orderId says nothing about where it comes from')
     refused((spec) => named(spec.commands, 'CancelOrder').fields.find((field: any) => field.name === 'buyer').traits.splice(0)).toThrow('needs its buyer from the session, and there is none')
     refused((spec) => (named(spec.types, 'Product').name = 'Promise')).toThrow('Promise is a name that generated code uses already')
     refused((spec) => (named(spec.types, 'Product').name = 'Order State')).toThrow('OrderState')

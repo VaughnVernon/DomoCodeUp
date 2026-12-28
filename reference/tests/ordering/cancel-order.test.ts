@@ -2,19 +2,24 @@
 
 import { describe, it } from 'vitest'
 import { CancelOrder, PlaceOrder } from '../../src/ordering/model/commands'
-import { buyer, cancelOrder, orderNumber } from './examples'
+import { buyer, cancelOrder, orderId } from './examples'
 import { given, thenEmitted, thenIgnored, thenRefused, when } from './order-steps'
 
 describe('Cancel Order', () => {
   it('Cancels an order', async () => {
     await given('OrderPlaced')
     await when(cancelOrder)
-    await thenEmitted({ type: 'OrderCanceled', orderNumber: 'HQ799-3714-5580', buyerId: 'buyer-1', reason: 'Changed my mind' })
+    await thenEmitted({
+      type: 'OrderCanceled',
+      orderId: '01a2b807-be88-7a3e-9c41-5d20f8b67e13',
+      buyerId: 'buyer-1',
+      reason: 'Changed my mind',
+    })
   })
 
   it("Refuses someone else's order", async () => {
     await given('OrderPlaced')
-    await when(new CancelOrder(orderNumber, { id: 'buyer-2' }, 'Changed my mind'))
+    await when(new CancelOrder(orderId, { id: 'buyer-2' }, 'Changed my mind'))
     await thenRefused('There is no such order.')
   })
 

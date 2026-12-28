@@ -14,8 +14,9 @@ import {
 } from '../../src/ordering/model/commands'
 import type { OrderEvent } from '../../src/ordering/model/events'
 import type { Order, OrderDecision } from '../../src/ordering/model/Order'
-import type { OrderNumber, OrderState } from '../../src/ordering/model/values'
-import { cancelOrder, orderNumber, placeOrder, recordBackOrderFill, recordDispatch, recordPayment, recordReservation } from './examples'
+import type { OrderId, OrderState } from '../../src/ordering/model/values'
+import { cancelOrder, orderId, placeOrder, recordBackOrderFill, recordDispatch, recordPayment, recordReservation } from './examples'
+import { OrderNumberProviderStandIn } from './handlers/OrderNumberProviderStandIn'
 import { OrderPricingStandIn } from './handlers/OrderPricingStandIn'
 
 type AnyCommand = PlaceOrder | RecordReservation | RecordBackOrderFill | RecordPayment | RecordDispatch | CancelOrder
@@ -32,7 +33,7 @@ const leadingTo = {
 
 let documents: DocumentStore & { getSources(id: string): Promise<DomainEvent[]> }
 let repository: DocumentOrderRepository
-let about: OrderNumber
+let about: OrderId
 let decision: OrderDecision
 let before: { state: OrderState | null; events: number }
 
@@ -41,13 +42,13 @@ beforeEach(() => {
     type: () => 'DocumentStore',
     instantiator: () => ({ instantiate: () => new InMemoryDocumentStore() }),
   })
-  repository = new DocumentOrderRepository(documents, new OrderPricingStandIn())
+  repository = new DocumentOrderRepository(documents, new OrderNumberProviderStandIn(), new OrderPricingStandIn())
 })
 
 // Once for the file: a stage that has been closed no longer supervises.
 afterAll(() => stage().close())
 
-const identityIn = (command: AnyCommand): OrderNumber => command instanceof PlaceOrder ? orderNumber : command.orderNumber
+const identityIn = (command: AnyCommand): OrderId => command instanceof PlaceOrder ? orderId : command.orderId
 const orderOf = (command: AnyCommand): Promise<Order> => repository.orderOf(identityIn(command))
 
 const tell = async (command: AnyCommand): Promise<OrderDecision> => {

@@ -2,22 +2,27 @@
 
 import { describe, it } from 'vitest'
 import { PlaceOrder, RecordReservation } from '../../src/ordering/model/commands'
-import { buyer, orderNumber, recordReservation } from './examples'
+import { buyer, orderId, recordReservation } from './examples'
 import { given, thenEmitted, thenIgnored, thenRefused, when } from './order-steps'
 
 describe('Record Reservation', () => {
   it('Records a reservation', async () => {
     await given('OrderPlaced')
     await when(recordReservation)
-    await thenEmitted({ type: 'ReservationRecorded', orderNumber: 'HQ799-3714-5580', reservationId: 'reservation-1', backOrderedLines: [] })
+    await thenEmitted({
+      type: 'ReservationRecorded',
+      orderId: '01a2b807-be88-7a3e-9c41-5d20f8b67e13',
+      reservationId: 'reservation-1',
+      backOrderedLines: [],
+    })
   })
 
   it('Records a reservation with a line back-ordered', async () => {
     await given('OrderPlaced')
-    await when(new RecordReservation(orderNumber, 'reservation-1', ['line-2']))
+    await when(new RecordReservation(orderId, 'reservation-1', ['line-2']))
     await thenEmitted({
       type: 'ReservationRecorded',
-      orderNumber: 'HQ799-3714-5580',
+      orderId: '01a2b807-be88-7a3e-9c41-5d20f8b67e13',
       reservationId: 'reservation-1',
       backOrderedLines: ['line-2'],
     })

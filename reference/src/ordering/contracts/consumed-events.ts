@@ -2,36 +2,36 @@
 //
 // PROVISIONAL: Billing, Inventory, and Shipping have not published these contracts yet, so their shapes come from the models' Fields.
 
-import type { Id, OrderNumber } from '../model/values'
+import type { Id, OrderId } from '../model/values'
 
 /** Inventory Context: The signal that an Order's stock is held. */
 export interface StockReserved {
-  readonly orderNumber: OrderNumber
+  readonly orderId: OrderId
   readonly reservationId: Id
   readonly backOrderedLines?: readonly Id[]
 }
 
 /** Inventory Context: The signal that back-ordered lines of an Order now have stock. */
 export interface BackOrderFilled {
-  readonly orderNumber: OrderNumber
+  readonly orderId: OrderId
   /** The lines that now have stock. */
   readonly filledLines: readonly Id[]
 }
 
 /** Billing Context: The signal that an Order becomes fulfillable. */
 export interface PaymentCaptured {
-  readonly orderNumber: OrderNumber
+  readonly orderId: OrderId
   readonly paymentId: Id
 }
 
 /** Shipping Context: The signal that an Order has left. */
 export interface ShipmentDispatched {
-  readonly orderNumber: OrderNumber
+  readonly orderId: OrderId
   readonly shipmentId: Id
 }
 
 /** Billing Context: The signal that an Order can't be paid for. */
 export interface PaymentDeclined {
-  readonly orderNumber: OrderNumber
+  readonly orderId: OrderId
   readonly reason: string
 }

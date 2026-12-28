@@ -9,7 +9,7 @@ import {
   buyer,
   orderCanceled,
   orderDispatched,
-  orderNumber,
+  orderId,
   orderPlaced,
   paymentRecorded,
   reservationRecorded,
@@ -21,7 +21,8 @@ const after = (...events: OrderStatusViewEvent[]) => events.reduce<OrderStatusVi
 describe('View Order Status', () => {
   it('Placed', () => {
     expect(after(orderPlaced)).toEqual({
-      orderNumber,
+      orderId,
+      orderNumber: { value: 'HQ799-3714-5580' },
       buyer,
       status: 'Placed',
       total: new Money(4827),
@@ -31,8 +32,9 @@ describe('View Order Status', () => {
   })
 
   it('Reserved, with a line back-ordered', () => {
-    expect(after(orderPlaced, new ReservationRecorded('HQ799-3714-5580', 'reservation-1', ['line-2']))).toEqual({
-      orderNumber,
+    expect(after(orderPlaced, new ReservationRecorded('01a2b807-be88-7a3e-9c41-5d20f8b67e13', 'reservation-1', ['line-2']))).toEqual({
+      orderId,
+      orderNumber: { value: 'HQ799-3714-5580' },
       buyer,
       status: 'Reserved',
       total: new Money(4827),
@@ -42,8 +44,9 @@ describe('View Order Status', () => {
   })
 
   it('Back-order filled', () => {
-    expect(after(orderPlaced, new ReservationRecorded('HQ799-3714-5580', 'reservation-1', ['line-2']), backOrderFillRecorded)).toEqual({
-      orderNumber,
+    expect(after(orderPlaced, new ReservationRecorded('01a2b807-be88-7a3e-9c41-5d20f8b67e13', 'reservation-1', ['line-2']), backOrderFillRecorded)).toEqual({
+      orderId,
+      orderNumber: { value: 'HQ799-3714-5580' },
       buyer,
       status: 'Reserved',
       total: new Money(4827),
@@ -54,7 +57,8 @@ describe('View Order Status', () => {
 
   it('Captured', () => {
     expect(after(orderPlaced, reservationRecorded, paymentRecorded)).toEqual({
-      orderNumber,
+      orderId,
+      orderNumber: { value: 'HQ799-3714-5580' },
       buyer,
       status: 'Captured',
       total: new Money(4827),
@@ -65,7 +69,8 @@ describe('View Order Status', () => {
 
   it('Dispatched', () => {
     expect(after(orderPlaced, reservationRecorded, paymentRecorded, orderDispatched)).toEqual({
-      orderNumber,
+      orderId,
+      orderNumber: { value: 'HQ799-3714-5580' },
       buyer,
       status: 'Dispatched',
       total: new Money(4827),
@@ -77,7 +82,8 @@ describe('View Order Status', () => {
 
   it('Canceled', () => {
     expect(after(orderPlaced, orderCanceled)).toEqual({
-      orderNumber,
+      orderId,
+      orderNumber: { value: 'HQ799-3714-5580' },
       buyer,
       status: 'Canceled',
       total: new Money(4827),

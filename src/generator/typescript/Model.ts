@@ -80,7 +80,7 @@ export class Model {
     return [...elements].sort((a, b) => at(a) - at(b))
   }
 
-  find<T extends { readonly logicalId: LogicalId }>(elements: readonly T[], id: LogicalId): T {
+  find<T extends { readonly logicalId: LogicalId }>(elements: readonly T[], id: LogicalId | undefined): T {
     const found = elements.find(({ logicalId }) => logicalId === id)
     if (!found) throw new GenerationError(`The specification refers to ${id}, which is not in it.`)
     return found
@@ -119,7 +119,7 @@ export class Model {
 
   /** The Domain Services that a Command's handler is given, or that all of an Aggregate's are. */
   servicesOf(of: CommandSpec | AggregateSpec): DomainServiceSpec[] {
-    const commands = 'aggregate' in of ? [of] : this.commandsOf(of)
+    const commands = 'emits' in of ? [of] : this.commandsOf(of)
     return this.inOrder(this.spec.services).filter((service) => commands.some(({ logicalId }) => service.commands.includes(logicalId)))
   }
 

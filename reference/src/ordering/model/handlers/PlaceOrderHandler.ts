@@ -4,16 +4,17 @@ import type { PlaceOrder } from '../commands'
 import { OrderPlaced, OrderRejected } from '../events'
 import type { OrderResult } from '../Order'
 import { accepted, ignored, refused } from '../result'
-import type { OrderPricing } from '../services'
-import { OrderStatus, type OrderLine, type OrderNumber, type OrderState, type PriceDifference } from '../values'
+import type { OrderNumberProvider, OrderPricing } from '../services'
+import { OrderStatus, type OrderId, type OrderLine, type OrderState, type PriceDifference } from '../values'
 import { asked, ordered } from './order-line'
 
-/** Place Order does not carry the Order Number, which is assigned here, so it is given. */
+/** Place Order does not carry the Order's id, which is new, so it is given. */
 export class PlaceOrderHandler {
   static async handle(
     order: OrderState | undefined,
-    orderNumber: OrderNumber,
+    orderId: OrderId,
     { buyer, orderLines }: PlaceOrder,
+    orderNumberProvider: OrderNumberProvider,
     orderPricing: OrderPricing,
   ): Promise<OrderResult> {
     if (order) return ignored()
@@ -38,14 +39,18 @@ export class PlaceOrderHandler {
 
     const total = lines.map((line) => line.total()).reduce((sum, total) => sum.plus(total))
     const state = (stage: 'Placed' | 'Rejected'): OrderState => ({
-      orderNumber,
+      orderId,
       buyer,
       status: new OrderStatus(stage, [stage]),
       orderLines: lines,
       total,
     })
     // Whether the price changed or the request was altered, the answer is the same: here is the price now.
-    if (differences.size) return accepted(state('Rejected'), new OrderRejected(orderNumber.value, buyer.id, [...differences.values()]))
-    return accepted(state('Placed'), new OrderPlaced(orderNumber.value, buyer.id, lines.map(ordered), total.cents))
+    if (differences.size) return accepted(state('Rejected'), new OrderRejected(orderId.value, buyer.id, [...differences.values()]))
+
+    // Only now, so that a rejected order uses no number.
+    const orderNumber = await orderNumberProvider.nextOrderNumber()
+    const placed = new OrderPlaced(orderId.value, orderNumber.value, buyer.id, lines.map(ordered), total.cents)
+    return accepted({ ...state('Placed'), orderNumber }, placed)
   }
 }

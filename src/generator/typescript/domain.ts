@@ -110,7 +110,7 @@ export function domain(model: Model, headers: { generated: string; user: string 
   if (namespace) parts.push(`/** The Published Language's namespace for what ${model.title} emits. */\nexport const NAMESPACE = ${quoted(namespace)}`)
   parts.push(`abstract class ${base} extends DomainEvent {
   // The model's \`id\`. \`Source\` already has a method of that name, which returns it.
-  readonly eventId: Id = randomUUID()
+  readonly eventId: Id = uuidv7()
   readonly occurredOn: Timestamp = new Date(this.dateTimeSourced).toISOString()
 
   protected constructor() {

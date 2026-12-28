@@ -50,5 +50,5 @@ export default defineConfig({
     '.gitignore': 'node_modules/\ndist/\ncoverage/\n',
   }).map(([path, content]) => ({ path, content, owner: 'user', elements: [] }))
 
-/** What generated code imports. */
-export const DEPENDENCIES: Readonly<Record<string, string>> = { 'domo-actors': '1.2.4', 'domo-tactical': '0.5.1' }
+/** What generated code imports. `domo-actors` has the same `uuidv7`, so this adds nothing to install. */
+export const DEPENDENCIES: Readonly<Record<string, string>> = { 'domo-actors': '1.2.4', 'domo-tactical': '0.5.1', uuidv7: '1.2.1' }

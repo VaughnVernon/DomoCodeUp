@@ -17,6 +17,6 @@ export class RecordBackOrderFillHandler {
 
     for (const line of filled) line.backOrdered = false
     const stillBackOrdered = order.orderLines.filter(({ backOrdered }) => backOrdered).map(({ id }) => id)
-    return accepted(order, new BackOrderFillRecorded(order.orderNumber.value, filledLines, stillBackOrdered))
+    return accepted(order, new BackOrderFillRecorded(order.orderId.value, filledLines, stillBackOrdered))
   }
 }

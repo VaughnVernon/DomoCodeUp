@@ -16,6 +16,6 @@ export class CancelOrderHandler {
     if (order.status.hasReached('Dispatched')) return refused('The order is already dispatched.')
 
     order.status = order.status.reach('Canceled')
-    return accepted(order, new OrderCanceled(order.orderNumber.value, buyer?.id, reason))
+    return accepted(order, new OrderCanceled(order.orderId.value, buyer?.id, reason))
   }
 }

@@ -2,10 +2,11 @@
 
 import type { BackOrderFillRecorded, OrderCanceled, OrderDispatched, OrderPlaced, PaymentRecorded, ReservationRecorded } from './events'
 import { OrderStatusViewStatusHandler } from './handlers/OrderStatusViewStatusHandler'
-import { type Buyer, type Id, Money, type OrderNumber, type Stage, type Timestamp } from './values'
+import { type Buyer, type Id, Money, type OrderId, type OrderNumber, type Stage, type Timestamp } from './values'
 
 /** What a shopper is told about an order: its stage, and what goes with it. */
 export interface OrderStatusView {
+  readonly orderId: OrderId
   readonly orderNumber: OrderNumber
   /** Only this shopper may see it. */
   readonly buyer: Buyer
@@ -20,7 +21,7 @@ export interface OrderStatusView {
 }
 
 export interface OrderStatusViews {
-  viewOf(orderNumber: OrderNumber): Promise<OrderStatusView | undefined>
+  viewOf(orderId: OrderId): Promise<OrderStatusView | undefined>
 }
 
 export type OrderStatusViewEvent =
@@ -39,6 +40,7 @@ export function orderStatusViewAfter(view: OrderStatusView | undefined, event: O
   const status = OrderStatusViewStatusHandler.handle(event, view)
   if (event.type === 'OrderPlaced') {
     return {
+      orderId: { value: event.orderId },
       orderNumber: { value: event.orderNumber },
       buyer: { id: event.buyerId },
       status,

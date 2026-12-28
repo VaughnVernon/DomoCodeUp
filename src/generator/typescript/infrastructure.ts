@@ -147,7 +147,7 @@ function keyIn(model: Model, expressions: Expressions, view: ViewSpec, event: Ev
 function newIdentity(model: Model, expressions: Expressions, type: TypeRef, aggregate: AggregateSpec): Code {
   if (type.kind === 'element') return expressions.structure(type, (field) => ({ code: newIdentity(model, expressions, field.type, aggregate), missing: false }))
   if (!['Id', 'string'].includes(type.name)) throw new GenerationError(`${aggregate.name}'s identity is ${type.name}. A new one can only be made when it is an Id or a string.`)
-  return 'randomUUID()'
+  return 'uuidv7()'
 }
 
 /** The whole context, connected. */

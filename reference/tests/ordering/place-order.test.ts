@@ -10,6 +10,7 @@ describe('Place Order', () => {
     await when(placeOrder)
     await thenEmitted({
       type: 'OrderPlaced',
+      orderId: '01a2b807-be88-7a3e-9c41-5d20f8b67e13',
       orderNumber: 'HQ799-3714-5580',
       buyerId: 'buyer-1',
       orderLines: [

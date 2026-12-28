@@ -14,6 +14,6 @@ export class RecordDispatchHandler {
     if (!order.status.hasReached('Captured')) return refused("The order's payment is not captured.")
 
     order.status = order.status.reach('Dispatched')
-    return accepted(order, new OrderDispatched(order.orderNumber.value, shipmentId))
+    return accepted(order, new OrderDispatched(order.orderId.value, shipmentId))
   }
 }

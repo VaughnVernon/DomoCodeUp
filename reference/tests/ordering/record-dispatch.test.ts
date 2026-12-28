@@ -8,7 +8,7 @@ describe('Record Dispatch', () => {
   it('Records a dispatch', async () => {
     await given('OrderPlaced', 'ReservationRecorded', 'PaymentRecorded')
     await when(recordDispatch)
-    await thenEmitted({ type: 'OrderDispatched', orderNumber: 'HQ799-3714-5580', shipmentId: 'shipment-1' })
+    await thenEmitted({ type: 'OrderDispatched', orderId: '01a2b807-be88-7a3e-9c41-5d20f8b67e13', shipmentId: 'shipment-1' })
   })
 
   it('Refuses an order not yet paid for', async () => {

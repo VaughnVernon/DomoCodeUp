@@ -88,7 +88,7 @@ describe('Generating', () => {
   it('leaves a project of its own as it is, and says what it lacks', () => {
     const project = emptyProject()
     write(project, 'package.json', '{ "name": "mine", "dependencies": { "domo-actors": "1.2.4" } }')
-    expect(generate(project).notes).toContain('The generated code needs what package.json does not have: npm install domo-tactical@0.5.1')
+    expect(generate(project).notes).toContain('The generated code needs what package.json does not have: npm install domo-tactical@0.5.1 uuidv7@1.2.1')
     expect(read(project, 'package.json')).toContain('"mine"')
   })
 })
@@ -109,8 +109,8 @@ describe('When the models change', () => {
     const project = emptyProject()
     generate(project)
     const { removed, notes } = generate(project, (spec) => {
-      const [{ logicalId }] = spec.services.splice(0)
-      for (const thread of spec.threads) thread.elements = thread.elements.filter((id: string) => id !== logicalId)
+      const services = spec.services.splice(0).map(({ logicalId }: any) => logicalId)
+      for (const thread of spec.threads) thread.elements = thread.elements.filter((id: string) => !services.includes(id))
     })
     expect(removed).toEqual(['src/ordering/model/services.ts'])
     expect(notes).toContain("src/ordering/infrastructure/handlers/OrderPricingHandler.ts is no longer used. It is yours, so it was kept: delete it when you don't need it.")

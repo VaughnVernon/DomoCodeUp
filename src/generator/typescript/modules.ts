@@ -14,21 +14,21 @@ export interface Module {
 }
 
 const LIBRARIES: Record<string, readonly string[]> = {
-  'node:crypto': ['randomUUID'],
   'node:fs': ['readdirSync', 'readFileSync'],
   'node:path': ['dirname', 'join', 'relative'],
   'domo-actors': ['Actor', 'ActorProtocol', 'stage'],
+  uuidv7: ['uuidv7'],
   'domo-tactical': ['Command', 'DocumentStore', 'DomainEvent', 'EntityActor', 'InMemoryDocumentStore', 'Outcome', 'StorageException'],
   vitest: ['afterAll', 'beforeEach', 'describe', 'expect', 'it'],
 }
 const TYPES_IN_LIBRARIES = new Set(['ActorProtocol', 'DocumentStore'])
 /** Where a library may be used. Elsewhere, a member of the same name is the model's own. */
 const MAY_USE: Record<string, RegExp> = {
-  'node:crypto': /\/(model\/events|application\/\w+|infrastructure\/\w+)$/,
   'node:fs': /^tests\//,
   'node:path': /^tests\//,
   'domo-actors': /\/infrastructure\/|^tests\//,
   'domo-tactical': /./,
+  uuidv7: /\/(model\/events|application\/\w+|infrastructure\/\w+)$/,
   vitest: /^tests\//,
 }
 const LIBRARY_NAMES = new Set(Object.values(LIBRARIES).flat())

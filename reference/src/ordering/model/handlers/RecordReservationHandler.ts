@@ -15,6 +15,6 @@ export class RecordReservationHandler {
 
     order.status = order.status.reach('Reserved')
     for (const line of order.orderLines) if (backOrderedLines.includes(line.id)) line.backOrdered = true
-    return accepted(order, new ReservationRecorded(order.orderNumber.value, reservationId, backOrderedLines))
+    return accepted(order, new ReservationRecorded(order.orderId.value, reservationId, backOrderedLines))
   }
 }

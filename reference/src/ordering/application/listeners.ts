@@ -15,7 +15,7 @@ export class StockReservedListener {
   constructor(private readonly orders: Orders) {}
 
   receive(event: StockReserved): Promise<OrderDecision> {
-    return this.orders.recordReservation(new RecordReservation(event.orderNumber, event.reservationId, event.backOrderedLines ?? []))
+    return this.orders.recordReservation(new RecordReservation(event.orderId, event.reservationId, event.backOrderedLines ?? []))
   }
 }
 
@@ -24,7 +24,7 @@ export class BackOrderFilledListener {
   constructor(private readonly orders: Orders) {}
 
   receive(event: BackOrderFilled): Promise<OrderDecision> {
-    return this.orders.recordBackOrderFill(new RecordBackOrderFill(event.orderNumber, event.filledLines))
+    return this.orders.recordBackOrderFill(new RecordBackOrderFill(event.orderId, event.filledLines))
   }
 }
 
@@ -33,7 +33,7 @@ export class PaymentCapturedListener {
   constructor(private readonly orders: Orders) {}
 
   receive(event: PaymentCaptured): Promise<OrderDecision> {
-    return this.orders.recordPayment(new RecordPayment(event.orderNumber, event.paymentId))
+    return this.orders.recordPayment(new RecordPayment(event.orderId, event.paymentId))
   }
 }
 
@@ -42,7 +42,7 @@ export class ShipmentDispatchedListener {
   constructor(private readonly orders: Orders) {}
 
   receive(event: ShipmentDispatched): Promise<OrderDecision> {
-    return this.orders.recordDispatch(new RecordDispatch(event.orderNumber, event.shipmentId))
+    return this.orders.recordDispatch(new RecordDispatch(event.orderId, event.shipmentId))
   }
 }
 
@@ -51,6 +51,6 @@ export class PaymentDeclinedListener {
   constructor(private readonly orders: Orders) {}
 
   receive(event: PaymentDeclined): Promise<OrderDecision> {
-    return this.orders.cancelOrderOnPaymentDeclined(event.orderNumber, event.reason)
+    return this.orders.cancelOrderOnPaymentDeclined(event.orderId, event.reason)
   }
 }

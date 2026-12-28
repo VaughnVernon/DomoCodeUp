@@ -14,6 +14,6 @@ export class RecordPaymentHandler {
     if (!order.status.hasReached('Reserved')) return refused("The order's stock is not reserved.")
 
     order.status = order.status.reach('Captured')
-    return accepted(order, new PaymentRecorded(order.orderNumber.value, paymentId))
+    return accepted(order, new PaymentRecorded(order.orderId.value, paymentId))
   }
 }
