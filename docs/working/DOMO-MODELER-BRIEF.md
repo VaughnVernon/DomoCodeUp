@@ -369,6 +369,20 @@ and give it the Type column by name alone, since a `domo-icon:` image is broken 
 
 Read "The readiness report" in the plan. It is short, puts what is ready first, and offers a fix wherever there is one right answer.
 
+**How someone reaches it** (Vaughn, 2026-12-27). There is nothing to activate: it runs by itself on the artifact's page.
+
+- **A Readiness column** in the Bounded Contexts table, for each context marked Generate: "Checking…", then "Ready", or how many things are
+  needed, such as "3 things needed". Suggestions alone still say "Ready".
+- **Clicking the result opens the report on the same page:** what is ready, then what is needed, then suggestions.
+- **"Open it" opens the model in a new tab,** at the right place.
+- **It checks again** after a Save, after a Fix, and when the user comes back to the tab. There is a **Check again** button too.
+- **It checks the saved choices.** With unsaved changes, it says "Save to check these choices."
+- **The dashboard shows no result,** since finding one means reading every selected model each time a Domain is expanded.
+- **When it can't check,** it says so, and never "Ready".
+- `docs/user/24-codeup.md` needs it.
+
+**What it does:**
+
 - **One endpoint,** for the browser: the report alone. **It never returns the specification,** which is only for the CLI, with a key and
   the purchase. That endpoint comes in Phase 2.
 - **Access:** signed in, a member, and View access to the Domain **and to every model that is read**. If one can't be opened, the answer

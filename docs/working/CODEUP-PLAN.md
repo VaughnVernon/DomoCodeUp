@@ -317,7 +317,8 @@ Generate  Bounded Context   Threads from                    Domain Model      Pu
   adds the artifact, checks it, and saves.
 - The user changes what is wrong or missing, such as adding an unlinked Event Model.
 - A context can also differ here from the Product's deployment, language, and event sourced or stored state.
-- Later, the readiness report shows beside each context: "Ready", or how many things it still needs.
+- The readiness report runs by itself on this page, and shows beside each context to generate: "Ready", or how many things it still
+  needs. Clicking that opens the report there. It checks the saved choices, and the dashboard shows no result (Vaughn, 2026-12-27).
 
 **The badge:** each selected model's row in the dashboard has a small CodeUp! badge. Hovering lists the contexts that use
 the model, and clicking opens the Domain's artifact. It shows the selection and is not a switch, since one EventStorming
