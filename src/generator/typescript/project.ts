@@ -1,4 +1,12 @@
 import type { GeneratedFile } from '../GeneratedFile'
+import lock from './new-project-lock.json'
+
+/**
+ * What npm installs for a new project's `package.json`: npm 10.9 can't work it out for itself. A test compares the two.
+ * After changing a version there, run `npx npm@11 install --package-lock-only` beside a new project's `package.json`, and copy the result
+ * to `new-project-lock.json`.
+ */
+export const LOCK = 'package-lock.json'
 
 /** What a new project needs. The user's from then on: created when missing, and never changed. */
 export const projectFiles = (name: string): GeneratedFile[] =>
@@ -16,6 +24,7 @@ export const projectFiles = (name: string): GeneratedFile[] =>
       null,
       2,
     )}\n`,
+    [LOCK]: `${JSON.stringify({ ...lock, name, packages: { ...lock.packages, '': { ...lock.packages[''], name } } }, null, 2)}\n`,
     'tsconfig.json': `${JSON.stringify(
       {
         compilerOptions: {

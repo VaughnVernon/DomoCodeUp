@@ -90,6 +90,28 @@ describe('Generating', () => {
     write(project, 'package.json', '{ "name": "mine", "dependencies": { "domo-actors": "1.2.4" } }')
     expect(generate(project).notes).toContain('The generated code needs what package.json does not have: npm install domo-tactical@0.5.1 uuidv7@1.2.1')
     expect(read(project, 'package.json')).toContain('"mine"')
+    expect(existsSync(join(project, 'package-lock.json'))).toBe(false)
+  })
+
+  it('locks what a new project installs, under its own name', () => {
+    const project = emptyProject()
+    generate(project)
+    const { name, version, dependencies, devDependencies } = JSON.parse(read(project, 'package.json'))
+    const lock = JSON.parse(read(project, 'package-lock.json'))
+    expect(lock).toMatchObject({ name, version })
+    expect(lock.packages['']).toEqual({ name, version, dependencies, devDependencies })
+    for (const [each, exact] of Object.entries({ ...dependencies, ...devDependencies })) expect(lock.packages[`node_modules/${each}`].version).toBe(exact)
+  })
+
+  it('leaves the lock file to the user', () => {
+    const project = emptyProject()
+    generate(project)
+    write(project, 'package-lock.json', '{}')
+    expect(generate(project)).toMatchObject(nothing)
+    expect(read(project, 'package-lock.json')).toBe('{}')
+    rmSync(join(project, 'package-lock.json'))
+    expect(generate(project)).toMatchObject(nothing)
+    expect(existsSync(join(project, 'package-lock.json'))).toBe(false)
   })
 })
 

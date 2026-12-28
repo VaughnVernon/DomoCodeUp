@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path'
 import type { GeneratedFile } from '../generator/GeneratedFile'
 import { generateContext, generateDocuments } from '../generator/generate'
-import { DEPENDENCIES } from '../generator/typescript/project'
+import { DEPENDENCIES, LOCK } from '../generator/typescript/project'
 import { skillFile } from '../generator/typescript/skill'
 import { pascal } from '../generator/typescript/names'
 import type { ContextSpecification, ContractSpec, DomainDocuments, LogicalId } from '../specification/ContextSpecification'
@@ -74,6 +74,9 @@ export function generateInto(project: string, { specifications, documents }: Inp
     notes.push(...renamed(record, contexts[id]!), ...contractNotes(spec, record))
   }
   if (documents) for (const file of generateDocuments(documents)) wanted.set(file.path, { file, record: fileRecord(file, undefined) })
+
+  // A lock file fits only the `package.json` that it is made with. One that was deleted, such as for another package manager, stays so.
+  if (read(project, 'package.json') !== undefined && read(project, LOCK) === undefined) wanted.delete(LOCK)
 
   const files: Record<string, FileRecord> = {}
   const [created, updated, removed, changed, unknown]: string[][] = [[], [], [], [], []]

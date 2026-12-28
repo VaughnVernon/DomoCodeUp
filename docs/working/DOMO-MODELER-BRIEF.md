@@ -575,3 +575,18 @@ source; and turning it on again changes nothing.
 
 **Done when** Reserve Stock's `orderLines`, in Ordering's Event Model, has a warning without the Trait and none with it; and
 an Enrichment Field with no source is still an error.
+
+## 23. The first trial's results, in the CodeUp! chapter
+
+`docs/marketing/CODEUP-LOW-COST-SOLUTION-PROVIDER.md` in DomoCodeUp has the results of the first trial with Claude Code (2026-12-28): one context, from its
+models to passing tests, for $1.15 in 2 minutes 23 seconds. Vaughn wants this in the user docs, in `docs/user/24-codeup.md`.
+
+- **A section of its own,** such as "What it costs to have Claude Code write the rest": the result, why it costs so little, and that Claude Code's questions
+  improve the models.
+- **Write it for users,** in the chapter's own style. Leave out how the trial was set up, beyond what a reader needs to trust the figures.
+- **Keep its limits beside the figures:** one run, one context of modest size, the date, the model, and that it is only the AI's cost. Claim no savings
+  over other ways of working, since none were measured.
+- **Generating is still "coming soon",** and the chapter says so. This describes a trial of ours, not something that a reader can do yet.
+- When there are more trials, that document changes first, and then the chapter.
+
+**Done when** the chapter has the section, and its figures and limits match that document's.
