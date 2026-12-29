@@ -8,6 +8,8 @@ const FORMAT = 'domo-codeup/manifest'
 export interface Manifest {
   readonly format: typeof FORMAT
   readonly formatVersion: string
+  /** Where it was generated from, so that the next run needn't be told. */
+  readonly domain?: { readonly id: string; readonly name: string }
   /** By the context's `logicalId`. */
   readonly contexts: { readonly [logicalId: LogicalId]: ContextRecord }
   readonly files: { readonly [path: string]: FileRecord }

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import type { GeneratedFile } from '../generator/GeneratedFile'
+import { GenerationError, type GeneratedFile } from '../generator/GeneratedFile'
 import { generateContext, generateDocuments } from '../generator/generate'
 import { DEPENDENCIES, LOCK } from '../generator/typescript/project'
 import { skillFile } from '../generator/typescript/skill'
@@ -9,6 +9,7 @@ import type { ContextSpecification, ContractSpec, DomainDocuments, LogicalId } f
 import { MANIFEST, emptyManifest, hashOf, isInside, parseManifest, written, type ContextRecord, type FileRecord, type Manifest } from './manifest'
 
 export interface Input {
+  readonly domain?: NonNullable<Manifest['domain']>
   readonly specifications: readonly ContextSpecification[]
   readonly documents?: DomainDocuments
 }
@@ -44,7 +45,7 @@ export class NotOverwritten extends Error {
  * Generates into a project. All of it is worked out first, so that a problem leaves the project as it was. What is the
  * user's is created when missing, and otherwise never opened.
  */
-export function generateInto(project: string, { specifications, documents }: Input): Outcome {
+export function generateInto(project: string, { domain, specifications, documents }: Input): Outcome {
   const before = readManifest(project) ?? emptyManifest
   const notes: string[] = []
   const contexts: Record<LogicalId, ContextRecord> = { ...before.contexts }
@@ -68,7 +69,7 @@ export function generateInto(project: string, { specifications, documents }: Inp
     for (const file of generateContext(spec)) {
       const shared = !file.path.includes(`/`) || file.path.startsWith('src/stored-state/') || file.path === skillFile.path
       const known = wanted.get(file.path)
-      if (known && !shared) throw new Error(`Two contexts would both have ${file.path}. Rename one of them.`)
+      if (known && !shared) throw new GenerationError(`Two contexts would both have ${file.path}. Rename one of them.`)
       if (!known) wanted.set(file.path, { file, record: fileRecord(file, shared ? undefined : id) })
     }
     notes.push(...renamed(record, contexts[id]!), ...contractNotes(spec, record))
@@ -139,10 +140,13 @@ export function generateInto(project: string, { specifications, documents }: Inp
   }
   for (const path of removed!) rmSync(join(project, path))
   notes.push(...dependencyNotes(project))
-  const manifest = written({ ...emptyManifest, contexts, files })
+  const manifest = written({ ...emptyManifest, ...((domain ?? before.domain) && { domain: domain ?? before.domain! }), contexts, files })
   if (read(project, MANIFEST) !== manifest) writeFileSync(join(project, MANIFEST), manifest)
   return { created: created!.sort(), updated: updated!.sort(), removed: removed!.sort(), notes: [...notes, ...drafts(specifications.filter(({ context }) => !kept.has(context.logicalId)))] }
 }
+
+/** The Domain that a project was generated from. */
+export const domainOf = (project: string): Manifest['domain'] => readManifest(project)?.domain
 
 /** Generated files that are missing or were changed. It needs no key and no network. */
 export function verify(project: string): { readonly checked: number; readonly changed: readonly string[]; readonly missing: readonly string[] } | undefined {

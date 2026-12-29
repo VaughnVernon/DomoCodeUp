@@ -199,31 +199,33 @@ describe('codeup.json', () => {
 })
 
 describe('The command', () => {
-  const command = (...args: string[]) => {
+  const command = async (...args: string[]) => {
     const said: string[] = []
-    return { code: run(args, '1.2.3', (text) => said.push(text)), said: said.join('\n') }
+    const code = await run(args, '1.2.3', { say: (text) => said.push(text), env: {}, fetch: () => Promise.reject(new Error('No network here')) })
+    return { code, said: said.join('\n') }
   }
 
-  it('verifies a project, with an exit code that a build can use', () => {
+  it('verifies a project, with an exit code that a build can use', async () => {
     const project = emptyProject()
-    expect(command('verify', project)).toMatchObject({ code: 1, said: expect.stringContaining('nothing has been generated') })
+    expect(await command('verify', project)).toMatchObject({ code: 1, said: expect.stringContaining('nothing has been generated') })
     generate(project)
-    expect(command('verify', project)).toMatchObject({ code: 0 })
+    expect(await command('verify', project)).toMatchObject({ code: 0 })
     write(project, HANDLER, '// Mine')
-    expect(command('verify', project)).toMatchObject({ code: 0 })
+    expect(await command('verify', project)).toMatchObject({ code: 0 })
     write(project, EVENTS, '// Changed')
     rmSync(join(project, 'src/ordering/model/result.ts'))
-    const { code, said } = command('verify', project)
+    const { code, said } = await command('verify', project)
     expect(code).toBe(1)
     expect(said).toContain(`Changed since CodeUp! wrote them:\n  ${EVENTS}`)
     expect(said).toContain('Missing:\n  src/ordering/model/result.ts')
   })
 
-  it('says plainly what is not available yet', () => {
-    for (const name of ['check', 'generate']) expect(command(name)).toMatchObject({ code: 1, said: expect.stringContaining('not available yet') })
-    expect(command('version')).toEqual({ code: 0, said: '1.2.3' })
-    expect(command('nonsense').code).toBe(2)
-    expect(command('verify', '--fix').code).toBe(2)
+  it('says how it is used', async () => {
+    expect(await command('version')).toEqual({ code: 0, said: '1.2.3' })
+    expect((await command('nonsense')).code).toBe(2)
+    expect((await command('verify', '--fix')).code).toBe(2)
+    expect((await command('verify', '--domain', 'd')).code).toBe(2)
+    expect((await command('generate', 'one', 'two')).code).toBe(2)
   })
 
   it('says what was written, and which handlers are to be written', () => {

@@ -886,10 +886,10 @@ has one right answer is put back by its Fix.
 | --- | --- |
 | Generating one context in TypeScript, stored state (`src/generator/`) | Built. Its output is the reference's, byte for byte, outside `handlers` |
 | Writing into a project, `codeup.json`, and `verify` (`src/project/`, `src/cli/`) | Built |
-| `check` and `generate` from the command line, with a `dcu_` key | Waits for Domo Modeler's endpoint for the CLI (piece 19), after 13. The assembler is built (piece 12). The words of `check` are written |
+| `check` and `generate` from the command line, with a `dcu_` key | Built 2026-12-29, on Domo Modeler's endpoint (piece 19). Tested against stand-ins, and against dev with a key that it refuses. Not yet run with a real one |
 | Domain Services, and Place Order's prices from the Catalog (D22, D54) | Built, from the live models |
 | An Aggregate without a Domain Model (D57) | To check, now that the assembler can give one. The generator already reads only the specification |
-| `dcu_` keys, and the entitlement check | To build in Domo Modeler (piece 19) |
+| `dcu_` keys, and the entitlement check | Built in Domo Modeler (piece 19) |
 | Packaging and release | Not started |
 
 **It stops, and says why,** instead of guessing (D29), for: Java and C#, event sourcing, a Command with no Aggregate (Phase 3a), Processors, Process Managers, and Sagas, a
@@ -897,6 +897,10 @@ scenario that starts from another Aggregate's Event, and a name that generated c
 
 **Settled while building it, for Vaughn to confirm:**
 
+- **`--domain` takes the address of the Domain's CodeUp! page,** or its id, and is needed only the first time. `codeup.json` keeps the Domain's id and name.
+- **A project is one Domain's, for now.** Another Domain is refused, since its documents would replace the first one's.
+- **The key is asked for, or is in `DOMOMODELER_TOKEN`.** There is no flag for it, as CodeDig! has, because that would show in the shell's history and the process list.
+- **`check` and `generate` exit with 1 when something is needed or couldn't be read,** so that a build can tell. A suggestion alone is 0.
 - **Only a Purpose's first paragraph becomes a comment.** A Definition goes to the handler that carries it out, and a `domo` block in a
   Specification is left out, since it repeats the Fields.
 - **`package.json`, `tsconfig.json`, `vitest.config.ts`, and `.gitignore` are the user's:** created when missing. If `package.json` lacks

@@ -5,14 +5,14 @@ Generates microservices or a modular monolith, based on Domain-Driven Design, fr
 **Read `docs/working/CODEUP-PLAN.md` first.** It holds the decisions (D1 to D62), the phases, and the open questions.
 The other files in `docs/working/` are earlier ideas, kept for reference; where they differ, the plan wins.
 
-## Status (2026-12-26)
+## Status (2026-12-29)
 
 - **Phase 0 is complete:** Ordering's models are complete, and the code CodeUp! should generate for it is in
   `reference/`.
 - **Phase 1 has started, and is not complete;** the plan's Phase 1 has a table of what is. The specification
   format is in `docs/SPECIFICATION-FORMAT.md`, with samples. The artifact and the assembler are built in Domo Modeler. The first half of the readiness report (13a) is too, and 13b is next, from `docs/working/DOMO-MODELER-BRIEF.md`.
-- **Phase 2 has started:** the generator, `codeup.json`, and `domo-codeup verify` are built. `check` and `generate` on the command line wait
-  for Domo Modeler (piece 19). `npm run reference` generates into `reference/`, never into its handlers; review the diff, since a test compares the two.
+- **Phase 2 has started:** the generator, `codeup.json`, and `domo-codeup check`, `generate`, and `verify` are built.
+  The first two read Domo Modeler with a `dcu_` key (piece 19); for dev, set `DOMOMODELER_API_URL=https://test-api.domo.tools`. `npm run reference` generates into `reference/`, never into its handlers; review the diff, since a test compares the two.
 - Built in Domo Modeler: the Aggregate element, and plain and Subdomain swimlanes in EventStorming and Flow.
 
 ## What goes where
