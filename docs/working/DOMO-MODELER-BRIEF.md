@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
-Twenty-two pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 18, 20, and 22 are built.** Phase 1 has started
-(Vaughn, 2026-12-26), so piece 19 is next, then 15, in that order (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and it
-is started. Piece 21 comes after 19. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+Twenty-four pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 18, 19, 20, and 22 are built.** Phase 1 has started
+(Vaughn, 2026-12-26), and piece 15 is next (Vaughn, 2026-12-27). **The CLI can now be tried with a `dcu_` key** (piece 19).
+**Piece 24 comes right after 15** (Vaughn, 2026-12-29), and uses it. Piece 21 can follow. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -516,9 +516,9 @@ Reference points come after this, as pieces of their own.
 **Done when** Order Pricing's function shows under Show Behaviors, and is saved, copied, exported, and read back unchanged, following a
 rename of Requested Line or Product.
 
-## 19. The CLI's endpoint and its keys (D10, D45)
+## 19. The CLI's endpoint and its keys (D10, D45): built 2026-12-28, 14:51, and complimentary plans, 15:07
 
-`domo-codeup check` and `generate` are waiting for this. It is the last thing before users can try the CLI.
+`domo-codeup check` and `generate` were waiting for this.
 
 - **One endpoint for the CLI,** with a `dcu_` key: for a Domain, its CodeUp! artifact's contexts to generate, each as an
   `AssembledContext`, and its `DomainDocuments`. The CLI says which major of the format it reads. If the server can't answer in that one,
@@ -528,13 +528,40 @@ rename of Requested Line or Product.
   Domain and to every model that is read, with the same answer as piece 13 when one can't be opened.
 - ⚠️ **Check the purchase, not only the plan.** `can(env, orgId, "codeup")` and `verifyToken` in `workers/api/lib/domo-tools-tokens.ts` both
   read plan features, which are true for every Pro organization. The purchase is in the subscription's `addons`.
-- **Testing before it can be bought:** the add-on is "coming soon", so nobody has it. Vaughn decides how a test organization is given
-  it. Not by leaving out the check.
+- **Testing before it can be bought:** the add-on is "coming soon", so nobody has bought it. An organization on a complimentary Pro plan has it
+  (Vaughn, 2026-12-28), which is how it is tested.
 - **Keys:** the server can already mint `dcu_` keys (`TOKEN_PREFIX`). Offer them in Account › Tools, to those organizations only until release.
 - **Never store or log what is returned,** and answer with `Cache-Control: no-store`. Limit how often it can be asked, as Code Dig imports are.
 
 **Done when** a `dcu_` key gets Ordering's specification, equal to the sample except for its hashes, and each of these is refused: no key, a
 `dcd_` key, a revoked key, a former member, Pro without the add-on, and a member who can't open one of the models.
+
+**Decided, and as built:**
+
+- **The request:** `GET /api/v1/codeup/domains/<domainId>?format=1`, with `Authorization: Bearer dcu_…`. `format` is the major that the CLI
+  reads. The Domain's id is in the address of the artifact's page. The answer is never stored (`Cache-Control: no-store`).
+- **The answer:** `{ formatVersion, domain: { id, name }, contexts, documents }`.
+  - `contexts` has one entry for each context marked Generate: `{ context: { logicalId, name }, specification, readiness: { ready, items } }`.
+    `specification` is `null` until the context's settings are chosen. Dismissed suggestions are left out.
+  - A context that can't be read has `problem: { code, message }` instead of both, and the others are still answered. `documents` can be a
+    `{ problem }` too. The codes are `unavailable`, `not-now`, and `no-context-map`.
+- **A refusal** is `{ error, code }`, and `error` can be shown as it is:
+
+  | Status | Codes |
+  | --- | --- |
+  | 400 | `FORMAT_MISSING` |
+  | 401 | `TOKEN_MISSING`, `TOKEN_UNKNOWN`, `TOKEN_REVOKED` |
+  | 403 | `TOKEN_WRONG_TOOL`, `TOKEN_NOT_A_MEMBER`, `TOKEN_NOT_ENTITLED`, `SUSPENDED` |
+  | 404 | `DOMAIN_NOT_FOUND`, `NO_ARTIFACT` |
+  | 409 | `CLI_TOO_OLD`, `CLI_TOO_NEW` |
+  | 429 | `RATE_LIMITED`, with `Retry-After: 60` |
+  | 503 | `TENANT_NOT_MIGRATED` |
+
+- **At most 10 requests a minute for each person.**
+- **View access to a Domain covers its models,** so someone who can't open them is refused at the Domain.
+- **Keys** are made in Account › Tools, by choosing CodeUp! there. It is offered only to an organization that has the add-on.
+- **Before it goes on sale,** the purchase is tested on dev with an organization that isn't complimentary (Vaughn, 2026-12-28). An existing
+  subscriber can't add or remove the add-on yet, and that has to be built first.
 
 ## 20. Behaviors in EventStorming and Event Modeling (D56): built 2026-12-27, 18:18
 
@@ -609,3 +636,41 @@ It has a table of the four runs, which is a good summary to include.
 - When there are more trials, that document changes first, and then the chapter.
 
 **Done when** the chapter has the section, and its figures and limits match that document's.
+
+## 24. An Event with no contract, in the readiness report
+
+Ordering's `OrderRejected` and `PaymentRecorded` have no contract in its Published Language, and nothing says so. `assemble.ts` makes a `no-contract` item only
+when another context receives the Event, and that item has no Fix. The generator then makes the Event, and keeps it inside the context.
+
+**Flag every Event of the context that has no contract** (Vaughn, 2026-12-29):
+
+- **Another context receives it:** needed, as now.
+- **None does:** a suggestion, since an Event can be meant to stay inside its context. It holds up no Thread. Suggested words: "Order Rejected has no contract in
+  Ordering Published Language, so it stays inside Ordering. Add one if other contexts should be able to receive it."
+- **One item for each Event,** so that each can be dismissed by itself. Dismissing it means that this Event stays inside. It is remembered by the Event's `logicalId`, so a
+  rename doesn't bring it back.
+- **When no Published Language is selected,** make one item for the context, not one for each Event: choose one, or start one. It is needed only if another context
+  receives one of its Events.
+
+**Give both a Fix that makes the contract,** with piece 15's sync:
+
+- **It adds a Draft, made from the Event's Fields,** and one for each contract that those refer to and that isn't there. `OrderRejected` needs `PriceDifference`. It never
+  publishes, and never changes a contract that exists.
+- **It shows what it will add first:** each contract, with its Fields. Someone may not want all of them outside the context, such as `buyerId`. They can remove one from the
+  Draft before publishing it.
+- **When a Field can't be written in a contract,** there is no Fix. The item says which Field, and opens the Event.
+- **The contract keeps the Event's `logicalId`,** so the two are matched by it from then on.
+- **It needs Edit access to the Published Language.** Undo removes what the Fix added, unless someone has changed or published it since.
+- **Fix all** includes the needed ones only. A suggestion's Fix would send an Event outside its context, so each is chosen by itself.
+- **Afterward,** the new Drafts join the reminder about Drafts.
+
+**To check first:** a Fix changes models today, through `ModelEdit`, and a Published Language isn't a model. Sync reads a Domain Model or a Context Map. An Event that is
+only in the model with the Threads (D57) needs its Fields read from there, or has no Fix yet.
+
+**Not part of this: a contract's Scope.** Public or Private is recorded, but the specification doesn't carry it, so the generated code publishes any Event that has a contract.
+Until it does, an Event that stays inside its context is one with no contract, and its suggestion dismissed.
+
+`docs/user/24-codeup.md` needs it.
+
+**Done when** Ordering's report suggests a contract for Order Rejected and for Payment Recorded, and each can be dismissed and restored. The Fix for Order Rejected adds Drafts of it and
+of Price Difference, the next check no longer asks for it, the specification has its contract, and Undo takes both Drafts back. With Order Placed's contract removed, it is needed, and its Fix adds it.
