@@ -618,7 +618,7 @@ protected regions or markers inside files. A file the user adds elsewhere isn't 
 | --- | --- | --- |
 | One for each Command | `model` | `RecordPaymentHandler` |
 | One for each Policy or listener that has to decide whether to act | `model`, `application` | None in Ordering: its listeners always act. In Billing, the Reservation Recorded Listener waits while a line is back-ordered (D44) |
-| One for each Derived Field of a View | `model` | `OrderStatusViewStatusHandler`: the models don't say which stage each Event sets. The rest of the View is generated from its Mapped Froms |
+| One for each Derived Field of a View | `model` | `OrderStatusViewStatusHandler`: the models don't say which stage each Event sets. `OrderStatusViewFilledLinesHandler`: it adds up over several Events. The rest of the View is generated from its Mapped Froms |
 | One for each function on a Value Object, Entity, or Aggregate (D40) | `model` | `MoneyPlusHandler`, called by the generated `Money.plus` |
 | Each Domain Service (D54) | `infrastructure` | `OrderPricingHandler` queries the Catalog |
 | Making a Command that needs what no screen gives, where a Field is Loaded | `application` | None in Ordering |
@@ -701,12 +701,12 @@ edited; the seeding script is out of date):
 | Thread | Command → Event | Scenarios |
 | --- | --- | --- |
 | Place Order | Place Order → Order Placed, by the Shopper | Placed. Rejected: no lines; a quantity below one; a product that the Catalog doesn't have |
-| Record Reservation | Record Reservation → Reservation Recorded, from Inventory's Stock Reserved | Reserved. Reserved with some lines back-ordered. Rejected: already canceled. Ignored: already reserved, even once canceled |
-| Record Back-Order Fill | Record Back-Order Fill → Back-Order Fill Recorded, from Inventory's Back-Order Filled (D43) | The last line filled. One of two filled. Rejected: not yet reserved; already canceled. Ignored: already recorded |
+| Record Reservation | Record Reservation → Reservation Recorded, from Inventory's Stock Reserved | Reserved. Reserved with some lines back-ordered. Rejected: a back-ordered line that isn't in the Order; already canceled. Ignored: already reserved, even once canceled |
+| Record Back-Order Fill | Record Back-Order Fill → Back-Order Fill Recorded, from Inventory's Back-Order Filled (D43) | The last line filled. One of two filled. Rejected: a line that isn't in the Order; not yet reserved; already canceled. Ignored: already recorded |
 | Record Payment | Record Payment → Payment Recorded, from Billing's Payment Captured | Captured. Rejected: not yet reserved; a line back-ordered; already canceled. Ignored: already captured |
 | Record Dispatch | Record Dispatch → Order Dispatched, from Shipping's Shipment Dispatched | Dispatched. Rejected: payment not yet captured. Ignored: already dispatched |
 | Cancel Order | Cancel Order → Order Canceled, by the Shopper, or from Billing's Payment Declined | Canceled. Rejected: someone else's order; already dispatched. Ignored: already canceled |
-| View Order Status: Placed, Reserved, Back-Order Filled, Captured, Dispatched, Canceled | The one View, after each of the six Events (D24) | One in each Thread, for its stage |
+| View Order Status: Placed, Reserved, Back-Order Filled, Captured, Dispatched, Canceled | The one View, after each of the six Events (D24) | One in each Thread, for its stage. Back-Order Filled has a second, for back-orders filled in turn |
 
 - **Another context's Event arrives through a Message Listener,** which translates it into Ordering's Command. It was a
   Policy here before; Event Modeling expects a Command to come from a screen or an Automation. The Event is in its own
@@ -742,6 +742,8 @@ a short chain.
 - **To keep straight:** only Ordering writes order state (ADR-0002). The Saga knows where the process is, not what the order is.
 
 ### Partial shipments
+
+**A draft of the model changes** is in `docs/working/PARTIAL-SHIPMENTS-DRAFT.md`, for Vaughn to review later, perhaps for a video.
 
 For later (D47). The shopper chooses, when placing the order, whether it ships together or as its lines become available. What that
 changes, and so what the test covers:
@@ -846,7 +848,7 @@ Pieces 4, 9, and 10 of the brief were built for it.
 | *Beside it, 1b:* reference points, within a model and then to others | | Not started. No piece yet |
 
 The format is written and checked: a trial assembled Ordering from its live models, with its 6 Commands, 6
-Events, and 31 scenarios (34 since D54, and 36 since 2026-12-28), all as the reference has them. The trial found these, for the assembler and the report:
+Events, and 31 scenarios (34 since D54, 36 since 2026-12-28, and 39 since 2026-12-29), all as the reference has them. The trial found these, for the assembler and the report:
 
 - **A context has different elements in each model.** The Context Map's Ordering and the Domain Model's Ordering Context share no
   `logicalId`, and an Event Model has only a Subdomain. So the artifact records which box in the Domain Model is which context.
@@ -936,6 +938,9 @@ editing code. Record how often it succeeds and what it costs; that decides wheth
 | Run | Generated tests | The reference's `ordering.test.ts` | Time | Cost |
 | --- | --- | --- | --- | --- |
 | 1: 2026-12-28, Claude Opus 5.6 at high effort, `/codeup` with no Thread named | 36 of 36 | 24 of 25 | 2 min 23 s | $1.15 |
+| 2: the same, from 36 scenarios | 38 of 38 | 24 of 25 | 2 min 20 s | $1.24 |
+| 3: as run 2 | 38 of 38 | 25 of 25 | 2 min 1 s | $1.05 |
+| 4: as run 2 | 38 of 38 | 25 of 25 | 2 min 0 s | $1.10 |
 
 What run 1 found:
 
@@ -943,7 +948,17 @@ What run 1 found:
 - **A payment could be recorded while a line was back-ordered,** against D25, in the reference too. Record Payment is refused (Vaughn, 2026-12-28), in scenario 36.
 - **`npm install` fails in a new project** with npm 10.9 (tried 10.9.0 and 10.9.11), because of how it resolves vitest 4.1. It works with npm 11, or with a lock file.
   So a new project gets a `package-lock.json` (Vaughn, 2026-12-28).
-- **Whether the View's `filledLines` should show every fill,** or only the latest, is still open.
+- **The View's `filledLines` showed only the latest fill.** Runs 2 to 4 asked about it too. It shows every fill (Vaughn, 2026-12-29), in scenario 38. The Field is
+  Derived now, since no one Event carries it, so it has a handler: a Mapped From always replaces. Back-Order Fill Recorded's `filledLines` has the Enrichment Trait (D62), since nothing maps from it any longer.
+
+What runs 2 to 4 found:
+
+- **Run 2 asks the Catalog once for each product,** where the reference asks once for all, which is the one test that failed. Order Pricing's Definition
+  now says once for all (Vaughn, 2026-12-29).
+- **A back-ordered line that isn't in the Order** is dropped without a word, so payment could go through. Runs 2 and 4 asked what should happen. Record Reservation
+  is refused (Vaughn, 2026-12-29), in scenario 37. So is a fill that names one, even beside a line that it does fill, in scenario 39.
+
+These last three were made in the Domo models, and regenerating did as it should: one new handler, named as unwritten, and no existing one touched.
 
 **Then change the business:** add partial shipments to Ordering's models (D47), and regenerate. **Done when** the generated files follow, no
 handler is lost or overwritten, and the ones that need attention are named.

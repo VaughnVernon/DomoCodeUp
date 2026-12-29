@@ -28,6 +28,12 @@ describe('Record Reservation', () => {
     })
   })
 
+  it('Refuses a back-ordered line that the order does not have', async () => {
+    await given('OrderPlaced')
+    await when(new RecordReservation(orderId, 'reservation-1', ['line-3']))
+    await thenRefused('The order does not have that line.')
+  })
+
   it('Refuses a canceled order', async () => {
     await given('OrderPlaced', 'OrderCanceled')
     await when(recordReservation)

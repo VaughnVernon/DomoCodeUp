@@ -28,6 +28,12 @@ describe('Record Back-Order Fill', () => {
     })
   })
 
+  it('Refuses a line that the order does not have', async () => {
+    await given('OrderPlaced', ['ReservationRecorded', new RecordReservation(orderId, 'reservation-1', ['line-1', 'line-2'])])
+    await when(new RecordBackOrderFill(orderId, ['line-1', 'line-3']))
+    await thenRefused('The order does not have that line.')
+  })
+
   it('Refuses an order not yet reserved', async () => {
     await given('OrderPlaced')
     await when(recordBackOrderFill)

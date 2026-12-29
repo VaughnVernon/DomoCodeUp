@@ -105,13 +105,13 @@ describe('Ordering', () => {
 
     await listeners.stockReserved.receive({ orderId, reservationId: 'r-1', backOrderedLines: lines })
     await listeners.backOrderFilled.receive({ orderId, filledLines: [lines[0]!] })
-    expect(await orders.viewOrderStatus(buyer, orderId)).toMatchObject({ status: 'Reserved', backOrderedLines: [lines[1]] })
+    expect(await orders.viewOrderStatus(buyer, orderId)).toMatchObject({ status: 'Reserved', filledLines: [lines[0]], backOrderedLines: [lines[1]] })
 
     await listeners.backOrderFilled.receive({ orderId, filledLines: [lines[1]!] })
     await listeners.backOrderFilled.receive({ orderId, filledLines: [lines[1]!] })
     // The last is what tells Billing that it can capture the payment.
     expect(reported()).toEqual([lines, [lines[1]], []])
-    expect(await orders.viewOrderStatus(buyer, orderId)).toMatchObject({ status: 'Reserved', backOrderedLines: [] })
+    expect(await orders.viewOrderStatus(buyer, orderId)).toMatchObject({ status: 'Reserved', filledLines: lines, backOrderedLines: [] })
   })
 
   it('cancels when the payment is declined', async () => {

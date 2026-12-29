@@ -89,13 +89,13 @@
         },
         {
           "name": "Ordering Domain Model",
-          "contentHash": "sha256:48b0ec6187883ed34f96c14588006efa398547ec6df1070c64ad6b9ea62c539d",
+          "contentHash": "sha256:7755ce3de0dbfa2e36d436283bdd904abc5e104ea7d452864231d19843c4e67a",
           "modelId": "model_docs_dm_v41851",
           "type": "domain-model"
         },
         {
           "name": "Ordering Event Model",
-          "contentHash": "sha256:246acbad28cab5dda7b3720a8d53b43749f06c9b4fed5b5711a073ae3b55c1fe",
+          "contentHash": "sha256:e3591a5cbbddfe4fd603a79c512b6cf3446ccc5baa84c917cb476650e9a6dab1",
           "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
           "type": "event-modeling"
         },
@@ -111,7 +111,7 @@
         "language": "typescript",
         "persistence": "stored-state"
       },
-      "specification": "0a9c2d042bb008c99e4b63bcde686d576a4e53e9cdb64de0bf96201ffc71db30",
+      "specification": "7733bab306ef1defd226f6ed3687ee14a5b63b5d4eefb805ddb00a75842ad593",
       "threads": {
         "thread_cancel": "Cancel Order",
         "thread_dispatch": "Record Dispatch",
@@ -373,6 +373,13 @@
         "logical-01KYTEQTRC2NT72G7FCW1G7GW5"
       ]
     },
+    "src/ordering/model/handlers/OrderStatusViewFilledLinesHandler.ts": {
+      "owner": "user",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "elements": [
+        "logical-01MAQS48J0ZR8HD99VS0HB01SK"
+      ]
+    },
     "src/ordering/model/handlers/OrderStatusViewStatusHandler.ts": {
       "owner": "user",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
@@ -463,7 +470,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "46d424060ac60c9d782442f9914b4b7bb32dff452d0228068cee7bd82c1fa4e3"
+      "hash": "42411b7fb8beccf1289ae58609d857d3536fd7b5b3e70caaf83af8c030fcdb3f"
     },
     "src/ordering/ordering.ts": {
       "owner": "codeup",
@@ -531,7 +538,7 @@
     "tests/ordering/record-back-order-fill.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "49ef53813e4df6615a5f796bdc4c70cf9eecbbb1f25c19ec07270b21b9c68666"
+      "hash": "bdf60695660dfaf3fd6803d4019481c082cd0c39f81c901796f06fb668925bbf"
     },
     "tests/ordering/record-dispatch.test.ts": {
       "owner": "codeup",
@@ -546,7 +553,7 @@
     "tests/ordering/record-reservation.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "9bc68c9fc8f73bbe3d9f6a8908bf2630292ffe181b383f28324a4e7851d20cf3"
+      "hash": "eba8920eb2108823b8ed511215200dc017837bec69aab3daf2b719e3ee6440e6"
     },
     "tests/ordering/view-order-status.test.ts": {
       "owner": "codeup",
@@ -554,7 +561,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "2af309355d575b7aced63aacebf6d2e251824ffbe80f58e2ea26ae12ab0e5296"
+      "hash": "02820820bd3321b6e3aa318f6a11fbdf9d3ac0eece308c0b65f22531a98aebf5"
     },
     "tsconfig.json": {
       "owner": "user"

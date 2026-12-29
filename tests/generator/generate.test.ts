@@ -46,6 +46,12 @@ describe('Ordering', () => {
     expect(errorsIn(project)).toEqual([])
   })
 
+  it("tells a View's handler that a list is empty where a scenario gives none of it", () => {
+    const handler = file(generateContext(ordering()), 'src/ordering/model/handlers/OrderStatusViewFilledLinesHandler.ts')
+    expect(handler).toContain('- Placed: given Order Placed; then empty.')
+    expect(handler).not.toContain('missing')
+  })
+
   it('has a skill for Claude Code that is the same for every project, and says nothing of the models', () => {
     const skill = (spec: ContextSpecification) => file(generateContext(spec), '.claude/skills/codeup/SKILL.md')
     expect(skill(ordering())).toMatch(/^---\nname: codeup\n/)

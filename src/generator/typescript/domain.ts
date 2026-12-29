@@ -332,7 +332,7 @@ export function told(model: Model, scenario: ScenarioSpec, field?: FieldSpec): s
   const shown = scenario.kind === 'view' && field ? scenario.then.values[field.id] : undefined
   const then =
     scenario.kind === 'view'
-      ? `${shown === undefined ? 'missing' : oneLine(flat(literal(shown)))}.`
+      ? `${shown === undefined ? (field && field.holds !== 'one' ? 'empty' : 'missing') : oneLine(flat(literal(shown)))}.`
       : scenario.then.outcome === 'events'
         ? `${said(scenario.then.events)}.`
         : scenario.then.outcome === 'ignored'

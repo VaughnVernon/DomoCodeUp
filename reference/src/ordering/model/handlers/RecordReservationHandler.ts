@@ -12,6 +12,8 @@ export class RecordReservationHandler {
     if (order.status.hasReached('Rejected')) return refused('The order was rejected.')
     if (order.status.hasReached('Reserved')) return ignored()
     if (order.status.hasReached('Canceled')) return refused('The order is canceled.')
+    // Marking nothing would let the payment through, so a line that isn't the order's is never passed over.
+    if (!backOrderedLines.every((id) => order.orderLines.some((line) => line.id === id))) return refused('The order does not have that line.')
 
     order.status = order.status.reach('Reserved')
     for (const line of order.orderLines) if (backOrderedLines.includes(line.id)) line.backOrdered = true

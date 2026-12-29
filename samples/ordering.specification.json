@@ -25,13 +25,13 @@
       "modelId": "model_docs_dm_v41851",
       "type": "domain-model",
       "name": "Ordering Domain Model",
-      "contentHash": "sha256:48b0ec6187883ed34f96c14588006efa398547ec6df1070c64ad6b9ea62c539d"
+      "contentHash": "sha256:7755ce3de0dbfa2e36d436283bdd904abc5e104ea7d452864231d19843c4e67a"
     },
     {
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "type": "event-modeling",
       "name": "Ordering Event Model",
-      "contentHash": "sha256:246acbad28cab5dda7b3720a8d53b43749f06c9b4fed5b5711a073ae3b55c1fe"
+      "contentHash": "sha256:e3591a5cbbddfe4fd603a79c512b6cf3446ccc5baa84c917cb476650e9a6dab1"
     },
     {
       "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
@@ -851,7 +851,7 @@
       "logicalId": "logical-01MAWNCY67H1XZRXRV4KCGAPDD",
       "name": "OrderPricing",
       "purpose": "Confirms the prices that a shopper saw against the Catalog's official ones.",
-      "definition": "The Order asks it before deciding on Place Order. It queries the Catalog Context, which answers with a View for each SKU, and translates each into Ordering's own Product. A SKU that the Catalog doesn't have is left out.",
+      "definition": "The Order asks it before deciding on Place Order. It queries the Catalog Context once for all of the products, which answers with a View for each SKU, and translates each into Ordering's own Product. A SKU that the Catalog doesn't have is left out.",
       "functions": [
         {
           "id": "fun_orderPricing_confirmPricing",
@@ -1337,6 +1337,7 @@
           },
           "holds": "list",
           "traits": [
+            "enrichment",
             "readOnly"
           ],
           "mappedFrom": [
@@ -2587,23 +2588,20 @@
         {
           "id": "fld_my6myeq93i8a0x",
           "name": "filledLines",
-          "description": "The lines that now have stock.",
+          "description": "Every line that was back-ordered and now has stock.",
           "type": {
             "kind": "primitive",
             "name": "Id"
           },
           "holds": "list",
           "traits": [
+            "derived",
             "optional"
           ],
-          "mappedFrom": [
-            {
-              "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
-              "path": [
-                "fld_fillRecorded_filledLines"
-              ]
-            }
-          ]
+          "origin": {
+            "kind": "calculated",
+            "note": "Each Back-Order Fill Recorded adds its filled lines to those already there"
+          }
         },
         {
           "id": "fld_statusView_backOrderedLines",
@@ -3915,6 +3913,54 @@
           }
         },
         {
+          "id": "scenario_37",
+          "name": "Refuses a back-ordered line that the order does not have",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_orderPlaced_readableNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0X4JK1VACKHKA6DH7",
+            "values": {
+              "fld_recordReservation_orderNumber": {
+                "value": "01a2b807-be88-7a3e-9c41-5d20f8b67e13"
+              },
+              "fld_recordReservation_reservationId": "reservation-1",
+              "fld_recordReservation_backOrderedLines": [
+                "line-3"
+              ]
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order does not have that line."
+          }
+        },
+        {
           "id": "scenario_5",
           "name": "Refuses a canceled order",
           "kind": "command",
@@ -4337,6 +4383,65 @@
           }
         },
         {
+          "id": "scenario_39",
+          "name": "Refuses a line that the order does not have",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_orderPlaced_readableNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_my3eznaexs7mhr": "reservation-1",
+                "fld_my3eznaeycr3zs": [
+                  "line-1",
+                  "line-2"
+                ]
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MATDWWD6RNNQ7H54JR5PECA5",
+            "values": {
+              "fld_recordFill_orderNumber": {
+                "value": "01a2b807-be88-7a3e-9c41-5d20f8b67e13"
+              },
+              "fld_recordFill_filledLines": [
+                "line-1",
+                "line-3"
+              ]
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "The order does not have that line."
+          }
+        },
+        {
           "id": "scenario_28",
           "name": "Refuses an order not yet reserved",
           "kind": "command",
@@ -4591,6 +4696,92 @@
                 "cents": 4827
               },
               "fld_my6myeq93i8a0x": [
+                "line-2"
+              ]
+            }
+          }
+        },
+        {
+          "id": "scenario_38",
+          "name": "Back-orders filled in turn",
+          "kind": "view",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_orderPlaced_readableNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            },
+            {
+              "element": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
+              "values": {
+                "fld_my3eznae11wf3kn": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_my3eznaexs7mhr": "reservation-1",
+                "fld_my3eznaeycr3zs": [
+                  "line-1",
+                  "line-2"
+                ]
+              }
+            },
+            {
+              "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+              "values": {
+                "fld_fillRecorded_orderNumber": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_fillRecorded_filledLines": [
+                  "line-1"
+                ],
+                "fld_fillRecorded_backOrderedLines": [
+                  "line-2"
+                ]
+              }
+            },
+            {
+              "element": "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+              "values": {
+                "fld_fillRecorded_orderNumber": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_fillRecorded_filledLines": [
+                  "line-2"
+                ]
+              }
+            }
+          ],
+          "then": {
+            "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
+            "values": {
+              "fld_statusView_orderNumber": {
+                "value": "01a2b807-be88-7a3e-9c41-5d20f8b67e13"
+              },
+              "fld_statusView_readableNumber": {
+                "value": "HQ799-3714-5580"
+              },
+              "fld_statusView_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_statusView_status": "Reserved",
+              "fld_statusView_total": {
+                "cents": 4827
+              },
+              "fld_my6myeq93i8a0x": [
+                "line-1",
                 "line-2"
               ]
             }
