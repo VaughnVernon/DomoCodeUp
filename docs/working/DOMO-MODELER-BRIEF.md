@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-two pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 18, 20, and 22 are built.** Phase 1 has started
-(Vaughn, 2026-12-26), so piece 13 is next, then 19, and 15, in that order (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and needs
-only 13 now. Piece 21 comes after 19. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 18, 20, and 22 are built.** Phase 1 has started
+(Vaughn, 2026-12-26), so piece 19 is next, then 15, in that order (Vaughn, 2026-12-27). **Piece 19 is what the CLI waits for,** and it
+is started. Piece 21 comes after 19. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -388,7 +388,7 @@ Aggregates' Commands, with both Aggregates removed, are in two.
 date, so make it optional, and leave it out here. Leave out a Glossary's `generatedAt` too,
 and give it the Type column by name alone, since a `domo-icon:` image is broken anywhere else. **Done when** Ordering's log and Glossary give exactly `samples/ordering.documents.json`.
 
-## 13. The readiness report (D45, D46)
+## 13. The readiness report (D45, D46): built 2026-12-28, 14:04
 
 Read "The readiness report" in the plan. It is short, puts what is ready first, and offers a fix wherever there is one right answer.
 
@@ -432,8 +432,26 @@ Read "The readiness report" in the plan. It is short, puts what is ready first, 
   one suggestion too, as the Glossary's own warning is. Nothing about a document is ever needed.
 - **Nothing is changed by opening it.** A fix shows what it will change, needs Edit access to that model, and can be undone.
 
-**Done when** Ordering reports nothing needed, removing any one scenario, Field, or link is reported once, and each of those that has one
-right answer is put back by its Fix.
+**Done when** Ordering reports nothing needed, removing any one Field or link that something needs is reported once, and each of those that
+has one right answer is put back by its Fix. Removing a scenario is reported only when its Command has no other.
+
+**Decided, and as built:**
+
+- **Matched by type and name** (Vaughn, 2026-12-28). A Thread's element and the Domain Model's, and an Event and its contract, need no
+  confirmation when both agree. A quiet note says which elements were matched that way.
+- **A Field that only the Domain Model has** is a suggestion, and holds up no Thread: add it to the Event Model, or mark it Derived if it is
+  determined at runtime (Vaughn, 2026-12-28).
+- **One item for each cause,** however many Threads are waiting for it.
+- **A Fix is worked out on the server,** from the models as they are at that moment. The page sends which item, which answer, and the words
+  it showed. If they no longer agree, nothing is changed and the report checks again.
+- **A Fix changes every model it names, or none.** It is refused while someone else is editing the element.
+- **Fix all** lists every change first. **Undo** takes back the last Fix, or the whole of the last Fix all, until the page is left. It
+  changes nothing if someone has since changed the same thing.
+- **A dismissed suggestion** is kept in the artifact for each context, for everyone, and can be restored. It needs Edit access to the Domain.
+- **When a function and its Command disagree,** the report offers to keep the Command's, or to open the Command. To rename the function, open
+  the Aggregate.
+- **What a Fix leaves to the user:** a Field whose type has parts, such as `OrderId`, when each part needs a source of its own; and what
+  comes after a Command that a Fix made, such as its Event.
 
 **Also, in the Domain Model** (D52): under Show Behaviors, an Aggregate's function with the name of a Command in the same context has a
 quiet note, "Place Order is already a Command." It never stops a Save, since either one may have been made first.
