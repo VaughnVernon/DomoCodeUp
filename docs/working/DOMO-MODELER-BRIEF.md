@@ -2,7 +2,7 @@
 
 Twenty-four pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 18, 19, 20, and 22 are built.** Phase 1 has started
-(Vaughn, 2026-12-26), and piece 15 is next (Vaughn, 2026-12-27). **The CLI can now be tried with a `dcu_` key** (piece 19).
+(Vaughn, 2026-12-26). Piece 15's first half is built (2026-12-29, 11:44), and its second half, from the first real sync, is next. **The CLI can now be tried with a `dcu_` key** (piece 19).
 **Piece 24 comes right after 15** (Vaughn, 2026-12-29), and uses it. Piece 21 can follow. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
@@ -488,6 +488,65 @@ typed again.
 
 **Done when** syncing Ordering's Order Placed proposes what its 2.0.0 draft says, and a model with no Fields syncs as before.
 
+### Its second half, from the first real sync (Vaughn, 2026-12-29)
+
+Vaughn synced Ordering on dev, and accepted all 20 changes. One was wrong. The contract `OrderLine` 2.0.0 has the Fields of the Record `OrderedLine`, which is what
+Order Placed carries. Its `logicalId` is that of the Entity `OrderLine`, so Sync replaced its Fields with the Entity's. `OrderPlaced` 2.0.0 was already Published and
+uses `OrderLine` 2.0.0, so a Published contract changed its meaning, and 12 of Ordering's 15 Threads were no longer ready. In the same plan, `keptReference` had kept
+Order Placed's reference, because `OrderLine` still had `OrderedLine`'s Fields then. Vaughn has restored `OrderLine`, and published it.
+
+1. **Match by use, before `logicalId` and name.** When an Event's contract uses another contract for a Field, that contract belongs to the type of the Event's Field, whatever
+   it is named and whatever its `logicalId`. This holds while it has exactly that type's Fields, as `keptReference` decides now, and continues through what that contract
+   uses in turn. Then:
+   - Sync doesn't offer it the Fields of another element, as an update or as a new version. `OrderLine` is `OrderedLine`'s contract, not the Entity's.
+   - Sync doesn't offer a second contract for the same type, such as `OrderedLine`.
+   - Its stored `logicalId` stays as it is.
+   - A quiet note says why: "OrderLine 2.0.0 is what Order Placed uses for its Ordered Lines, so it was left as it is. The Order Line Entity is internal to Ordering."
+   - One plan is never at odds with itself: nothing in it changes a contract that it kept a reference to.
+   - A Draft that a Published version uses is never updated without saying which one, and that its meaning would change. It starts unchecked.
+2. **Check only what this context publishes.** Its own Events, and the contracts that they use, start checked. Commands, Aggregates, Entities, Value Objects, and other Records are
+   still offered, and start unchecked: an Event is flat (D35), and most of these never leave the context.
+   - **Another context's Event isn't offered.** The sync added empty Drafts of `PaymentAuthorized`, `PaymentDeclined`, `StockReserved`, `BackOrderFilled`, and `ShipmentDispatched`,
+     which Billing, Inventory, and Shipping publish. Vaughn has marked them Removed.
+   - **To check first:** nothing on those elements in the Domain Model says whose they are; only the text of their Purpose does. The assembler knows, from the Threads (`consumed` in
+     `assemble.ts`). Where Sync can't know, an Event with neither Fields nor declarations starts unchecked, and says that it may be another context's.
+3. **Publishing a version says when it uses a Draft.** This is one version going from Draft to Published in the editor, not a Release Package, which already refuses a Draft
+   (`publishBlockers`). `publishRefusal` checks only the specification itself. Name the Drafts, and offer to publish them first, each after what it uses. Publishing anyway is
+   still possible.
+
+**The next four are the changes that your session suggested** (Vaughn, 2026-12-29). Build 1 before them: without it, 4 would offer `OrderLine` 3.0.0, made from the Entity.
+
+4. **A checkbox for a new Draft version** when the newest version is Published and the model differs, such as "Add ReservationRecorded 1.1.0 (Draft)". It replaces the report that the version is frozen.
+   - The number follows the existing rules: minor for an added Field, and major for a breaking change.
+   - The Published version stays untouched, and so does every contract that names its exact version.
+   - CodeUp! uses the newest version, Drafts included (D49), so generated code follows the new Draft before anyone publishes it, unless another contract names an exact version. The checkbox says so
+     when a CodeUp! artifact selects this Published Language.
+5. **The Field changes under each checkbox,** for an update and for a new version: what it adds, removes, and changes, such as "adds reservationId", "removes sku", or "changes quantity from int to long".
+6. **What removes or changes a Field starts unchecked,** so that a contract written by hand is never replaced by default. With 2, a change starts checked only when both are true:
+   - It is for one of this context's Events, or for a contract that one of them uses.
+   - It only adds: a new contract, or new Fields in one that exists.
+
+   Everything else that is offered starts unchecked, a rename included.
+   - **What starts unchecked is shown openly** (Vaughn, 2026-12-29): in the same list, with its Field changes or its old and new names in view. Nothing offered is inside something that has to be
+     expanded first. Only what was declined earlier stays folded, as now.
+   - **A summary above the list calls out what is unchecked,** and new Fields above all, such as "3 changes are unchecked: 1 rename, and 2 updates that add 3 Fields and remove 1."
+   - If a rename can't be shown openly, it starts checked instead.
+7. **A quiet "Nothing to do" note, not a warning,** for a contract whose newest version is Deprecated, and for one that is no longer in the model. The notes from 1 go there too.
+
+**Done when,** with Ordering's Published Language as it was before that sync (the `published-language.json` fixture) and its six contracts published:
+
+- Sync leaves `OrderLine` 2.0.0 alone and says why, and doesn't offer `OrderedLine`. The same is true when `OrderLine` is still a Draft.
+- `ReservationRecorded` 1.1.0, `OrderCanceled` 2.1.0, and `BackOrderFillRecorded` 1.1.0 are offered as Drafts, each showing the Field that it adds, and each starts checked. The Published versions don't change.
+- An update or a new version that removes or changes a Field says which, and starts unchecked.
+- A renamed element's change starts unchecked, and shows both names without anything being expanded. The summary counts it, and says how many new Fields are in what is unchecked.
+- `OrderStatus`, `OrderNumber`, `Buyer`, and `ShippingAddress` are under "Nothing to do", and none is a warning.
+- `OrderRejected`, `PaymentRecorded`, and `PriceDifference` start checked. The Commands, `Order`, `OrderId`, `Product`, and `RequestedLine` start unchecked. The five Events of other contexts are not offered, or start
+  unchecked with their note.
+- Accepting everything that starts checked leaves all 15 Threads ready.
+- Publishing `OrderPlaced` while `OrderLine` is a Draft names `OrderLine`, and offers to publish it first.
+
+`docs/user/19-published-language.md` needs it. **Then Vaughn syncs the live Ordering again,** which is how the three new versions are to be made.
+
 ## 16. Fields as text
 
 Read "Fields as text" in the plan, which has the syntax and the rules.
@@ -639,7 +698,7 @@ It has a table of the four runs, which is a good summary to include.
 
 ## 24. An Event with no contract, in the readiness report
 
-Ordering's `OrderRejected` and `PaymentRecorded` have no contract in its Published Language, and nothing says so. `assemble.ts` makes a `no-contract` item only
+Before the sync of 2026-12-29, Ordering's `OrderRejected` and `PaymentRecorded` had no contract in its Published Language, and nothing said so. `assemble.ts` makes a `no-contract` item only
 when another context receives the Event, and that item has no Fix. The generator then makes the Event, and keeps it inside the context.
 
 **Flag every Event of the context that has no contract** (Vaughn, 2026-12-29):
@@ -664,6 +723,22 @@ when another context receives the Event, and that item has no Fix. The generator
 - **Fix all** includes the needed ones only. A suggestion's Fix would send an Event outside its context, so each is chosen by itself.
 - **Afterward,** the new Drafts join the reminder about Drafts.
 
+- **A contract whose versions are all Removed** counts as none. The Fix adds a new Draft version to it, not a second contract of the same name.
+
+**Compare each contract with its Event, Field by Field** (Vaughn, 2026-12-29). The report doesn't do this now, so it can say that a Thread is ready when CodeUp! then refuses to generate it. After the wrong
+sync in piece 15, it said "Correct the contract of OrderPlaced: Product uses Money, which isn't in the Published Language." `Money` is there, and Deprecated. Making it available again
+makes the report say that all is ready, and then the generator stops: "OrderPlaced.orderLines's contract, OrderLine, has id, and OrderedLine does not."
+
+- **Use the generator's rule** (`src/generator/typescript/contracts.ts` in `DomoCodeUp`, `fieldFor` and `translated`). Every Field of the contract, except `id`, `namespace`, and `occurredOn`, has a Field of the
+  same name in the Event. Where the contract has a plain type, the Event's Field is a primitive or an Enum. Where it uses another contract, the same is true of that one's Fields and the type's.
+- **It is needed,** for each Thread that uses the Event.
+- **A Field that the Event has and the contract doesn't is fine.** A contract may say less than its Event. Sync offers to add it, and the report says nothing.
+- **Compare before looking for what a contract uses,** so that the cause is reported and not its result. For the case above: "OrderLine 2.0.0 doesn't match Ordered Line, which Order Placed carries. It has id,
+  product, and backOrdered, which Ordered Line doesn't."
+- **When the contract is a Draft,** the Fix gives it the Fields of the type that the Event carries, showing them first. **When it is Published,** the Fix adds a new Draft version of it, and of each contract that
+  names its exact version. The other way to correct it is in the model, so the item opens both.
+- **A contract that is there and Deprecated** is called Deprecated, not missing.
+
 **To check first:** a Fix changes models today, through `ModelEdit`, and a Published Language isn't a model. Sync reads a Domain Model or a Context Map. An Event that is
 only in the model with the Threads (D57) needs its Fields read from there, or has no Fix yet.
 
@@ -672,5 +747,13 @@ Until it does, an Event that stays inside its context is one with no contract, a
 
 `docs/user/24-codeup.md` needs it.
 
-**Done when** Ordering's report suggests a contract for Order Rejected and for Payment Recorded, and each can be dismissed and restored. The Fix for Order Rejected adds Drafts of it and
-of Price Difference, the next check no longer asks for it, the specification has its contract, and Undo takes both Drafts back. With Order Placed's contract removed, it is needed, and its Fix adds it.
+**Done when,** with the `published-language.json` fixture, which is from before that sync:
+
+- Ordering's report suggests a contract for Order Rejected and for Payment Recorded, and each can be dismissed and restored.
+- The Fix for Order Rejected adds Drafts of it and of Price Difference, the next check no longer asks for it, the specification has its contract, and Undo takes both Drafts back.
+- With Order Placed's contract removed, it is needed, and its Fix adds it.
+- With `OrderLine` 2.0.0 given the Entity's Fields, and `Product` added, the report names `OrderLine`, not `Money`, with `Money` Deprecated or Published. Its Fix restores the five Fields, and all 15 Threads are ready.
+
+The live Ordering now has Drafts of the two Events, so it no longer shows the suggestions. To see them there, delete `OrderRejected` and `PaymentRecorded` first.
+
+**Afterward, check the whole path again** with the live Ordering: sync it, read the report, and run `domo-codeup check` and `generate` with a `dcu_` key. All three should agree about what is ready.
