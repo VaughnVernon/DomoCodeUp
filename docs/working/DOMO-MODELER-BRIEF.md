@@ -2,7 +2,7 @@
 
 Twenty-four pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 18, 19, 20, and 22 are built.** Phase 1 has started
-(Vaughn, 2026-12-26). Piece 15's first half is built (2026-12-29, 11:44), and its second half, from the first real sync, is next. **The CLI can now be tried with a `dcu_` key** (piece 19).
+(Vaughn, 2026-12-26). Piece 15's first half is built (2026-12-29, 11:44), and items 1 to 7 of its second half, from the first real sync, are too (2026-12-29, 14:21). Its item 8, about Optional Fields, was added after that and is next. **The CLI can now be tried with a `dcu_` key** (piece 19).
 **Piece 24 comes right after 15** (Vaughn, 2026-12-29), and uses it. Piece 21 can follow. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
@@ -488,7 +488,17 @@ typed again.
 
 **Done when** syncing Ordering's Order Placed proposes what its 2.0.0 draft says, and a model with no Fields syncs as before.
 
-### Its second half, from the first real sync (Vaughn, 2026-12-29)
+### Its second half, from the first real sync (Vaughn, 2026-12-29): items 1 to 7 built 2026-12-29, 14:21
+
+**As built,** where it decides something that the items leave open:
+
+- **Whose an Event is:** the Domain Model does say, by the Bounded Context box that it is in. A box that holds only Events is another context's when some other box holds more. Its Events aren't offered, and a
+  note names their context. One that was given Fields is offered, unchecked.
+- **Unchecked isn't declined.** What started unchecked and was left that way is offered again. "Don't offer again" declines it.
+- **An accepted rename** also updates the Drafts that refer to the old name. The dialog names any Published version that can't follow.
+- **The match by use holds only while the Fields are identical.** If `OrderedLine` gains a Field, Sync can offer `OrderLine` the Entity's Fields again, unchecked, showing what it would remove.
+- **The dialog names its source** and what it changes, such as Ordering Domain Model and Ordering Published Language (Vaughn, 2026-12-29).
+- Vaughn synced the live Ordering again and confirmed three small updates. Their content hasn't been checked independently.
 
 Vaughn synced Ordering on dev, and accepted all 20 changes. One was wrong. The contract `OrderLine` 2.0.0 has the Fields of the Record `OrderedLine`, which is what
 Order Placed carries. Its `logicalId` is that of the Entity `OrderLine`, so Sync replaced its Fields with the Entity's. `OrderPlaced` 2.0.0 was already Published and
@@ -532,11 +542,24 @@ Order Placed's reference, because `OrderLine` still had `OrderedLine`'s Fields t
    - **A summary above the list calls out what is unchecked,** and new Fields above all, such as "3 changes are unchecked: 1 rename, and 2 updates that add 3 Fields and remove 1."
    - If a rename can't be shown openly, it starts checked instead.
 7. **A quiet "Nothing to do" note, not a warning,** for a contract whose newest version is Deprecated, and for one that is no longer in the model. The notes from 1 go there too.
+8. **An Optional Field doesn't become a required one without saying so** (Vaughn, 2026-12-29, found by running the built Sync on the live Ordering). In a specification, a field without a default is
+   required, and the exported JSON Schema lists it in `required`. Sync writes `OrderCanceled` 2.1.0 with `buyerId: string`. In the models, `buyerId` is Optional: it is there when the shopper cancels, and not
+   when Payment Declined does. CodeUp! then leaves it out of the message, which breaks its own contract.
+   - **Under the checkbox, say it:** "buyerId is Optional in the model, and would be required here. Order Canceled can be published without it."
+   - **What contains such a Field starts unchecked,** even when it only adds. This is an exception to 6, and is the same for a new contract, an update, and a new version.
+   - **Offer to give it a default,** which makes it optional, such as `buyerId: string = ""`. It is never written without asking: an empty string, a 0, or `false` can mean something of its own.
+     Once it is there, later syncs keep it, and don't offer to take it out because the model has none.
+   - **A Field that refers to another contract can't have a default,** so the note says that it can't be optional, and offers to leave it out.
+   - **A List or a Set needs no note.** A missing one is published as empty, so it is always there: `backOrderedLines` is Optional, and is right as it is.
+   - **A contract that already has the problem** is under the quiet notes, once, and what is Published isn't changed.
+   - **To decide, later:** whether the grammar should have a way to say that a field is optional, without a default.
 
 **Done when,** with Ordering's Published Language as it was before that sync (the `published-language.json` fixture) and its six contracts published:
 
 - Sync leaves `OrderLine` 2.0.0 alone and says why, and doesn't offer `OrderedLine`. The same is true when `OrderLine` is still a Draft.
-- `ReservationRecorded` 1.1.0, `OrderCanceled` 2.1.0, and `BackOrderFillRecorded` 1.1.0 are offered as Drafts, each showing the Field that it adds, and each starts checked. The Published versions don't change.
+- `ReservationRecorded` 1.1.0, `OrderCanceled` 2.1.0, and `BackOrderFillRecorded` 1.1.0 are offered as Drafts, each showing the Field that it adds. The Published versions don't change.
+- The first and the third start checked. `OrderCanceled` 2.1.0 starts unchecked, says why, and offers the default. With the default, its JSON Schema doesn't require `buyerId`.
+- `backOrderedLines` has no note.
 - An update or a new version that removes or changes a Field says which, and starts unchecked.
 - A renamed element's change starts unchecked, and shows both names without anything being expanded. The summary counts it, and says how many new Fields are in what is unchecked.
 - `OrderStatus`, `OrderNumber`, `Buyer`, and `ShippingAddress` are under "Nothing to do", and none is a warning.
