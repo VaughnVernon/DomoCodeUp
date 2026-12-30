@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, and 28 are built.** Phase 1 has started
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, 26, and 28 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**Then, in this order** (Vaughn, 2026-12-29): **26, 27, and 25.** Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+**Then, in this order** (Vaughn, 2026-12-29): **27, and then 25.** Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -858,7 +858,25 @@ Declined", split from "Cancel Order". It took several rounds to get right. Each 
 - With the session removed from `CancelOrder`'s `buyer` in the Event Model only, there is one needed item, and choosing the Domain Model's puts it back.
 - Ordering as it is now, with the scenario's `buyer` blank, has none of these.
 
-## 26. Where a Field comes from: one question, and Traits that follow (D63, D65)
+## 26. Where a Field comes from: one question, and Traits that follow (D63, D65): built 2026-12-30, 08:45
+
+**As built,** where it decides something that the items leave open, or adds to them:
+
+- **The question is in the Mapped From cell.** An answer that is another element can also add the Field to it: "OrderCheckout, which doesn't have it yet". Loaded and External ask where, or which.
+- **The likely answer** comes from names, types, and arrows. A Screen's Field is taken as entered, and is only asked about when it looks like a person.
+- **A Trait that follows is teal, with a sparkle,** as in piece 21. Unticking it keeps it off.
+- **Traits follow only once someone says so,** under Auto-fill, which lists each change with a checkbox. A model that had Auto-fill on already is asked again.
+- **An Aggregate's Optional doesn't follow.** It can mean that the state doesn't have the value yet, and an Event is reported when it does.
+- **A View's Field is Optional too** when it isn't from the Event that comes first in Thread order. In EventStorming, nothing says which is first, so none is.
+- **An Event's own `id`, `namespace`, and `occurredOn`** have their Traits and origins by rule. They aren't stored, and the specification has them.
+- **When a Field is mapped in the Threads,** a Derived or an origin that the Domain Model still has for it is left out of the specification.
+- **In the report, the question is for Event Models only.** EventStorming has no completeness check there until piece 17, so it asks in its editor.
+- **Who is signed in:** the report suggests saying so, for a Screen's Field that looks like a person and that a Command takes. It is needed when two Screens disagree, and when a Message Listener or a Policy issues the
+  Command, and its Field is neither Optional nor mapped from it.
+- The code is in `components/shared/model/field-origins.ts` and `follow-traits.ts`.
+
+**Checked on the sample Ordering, with every Trait and origin removed** (`origins.test.ts`): the first two items under "Done when" are so, and the same Threads are ready. Two Optionals have to be set by a person, since nothing leads to them: Stock
+Reserved's `backOrderedLines`, and the Order Status Screen's `reason`. **Not checked yet:** the third item, comparing what `domo-codeup generate` writes before and after.
 
 Read "Traits and origins" in the plan: it has the answers, what each is kept as, and which Traits follow. In EventStorming, Event Modeling, and the readiness report.
 
