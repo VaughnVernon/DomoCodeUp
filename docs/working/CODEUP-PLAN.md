@@ -939,6 +939,10 @@ has one right answer is put back by its Fix.
 **It stops, and says why,** instead of guessing (D29), for: Java and C#, event sourcing, a Command with no Aggregate (Phase 3a), Processors, Process Managers, and Sagas, a
 scenario that starts from another Aggregate's Event, and a name that generated code already uses, such as `Promise`.
 
+**When it stops, the readiness report was wrong,** since only what the report calls ready is generated (Vaughn, 2026-12-29). So `check` tries to generate too, and both commands say plainly that the report and the
+generator disagree, what was found, and that it is a gap in CodeUp!, not something that the person missed. `check` then exits with 1. For contracts, `samples/contract-cases.json` holds the two to the same rules: this repository's
+tests and Domo Modeler's (piece 28) both run it. A new rule starts there.
+
 **Settled while building it, for Vaughn to confirm:**
 
 - **`--domain` takes the address of the Domain's CodeUp! page,** or its id, and is needed only the first time. `codeup.json` keeps the Domain's id and name.

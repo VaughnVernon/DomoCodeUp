@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
-Twenty-seven pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+Twenty-eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 22, and 24 are built.** Phase 1 has started
-(Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**Then, in this order** (Vaughn, 2026-12-29): **21, 26, 27, and 25.** Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+(Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left is piece 28. **The CLI can now be tried with a `dcu_` key** (piece 19).
+**Then, in this order** (Vaughn, 2026-12-29): **21, 28, 26, 27, and 25.** Piece 28 is small, and finishes 24. Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -724,8 +724,7 @@ It has a table of the four runs, which is a good summary to include.
 
 **As built,** where it decides something that the items leave open, or differs from them:
 
-- **`id`, `namespace`, and `occurredOn` are compared too,** unlike what is said below. The generator doesn't exempt them: with `namespace` removed from Order Canceled, it stops with "OrderCanceled's contract has
-  namespace, and the Event does not." **For the CodeUp! team:** correct the text below, or the generator.
+- **`id`, `namespace`, and `occurredOn` are compared too.** The generator needs them in the Event: with `namespace` removed from Order Canceled, it stops. The text below said otherwise, and is corrected.
 - **A contract's Field named `type` or `version`** is a mismatch, since every published Event has those already and the generator refuses them. A Fix leaves such a Field of the Event out.
 - **One in the contract and many in the Event,** or the reverse, is a mismatch, at every level.
 - **No Fix that leaves a new problem.** The report checks the language with the Fix made. If something new is wrong, such as a type whose contract is Deprecated, the item says so and has no Fix.
@@ -768,8 +767,8 @@ when another context receives the Event, and that item has no Fix. The generator
 sync in piece 15, it said "Correct the contract of OrderPlaced: Product uses Money, which isn't in the Published Language." `Money` is there, and Deprecated. Making it available again
 makes the report say that all is ready, and then the generator stops: "OrderPlaced.orderLines's contract, OrderLine, has id, and OrderedLine does not."
 
-- **Use the generator's rule** (`src/generator/typescript/contracts.ts` in `DomoCodeUp`, `fieldFor` and `translated`). Every Field of the contract, except `id`, `namespace`, and `occurredOn`, has a Field of the
-  same name in the Event. Where the contract has a plain type, the Event's Field is a primitive or an Enum. Where it uses another contract, the same is true of that one's Fields and the type's.
+- **Use the generator's rule** (`src/generator/typescript/contracts.ts` in `DomoCodeUp`, `surveyed`). Every Field of the contract, `id`, `namespace`, and `occurredOn` included, has a Field of the
+  same name in the Event. Where the contract has a plain type, the Event's Field is a primitive or an Enum. (That was incomplete: which plain type matters too. See piece 28.) Where it uses another contract, the same is true of that one's Fields and the type's.
 - **It is needed,** for each Thread that uses the Event.
 - **A Field that the Event has and the contract doesn't is fine.** A contract may say less than its Event. Sync offers to add it, and the report says nothing.
 - **Compare before looking for what a contract uses,** so that the cause is reported and not its result. For the case above: "OrderLine 2.0.0 doesn't match Ordered Line, which Order Placed carries. It has id,
@@ -899,3 +898,54 @@ Read "Example data" in the plan: it has where a value comes from, in order, and 
 - With every example value removed, and only those that the user alone knows typed again, each scenario means the same as it did.
 - Changing `buyer-1` in one place changes it wherever it came from there, and "Refuses someone else's order" still has two buyers.
 - Opening and saving a model that exists changes none of its values.
+
+## 28. The report and the generator agree, and stay in agreement
+
+Found while checking piece 24, on 2026-12-29. **The readiness report can say that a context is ready when CodeUp! can't generate it.** Both follow the same rules, but the rules are written twice, and nothing held the two
+together. This closes the gaps that are known, and makes a test fail when there is another.
+
+**The cases are shared.** `samples/contract-cases.json` in `DomoCodeUp` has 27 small contexts, each with the types, Events, and contracts that it needs, and what to expect: `"ready"`, or the words that have to be in
+what is needed. The generator passes all of them.
+
+- **Copy it to the fixtures,** as `ordering.specification.json` is, and test each one: with `"ready"`, the report has nothing needed; otherwise, one needed item has all of the words. `tests/generator/contractCases.ts` shows how a case is
+  read. `made.ts` can make each one, and needs a way to say Optional.
+- **Change it in `DomoCodeUp` first, then here.** A new rule on either side starts as a case, so that the other side's test fails until it has the rule too.
+- **Copy `problems.ts` again.** It has a new check, for what needs one of itself.
+
+**Today the report agrees on 17.** These are the other ten:
+
+| Case | The report now | What it should do |
+| --- | --- | --- |
+| A plain type that is too small, would lose part of a number, or is of another kind (six cases, with a List, an Enum, and one inside another contract) | Ready | Needed, with piece 24's Fix |
+| Two contracts, each with a List of the other | **The whole report fails.** `inPublishingOrder` in `contracts.ts` goes around forever | Ready |
+| A contract that needs one of itself | Ready | Needed |
+| A type that needs one of itself, whether or not its contract says so, and two types that each need the other | Ready | Needed |
+
+**Plain types:**
+
+- **The contract's type has to hold every value of the Event's.** The same type does, and so does a larger number, such as `long` for an `int`. An `Id`, an Enum, a `char`, and a `timestamp` can be a `string`. The whole list is `HOLDS`
+  in the generator's `contracts.ts`. Use the same one.
+- **It happens when a Field's type changes in the Domo model after its contract was published.** Sync offers the new version, if someone thinks to run it. The report should say so without being asked.
+- **Say it as the others are said:** "Order Placed 2.0.0 doesn't match its Domain Event. Its totalInCents is string, and in the Event it is long."
+- **The Fix is the one there is:** the Draft gets the Event's type, or a Published version gets a new Draft beside it. The other way is to open the Event.
+
+**What needs one of itself:**
+
+- **It could never be made,** since each one needs another inside it, without end. A List of itself is fine, and so is an Optional one in a type. A contract has no way to say Optional, so there only a List is.
+- **In a type,** the item is needed, for each Thread that uses it. It opens the type, and says the two ways out: make the Field Optional, or a List. There is no Fix, since only the user knows which is meant.
+- **In a contract,** the same, and **don't let such a version be published.** Say why, in the Published Language editor, beside the other reasons that a version can't be. A Draft can be saved that way.
+- **Check whatever else follows contracts from one to the next,** such as the list of Drafts to publish first (`sync/references.ts`), for the loop that `inPublishingOrder` has.
+
+**Not needed here:** two versions of one contract, used by two Events. That is allowed, and the generator now writes both.
+
+**When the two still disagree,** `domo-codeup check` and `generate` both say so: the report says ready, CodeUp! can't generate it, here is what it found, and it is a gap in CodeUp!, not something that the person missed. If anyone sees that,
+there is a case missing from the file.
+
+`docs/user/24-codeup.md` needs it: under "A contract doesn't match its Event", and for a type that needs one of itself. `docs/user/19-published-language.md` needs what can't be published.
+
+**Done when:**
+
+- The report agrees with all 27 cases.
+- On a copy of the live Ordering, with `totalInCents` as `string` in the contract of Order Placed 2.0.0, which is Published, the report has one needed item, its Fix adds Order Placed 3.0.0 as a Draft with `long`, all 16 Threads are ready,
+  and Undo takes it back. (Changing the Event's Field instead brings other items too, since the Order and the View no longer match it.)
+- A contract that needs one of itself can't be published, and one with a List of itself can.

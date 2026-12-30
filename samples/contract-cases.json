@@ -1,0 +1,182 @@
+{
+  "about": "What the readiness report and the generator have to agree on. Each test makes a small context of every case: the report answers `ready`, or has a needed item with these words in it, and the generator writes code that compiles, or refuses it with these words. A copy is in Domo Modeler. Change it in DomoCodeUp first, then there.",
+  "cases": [
+    {
+      "name": "A contract that says what its Event has",
+      "events": {"Opened": {"owner": "string", "total": "long"}},
+      "contracts": {"event Opened 1.0.0": {"owner": "string", "total": "long"}},
+      "expect": "ready"
+    },
+    {
+      "name": "A contract that says less",
+      "events": {"Opened": {"owner": "string", "total": "long"}},
+      "contracts": {"event Opened 1.0.0": {"owner": "string"}},
+      "expect": "ready"
+    },
+    {
+      "name": "A contract that says more",
+      "events": {"Opened": {"owner": "string"}},
+      "contracts": {"event Opened 1.0.0": {"owner": "string", "total": "long"}},
+      "expect": ["Opened", "total"]
+    },
+    {
+      "name": "A name that every published Event has already",
+      "events": {"Opened": {"owner": "string", "version": "string"}},
+      "contracts": {"event Opened 1.0.0": {"owner": "string", "version": "string"}},
+      "expect": ["Opened", "version"]
+    },
+    {
+      "name": "Several, where the Event has one",
+      "events": {"Opened": {"owner": "string"}},
+      "contracts": {"event Opened 1.0.0": {"owner": "string[]"}},
+      "expect": ["Opened", "owner"]
+    },
+    {
+      "name": "One, where the Event has several",
+      "events": {"Opened": {"owners": "List of string"}},
+      "contracts": {"event Opened 1.0.0": {"owners": "string"}},
+      "expect": ["Opened", "owners"]
+    },
+    {
+      "name": "A plain type that holds every value of the Event's",
+      "events": {"Opened": {"a": "int", "b": "float", "c": "char", "d": "Id", "e": "byte"}},
+      "contracts": {"event Opened 1.0.0": {"a": "long", "b": "double", "c": "string", "d": "string", "e": "short"}},
+      "expect": "ready"
+    },
+    {
+      "name": "A plain type that is too small",
+      "events": {"Opened": {"total": "long"}},
+      "contracts": {"event Opened 1.0.0": {"total": "int"}},
+      "expect": ["Opened", "total", "long", "int"]
+    },
+    {
+      "name": "A plain type that would lose part of a number",
+      "events": {"Opened": {"total": "double"}},
+      "contracts": {"event Opened 1.0.0": {"total": "long"}},
+      "expect": ["Opened", "total", "double", "long"]
+    },
+    {
+      "name": "A plain type of another kind",
+      "events": {"Opened": {"total": "long"}},
+      "contracts": {"event Opened 1.0.0": {"total": "string"}},
+      "expect": ["Opened", "total", "long", "string"]
+    },
+    {
+      "name": "Several of another kind",
+      "events": {"Opened": {"owners": "List of string"}},
+      "contracts": {"event Opened 1.0.0": {"owners": "boolean[]"}},
+      "expect": ["Opened", "owners", "string", "boolean"]
+    },
+    {
+      "name": "An Enum as a string",
+      "types": {"Condition": ["Good", "Worn"]},
+      "events": {"Opened": {"state": "Condition"}},
+      "contracts": {"event Opened 1.0.0": {"state": "string"}},
+      "expect": "ready"
+    },
+    {
+      "name": "An Enum as a number",
+      "types": {"Condition": ["Good", "Worn"]},
+      "events": {"Opened": {"state": "Condition"}},
+      "contracts": {"event Opened 1.0.0": {"state": "int"}},
+      "expect": ["Opened", "state", "Condition", "int"]
+    },
+    {
+      "name": "A type with Fields, and a contract of it",
+      "types": {"Part": {"size": "int"}},
+      "events": {"Opened": {"parts": "List of Part"}},
+      "contracts": {"event Opened 1.0.0": {"parts": "data.Part:1.0.0[]"}, "data Part 1.0.0": {"size": "int"}},
+      "expect": "ready"
+    },
+    {
+      "name": "A plain type of another kind, inside another contract",
+      "types": {"Part": {"size": "int"}},
+      "events": {"Opened": {"part": "Part"}},
+      "contracts": {"event Opened 1.0.0": {"part": "data.Part:1.0.0"}, "data Part 1.0.0": {"size": "string"}},
+      "expect": ["Part", "size", "int", "string"]
+    },
+    {
+      "name": "A type with Fields, as a string",
+      "types": {"Part": {"size": "int"}},
+      "events": {"Opened": {"part": "Part"}},
+      "contracts": {"event Opened 1.0.0": {"part": "string"}},
+      "expect": ["Opened", "part", "Part", "string"]
+    },
+    {
+      "name": "A string, as another contract",
+      "types": {"Part": {"size": "int"}},
+      "events": {"Opened": {"part": "string"}},
+      "contracts": {"event Opened 1.0.0": {"part": "data.Part:1.0.0"}, "data Part 1.0.0": {"size": "int"}},
+      "expect": ["Opened", "part", "Part", "string"]
+    },
+    {
+      "name": "One contract for two types that both have what it says",
+      "types": {"Small": {"size": "int"}, "Large": {"size": "int", "weight": "int"}},
+      "events": {"Opened": {"part": "Small"}, "Closed": {"part": "Large"}},
+      "contracts": {"event Opened 1.0.0": {"part": "data.Part:1.0.0"}, "event Closed 1.0.0": {"part": "data.Part:1.0.0"}, "data Part 1.0.0": {"size": "int"}},
+      "expect": "ready"
+    },
+    {
+      "name": "An Optional Field",
+      "events": {"Opened": {"note": "Optional string"}},
+      "contracts": {"event Opened 1.0.0": {"note": "string"}},
+      "expect": "ready"
+    },
+    {
+      "name": "An Optional Field inside another contract",
+      "types": {"Part": {"size": "int", "note": "Optional string"}},
+      "events": {"Opened": {"part": "Part"}},
+      "contracts": {"event Opened 1.0.0": {"part": "data.Part:1.0.0"}, "data Part 1.0.0": {"size": "int", "note": "string"}},
+      "expect": "ready"
+    },
+    {
+      "name": "An Optional type with Fields",
+      "types": {"Part": {"size": "int"}},
+      "events": {"Opened": {"part": "Optional Part"}},
+      "contracts": {"event Opened 1.0.0": {"part": "data.Part:1.0.0"}, "data Part 1.0.0": {"size": "int"}},
+      "expect": "ready"
+    },
+    {
+      "name": "Two versions of one contract, for two Events",
+      "types": {"Part": {"size": "int", "color": "string"}},
+      "events": {"Opened": {"part": "Part"}, "Closed": {"part": "Part"}},
+      "contracts": {"event Opened 1.0.0": {"part": "data.Part:1.0.0"}, "event Closed 1.0.0": {"part": "data.Part:1.1.0"}, "data Part 1.0.0": {"size": "int"}, "data Part 1.1.0": {"size": "int", "color": "string"}},
+      "expect": "ready"
+    },
+    {
+      "name": "A contract with a List of itself",
+      "types": {"Part": {"size": "int", "parts": "List of Part"}},
+      "events": {"Opened": {"part": "Part"}},
+      "contracts": {"event Opened 1.0.0": {"part": "data.Part:1.0.0"}, "data Part 1.0.0": {"size": "int", "parts": "data.Part:1.0.0[]"}},
+      "expect": "ready"
+    },
+    {
+      "name": "Two contracts, each with a List of the other",
+      "types": {"Group": {"items": "List of Item"}, "Item": {"groups": "List of Group"}},
+      "events": {"Opened": {"groups": "List of Group"}},
+      "contracts": {"event Opened 1.0.0": {"groups": "data.Group:1.0.0[]"}, "data Group 1.0.0": {"items": "data.Item:1.0.0[]"}, "data Item 1.0.0": {"groups": "data.Group:1.0.0[]"}},
+      "expect": "ready"
+    },
+    {
+      "name": "A contract that needs one of itself",
+      "types": {"Part": {"size": "int", "inner": "Optional Part"}},
+      "events": {"Opened": {"part": "Part"}},
+      "contracts": {"event Opened 1.0.0": {"part": "data.Part:1.0.0"}, "data Part 1.0.0": {"size": "int", "inner": "data.Part:1.0.0"}},
+      "expect": ["Part"]
+    },
+    {
+      "name": "A type that needs one of itself, which its contract doesn't say",
+      "types": {"Part": {"size": "int", "inner": "Part"}},
+      "events": {"Opened": {"part": "Part"}},
+      "contracts": {"event Opened 1.0.0": {"part": "data.Part:1.0.0"}, "data Part 1.0.0": {"size": "int"}},
+      "expect": ["Part"]
+    },
+    {
+      "name": "Two types that each need the other",
+      "types": {"Group": {"item": "Item"}, "Item": {"group": "Group"}},
+      "events": {"Opened": {"owner": "string"}, "Closed": {"group": "Group"}},
+      "contracts": {"event Opened 1.0.0": {"owner": "string"}},
+      "expect": ["Group", "Item"]
+    }
+  ]
+}

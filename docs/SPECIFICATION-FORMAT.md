@@ -63,6 +63,10 @@ together. Its origin and its sources are from the model with the Threads. If the
 - **`receivedBy`** is each other context with a listener for the Event. Such an Event must have a contract. Any other may have one.
 - **A contract's version** is the newest that isn't Deprecated, a Draft included (D49). Its `status` says which, so that the generated
   contract's comment and the end of a run can remind the team to publish.
+- **A contract's fields** are each written from the Event's Field of the same name, and one that uses another contract, from the type's.
+  A plain type has to hold every value of the Event's: `long` for an `int`, and not the reverse. Two Events may use two versions of
+  one contract. `samples/contract-cases.json` has each rule as a case, for the tests here and in Domo Modeler.
+- **Nothing may need exactly one of itself,** directly or through others, whether it is a type or a contract, since it could never be made.
 - **`policies`** are a `reaction`, or by their tag a `rule` or a `projection` (D48). A `rule` with functions becomes a class; without,
   its words go to the handlers of its Commands. A Policy that another context's listener fulfills isn't here.
 - **Example values** are by Field id at the top. Inside a value they are by Field name, as people type them:

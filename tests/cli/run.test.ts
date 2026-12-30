@@ -81,6 +81,29 @@ describe('generate', () => {
     expect(await command(['generate', emptyProject(), '--domain', DOMAIN], answer({}, { specification }))).toMatchObject({ code: 1, said: expect.stringContaining('Nothing was written.') })
   })
 
+  it('says that the report and the generator disagree, and never that the person missed something', async () => {
+    const wrong = ordering() as any
+    const total = wrong.contracts.find(({ name }: any) => name === 'OrderPlaced').fields.find(({ name }: any) => name === 'totalInCents')
+    total.type.primitive = 'string'
+    const endless = ordering() as any
+    endless.types.push({ logicalId: 'part', name: 'Part', kind: 'valueObject', fields: [{ id: 'inner', name: 'inner', type: { kind: 'element', logicalId: 'part' }, holds: 'one', traits: [] }], functions: [] })
+    for (const [specification, words] of [
+      [wrong, 'The contract OrderPlaced 2.0.0 has totalInCents as string, and in OrderPlaced it is long.'],
+      [endless, 'Part needs exactly one Part inside it'],
+      // Not something that it was written to refuse.
+      [{ ...ordering(), screens: undefined }, 'an error of its own'],
+    ] as const) {
+      const project = emptyProject()
+      for (const asked of ['check', 'generate']) {
+        const { code, said } = await command([asked, project, '--domain', DOMAIN], answer({}, { specification }))
+        expect([code, readdirSync(project)]).toEqual([1, []])
+        expect(said).toContain("The readiness report says that Ordering is ready, and CodeUp! can't generate it:")
+        expect(said).toContain(words)
+        expect(said).toContain('a gap in CodeUp!, and not something that you missed')
+      }
+    }
+  })
+
   it('does not put another Domain into the same project', async () => {
     const project = emptyProject()
     await command(['generate', project, '--domain', DOMAIN])

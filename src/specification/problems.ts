@@ -147,6 +147,16 @@ export function problemsIn(spec: ContextSpecification): string[] {
       if ('contract' in type && !contracts.has(`${type.contract.name} ${type.contract.version}`)) problem(`${contract.name}.${name}'s contract is not here.`)
     }
   }
+  // One of these could never be made: it would need another inside it, without end.
+  const endless = (whose: string, all: ReadonlyMap<string, { readonly name: string; readonly needs: readonly string[] }>) => {
+    for (const [id, { name, needs }] of all) {
+      const inside = new Set(needs)
+      for (const each of inside) for (const next of all.get(each)?.needs ?? []) inside.add(next)
+      if (inside.has(id)) problem(`${whose}${name} needs exactly one ${name} inside it, and so does that one, without end.`)
+    }
+  }
+  endless('', new Map(spec.types.map((type) => [type.logicalId, { name: type.name, needs: type.kind === 'enum' ? [] : type.fields.flatMap(({ type: of, holds, traits }) => (of.kind === 'element' && holds === 'one' && !traits.includes('optional') ? [of.logicalId] : [])) }])))
+  endless('The contract ', new Map(spec.contracts.map(({ name, version, fields }) => [`${name} ${version}`, { name: `${name} ${version}`, needs: fields.flatMap(({ type, many }) => ('contract' in type && !many ? [`${type.contract.name} ${type.contract.version}`] : [])) }])))
   for (const view of spec.views) isOneOf(spec.events, view.projectedFrom, view.name)
   for (const screen of spec.screens) {
     isOneOf(spec.views, screen.shows, screen.name)

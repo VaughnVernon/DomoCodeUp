@@ -30,6 +30,15 @@ export function tellReadiness(context: string, { ready, items }: ReadinessReport
   ].join('\n\n')
 }
 
+/** A context that the readiness report calls ready, and that can't be generated. */
+export const tellDisagreement = (context: string, problem: string): string =>
+  [
+    `The readiness report says that ${context} is ready, and CodeUp! can't generate it:`,
+    problem.split('\n').map((each) => `  ${each}`).join('\n'),
+    'The report should have said so. That is a gap in CodeUp!, and not something that you missed. Please report it to Domo, with the words above. ' +
+      'If they name something that you can change in Domo Modeler, that gets you past it for now.',
+  ].join('\n\n')
+
 export function tellVerified(found: ReturnType<typeof verify>): { readonly text: string; readonly good: boolean } {
   if (!found) return { text: 'There is no codeup.json here, so nothing has been generated.', good: false }
   const { checked, changed, missing } = found

@@ -1,10 +1,12 @@
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { GenerationError } from '../generator/GeneratedFile'
+import { generateContext } from '../generator/generate'
+import type { ContextSpecification } from '../specification/ContextSpecification'
 import { NotOverwritten, domainOf, generateInto, verify } from '../project/generateInto'
 import { ManifestError } from '../project/manifest'
 import { API_VARIABLE, KEY_VARIABLE, NotReadable, type DomainAnswer, domainIdIn, isNotRead, keyProblem, readDomain } from './domo'
-import { tellOutcome, tellReadiness, tellVerified } from './tell'
+import { tellDisagreement, tellOutcome, tellReadiness, tellVerified } from './tell'
 
 const HELP = `Domo CodeUp! generates microservices or a modular monolith from Domo Modeler's models.
 
@@ -88,7 +90,9 @@ async function check(asked: Asked, world: World): Promise<number> {
   const { contexts, documents } = await read(asked, world)
   world.say(contexts.map((each) => (isNotRead(each) ? `${each.context.name}: ${each.problem.message}` : tellReadiness(each.context.name, each.readiness))).join('\n\n\n'))
   if (isNotRead(documents)) world.say(`\nThe ADR Logs and Glossaries: ${documents.problem.message}`)
-  return contexts.every((each) => !isNotRead(each) && each.readiness.items.every(({ level }) => level !== 'needed')) && !isNotRead(documents) ? 0 : 1
+  const disagreements = disagreementsIn(contexts.flatMap((each) => (isNotRead(each) || !each.specification?.threads.length ? [] : [each.specification])))
+  for (const each of disagreements) world.say(`\n\n${each}`)
+  return !disagreements.length && contexts.every((each) => !isNotRead(each) && each.readiness.items.every(({ level }) => level !== 'needed')) && !isNotRead(documents) ? 0 : 1
 }
 
 async function generate(asked: Asked, world: World): Promise<number> {
@@ -100,10 +104,29 @@ async function generate(asked: Asked, world: World): Promise<number> {
     world.say('Nothing was written.')
     return 1
   }
+  const disagreements = disagreementsIn(specifications)
+  if (disagreements.length) {
+    world.say([...disagreements, 'Nothing was written.'].join('\n\n'))
+    return 1
+  }
   if (isNotRead(documents)) world.say(`The ADR Logs and Glossaries were left as they are. ${documents.problem.message}\n`)
   world.say(tellOutcome(asked.directory, generateInto(resolve(asked.directory), { domain, specifications, ...(!isNotRead(documents) && { documents }) })))
   return left.length || isNotRead(documents) ? 1 : 0
 }
+
+/**
+ * What can't be generated, of what the readiness report calls ready. The two follow the same rules, so there is never one unless
+ * CodeUp! itself has a gap, and it has to be said as that: the person did all that the report asked.
+ */
+const disagreementsIn = (specifications: readonly ContextSpecification[]): string[] =>
+  specifications.flatMap((specification) => {
+    try {
+      generateContext(specification)
+      return []
+    } catch (error) {
+      return [tellDisagreement(specification.context.name, error instanceof GenerationError ? error.message : `CodeUp! stopped with an error of its own: ${String(error)}`)]
+    }
+  })
 
 /** Everything that can be wrong without the key is said before it is asked for. */
 async function read({ directory, domain }: Asked, { say, env, fetch, askSecret }: World): Promise<DomainAnswer> {

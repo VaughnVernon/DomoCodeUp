@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import { generateContext, generateDocuments } from '../../src/generator/generate'
 import type { ContextSpecification } from '../../src/specification/ContextSpecification'
 import { generateInto } from '../../src/project/generateInto'
 import { emptyProject, withDependencies } from '../project/projects'
+import { errorsIn } from './compiled'
 import { lending } from './lending'
 import { documents, ordering } from './ordering'
 
@@ -16,16 +16,6 @@ const changed = (spec: ContextSpecification, change: (spec: any) => void) => {
   return spec
 }
 const named = (group: any[], name: string) => group.find((element) => element.name === name)
-
-/** What the TypeScript compiler says of a project, with the strict settings that it was generated with. */
-function errorsIn(directory: string): string[] {
-  const { config } = ts.readConfigFile(join(directory, 'tsconfig.json'), ts.sys.readFile)
-  const { fileNames, options } = ts.parseJsonConfigFileContent(config, ts.sys, directory)
-  return ts.getPreEmitDiagnostics(ts.createProgram(fileNames, options)).map(({ file, start, messageText }) => {
-    const at = file && start !== undefined ? `${file.fileName.slice(directory.length + 1)}:${file.getLineAndCharacterOfPosition(start).line + 1} ` : ''
-    return at + ts.flattenDiagnosticMessageText(messageText, ' ')
-  })
-}
 
 describe('Ordering', () => {
   it('is generated as the reference has it, except for what is in `handlers`', () => {
