@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 22, and 24 are built.** Phase 1 has started
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, and 24 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left is piece 28. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**Then, in this order** (Vaughn, 2026-12-29): **21, 28, 26, 27, and 25.** Piece 28 is small, and finishes 24. Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+**Then, in this order** (Vaughn, 2026-12-29): **28, 26, 27, and 25.** Piece 28 is small, and finishes 24. Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -472,6 +472,9 @@ detail. "From big picture to design level" in the plan has the reasons.
 - **Running it again adds only what is new.** A lane is known by its Subdomain and its Command's `logicalId`. One that exists is never
   changed, moved, or removed.
 
+- **When EventStorming has scenarios** (here or in piece 17), give them to Auto-fill: `useAutoFill` takes `scenariosOf`, which Event Modeling passes and EventStorming doesn't yet. Until then an Aggregate's Field there is never
+  "May be needed".
+
 **Done when** Harborline's *Order Fulfillment Flow EventStorming* gives four lanes: Place Order in Ordering, Reserve Stock in
 Inventory, Capture Payment in Billing, and Shipping, which has no Command. Every element of its Subdomain boxes is in one, a second run changes nothing, and a synced Context Map is the same before and after.
 
@@ -670,7 +673,21 @@ Model that have Order Pricing, and survives an edit to its Properties in each.
 - An Entity or a Value Object in EventStorming doesn't show functions, and keeps any that it has.
 - In an Event Model, a type that isn't drawn there, such as `Product`, is only a name. What it holds isn't known without a Domain Model.
 
-## 21. Auto-fill (D60)
+## 21. Auto-fill (D60): built 2026-12-29, 22:24, and what each Field is needed for, 23:17 and 23:41
+
+**As built,** where it decides something that the items leave open, or adds to them:
+
+- **The mark** is a sparkle and a light teal row (Vaughn, 2026-12-29). The element has a sparkle too, until each Field that was added is accepted, changed, or deleted.
+- **It is off for new models too.**
+- **A Field knows its sources and what was filled in** (`ElementField.autoFill`). Any difference, made in any way, makes it the user's. The element remembers each source that was handled (`elementProperties.filledFrom`), so what was deleted stays deleted.
+- **An Aggregate's Field that no Command carries is marked Derived,** with its Event's origin if it has one.
+- **A Field goes away when its arrow does,** and comes back with it, until it is accepted or changed.
+- **Only the editor of the person who made the change adds Fields,** in the same undo step. An element that someone else is editing waits.
+- **What is available isn't all needed, and it says so** (Vaughn, 2026-12-29). **Used by** an element is a fact. **May be needed** means that a scenario has the same value before and in its Command, which is a hint. **Not used yet** means that nothing points to it. Readiness needs only the used ones. **Delete unused** deletes the last kind.
+- **On Ordering as it was,** it offered 10 Fields, and none was needed for readiness.
+- **The Commands that an Aggregate handles** are listed whether or not Auto-fill is on.
+- The code is in `components/shared/model/auto-fill.ts` and `use-auto-fill.ts`.
+
 
 Read "Auto-fill" in the plan: it has what is filled in, and from what. In EventStorming and Event Modeling.
 
