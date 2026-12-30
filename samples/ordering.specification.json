@@ -37,7 +37,7 @@
       "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
       "type": "published-language",
       "name": "Ordering Published Language",
-      "contentHash": "sha256:4a963b68ba18a65d9b518dc9d5784ac5f63906949c8a4db5f982070aafc03739"
+      "contentHash": "sha256:3967653ffdab8baa3e771934c8c988bf234a9fc00ebbf32dc3a15693d040d853"
     }
   ],
   "otherContexts": [
@@ -1935,7 +1935,7 @@
       "receivedBy": [],
       "contract": {
         "name": "OrderRejected",
-        "version": "0.1.0"
+        "version": "1.0.0"
       }
     },
     {
@@ -2026,7 +2026,7 @@
       "receivedBy": [],
       "contract": {
         "name": "PaymentRecorded",
-        "version": "0.1.0"
+        "version": "1.0.0"
       }
     },
     {
@@ -3218,7 +3218,7 @@
       "name": "BackOrderFillRecorded",
       "version": "1.1.0",
       "category": "event",
-      "status": "Draft",
+      "status": "Published",
       "namespace": "HarborlineGoods.Orders",
       "fields": [
         {
@@ -3269,7 +3269,7 @@
       "name": "OrderCanceled",
       "version": "2.1.0",
       "category": "event",
-      "status": "Draft",
+      "status": "Published",
       "namespace": "HarborlineGoods.Orders",
       "fields": [
         {
@@ -3474,9 +3474,9 @@
     },
     {
       "name": "OrderRejected",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "category": "event",
-      "status": "Draft",
+      "status": "Published",
       "namespace": "HarborlineGoods.Orders",
       "fields": [
         {
@@ -3512,7 +3512,7 @@
           "type": {
             "contract": {
               "name": "PriceDifference",
-              "version": "0.1.0"
+              "version": "1.0.0"
             }
           },
           "many": true
@@ -3521,9 +3521,9 @@
     },
     {
       "name": "PaymentRecorded",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "category": "event",
-      "status": "Draft",
+      "status": "Published",
       "namespace": "HarborlineGoods.Orders",
       "fields": [
         {
@@ -3558,9 +3558,9 @@
     },
     {
       "name": "PriceDifference",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "category": "data",
-      "status": "Draft",
+      "status": "Published",
       "namespace": "HarborlineGoods.Orders",
       "fields": [
         {
@@ -3590,7 +3590,7 @@
       "name": "ReservationRecorded",
       "version": "1.1.0",
       "category": "event",
-      "status": "Draft",
+      "status": "Published",
       "namespace": "HarborlineGoods.Orders",
       "fields": [
         {

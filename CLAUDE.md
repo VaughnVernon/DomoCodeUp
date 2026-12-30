@@ -13,6 +13,7 @@ The other files in `docs/working/` are earlier ideas, kept for reference; where 
   format is in `docs/SPECIFICATION-FORMAT.md`, with samples. The artifact and the assembler are built in Domo Modeler. The first half of the readiness report (13a) is too, and 13b is next, from `docs/working/DOMO-MODELER-BRIEF.md`.
 - **Phase 2 has started:** the generator, `codeup.json`, and `domo-codeup check`, `generate`, and `verify` are built.
   The first two read Domo Modeler with a `dcu_` key (piece 19); for dev, set `DOMOMODELER_API_URL=https://test-api.domo.tools`. `npm run reference` generates into `reference/`, never into its handlers; review the diff, since a test compares the two.
+- **Contracts between contexts** (`docs/working/PUBLISHER-CONSUMER-CONTRACTS.md`) are a draft on hold, with 14 decisions for Vaughn. They are a step in the plan's Phases, before Phase 4.
 - Built in Domo Modeler: the Aggregate element, and plain and Subdomain swimlanes in EventStorming and Flow.
 
 ## What goes where

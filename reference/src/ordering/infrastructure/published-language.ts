@@ -31,7 +31,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
     case 'OrderRejected':
       return {
         type: 'OrderRejected',
-        version: '0.1.0',
+        version: '1.0.0',
         id: event.eventId,
         occurredOn: event.occurredOn,
         orderId: event.orderId,
@@ -67,7 +67,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
     case 'PaymentRecorded':
       return {
         type: 'PaymentRecorded',
-        version: '0.1.0',
+        version: '1.0.0',
         id: event.eventId,
         occurredOn: event.occurredOn,
         orderId: event.orderId,

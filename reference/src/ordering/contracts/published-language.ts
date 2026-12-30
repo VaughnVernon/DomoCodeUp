@@ -10,7 +10,7 @@ export interface OrderLine {
   readonly quantity: number
 }
 
-/** PriceDifference 0.1.0. Draft: it can still change until it is published. */
+/** PriceDifference 1.0.0. */
 export interface PriceDifference {
   readonly sku: string
   readonly assumedPriceInCents: number
@@ -34,14 +34,14 @@ export interface OrderPlaced extends Envelope<'OrderPlaced', '2.0.0'> {
   readonly totalInCents: number
 }
 
-/** OrderRejected 0.1.0. Draft: it can still change until it is published. */
-export interface OrderRejected extends Envelope<'OrderRejected', '0.1.0'> {
+/** OrderRejected 1.0.0. */
+export interface OrderRejected extends Envelope<'OrderRejected', '1.0.0'> {
   readonly orderId: string
   readonly buyerId: string
   readonly priceDifferences: readonly PriceDifference[]
 }
 
-/** ReservationRecorded 1.1.0. Draft: it can still change until it is published. */
+/** ReservationRecorded 1.1.0. */
 export interface ReservationRecorded extends Envelope<'ReservationRecorded', '1.1.0'> {
   readonly namespace: string
   readonly orderId: string
@@ -49,7 +49,7 @@ export interface ReservationRecorded extends Envelope<'ReservationRecorded', '1.
   readonly backOrderedLines: readonly string[]
 }
 
-/** BackOrderFillRecorded 1.1.0. Draft: it can still change until it is published. */
+/** BackOrderFillRecorded 1.1.0. */
 export interface BackOrderFillRecorded extends Envelope<'BackOrderFillRecorded', '1.1.0'> {
   readonly namespace: string
   readonly orderId: string
@@ -57,8 +57,8 @@ export interface BackOrderFillRecorded extends Envelope<'BackOrderFillRecorded',
   readonly backOrderedLines: readonly string[]
 }
 
-/** PaymentRecorded 0.1.0. Draft: it can still change until it is published. */
-export interface PaymentRecorded extends Envelope<'PaymentRecorded', '0.1.0'> {
+/** PaymentRecorded 1.0.0. */
+export interface PaymentRecorded extends Envelope<'PaymentRecorded', '1.0.0'> {
   readonly orderId: string
   readonly paymentId: string
 }
@@ -70,7 +70,7 @@ export interface OrderDispatched extends Envelope<'OrderDispatched', '2.0.0'> {
   readonly shipmentId: string
 }
 
-/** OrderCanceled 2.1.0. Draft: it can still change until it is published. */
+/** OrderCanceled 2.1.0. */
 export interface OrderCanceled extends Envelope<'OrderCanceled', '2.1.0'> {
   readonly namespace: string
   readonly orderId: string

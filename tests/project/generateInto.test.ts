@@ -10,7 +10,7 @@ import { emptyProject, referenceProject } from './projects'
 
 const HANDLER = 'src/ordering/model/handlers/CancelOrderHandler.ts'
 const EVENTS = 'src/ordering/model/events.ts'
-const DRAFTS = 'Ordering uses 6 Draft contracts. Publish them when your team is ready.'
+const DRAFTS = 'Ordering uses 2 Draft contracts. Publish them when your team is ready.'
 const nothing = { created: [], updated: [], removed: [] }
 
 const generate = (project: string, change: (spec: any) => void = () => {}) => {
@@ -31,17 +31,21 @@ const everything = (project: string) =>
       .map((path) => [path, [read(project, path), statSync(join(project, path)).mtimeMs]]),
   )
 const named = (group: any[], name: string) => group.find((element) => element.name === name)
+/** As Ordering was before these two were published. */
+const withDrafts = (spec: any) => {
+  for (const name of ['ReservationRecorded', 'BackOrderFillRecorded']) named(spec.contracts, name).status = 'Draft'
+}
 
 describe('Generating', () => {
   it('leaves the reference as it is', () => {
-    expect(generate(referenceProject())).toEqual({ ...nothing, notes: [DRAFTS] })
+    expect(generate(referenceProject())).toEqual({ ...nothing, notes: [] })
   })
 
   it('changes nothing the second time', () => {
     const project = emptyProject()
     expect(generate(project).created).toContain(EVENTS)
     const before = everything(project)
-    expect(generate(project)).toEqual({ ...nothing, notes: [DRAFTS] })
+    expect(generate(project)).toEqual({ ...nothing, notes: [] })
     expect(everything(project)).toEqual(before)
   })
 
@@ -156,15 +160,17 @@ describe('When the models change', () => {
 
   it('says which Drafts changed or were published since', () => {
     const project = emptyProject()
-    generate(project)
+    expect(generate(project, withDrafts).notes).toContain(DRAFTS)
+    expect(read(project, 'src/ordering/contracts/published-language.ts')).toContain('/** ReservationRecorded 1.1.0. Draft: it can still change until it is published. */')
     const { notes } = generate(project, (spec) => {
+      withDrafts(spec)
       named(spec.contracts, 'ReservationRecorded').status = 'Published'
       named(spec.contracts, 'BackOrderFillRecorded').fields.pop()
     })
     expect(notes).toEqual([
       'BackOrderFillRecorded 1.1.0 is a Draft, and has changed since the last run.',
       'ReservationRecorded 1.1.0 has been published since the last run.',
-      'Ordering uses 5 Draft contracts. Publish them when your team is ready.',
+      'Ordering uses 1 Draft contract. Publish it when your team is ready.',
     ])
   })
 
@@ -229,7 +235,7 @@ describe('The command', () => {
   })
 
   it('says what was written, and which handlers are to be written', () => {
-    const said = tellOutcome('shop', generate(emptyProject()))
+    const said = tellOutcome('shop', generate(emptyProject(), withDrafts))
     expect(said).toMatch(/^shop: \d+ created\./)
     expect(said).toContain(`Yours to write:\n`)
     expect(said).toContain(`  ${HANDLER}`)

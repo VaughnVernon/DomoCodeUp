@@ -74,7 +74,7 @@ describe('Ordering', () => {
     expect(published.map(({ type, version }) => `${type} ${version}`)).toEqual([
       'OrderPlaced 2.0.0',
       'ReservationRecorded 1.1.0',
-      'PaymentRecorded 0.1.0',
+      'PaymentRecorded 1.0.0',
       'OrderDispatched 2.0.0',
     ])
     expect(undelivered).not.toHaveBeenCalled()
@@ -169,7 +169,7 @@ describe('Ordering', () => {
     expect(published).toMatchObject([
       {
         type: 'OrderRejected',
-        version: '0.1.0',
+        version: '1.0.0',
         orderId: orderId.value,
         buyerId: buyer.id,
         priceDifferences: [{ sku: 'book-iddd', assumedPriceInCents, officialPriceInCents: 3999 }],

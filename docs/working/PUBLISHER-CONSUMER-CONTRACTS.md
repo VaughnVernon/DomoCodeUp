@@ -1,6 +1,7 @@
 # Publisher and consumer contracts: draft design
 
-**A draft for Vaughn to review (2026-12-29). Nothing here is decided or built.** It answers question 6 in `CODEUP-PLAN.md`, and says what Phase 4
+**A draft for Vaughn to review (2026-12-29). Nothing here is decided or built,** and it is on hold until Vaughn takes it up. "Contracts between contexts" in the plan's Phases has the steps
+from here to finished. It answers question 6 in `CODEUP-PLAN.md`, and says what Phase 4
 needs. Decisions that already exist are given by their numbers there.
 
 ## The idea in one paragraph

@@ -1011,6 +1011,23 @@ These last three were made in the Domo models, and regenerating did as it should
 **Then change the business:** add partial shipments to Ordering's models (D47), and regenerate. **Done when** the generated files follow, no
 handler is lost or overwritten, and the ones that need attention are named.
 
+### Contracts between contexts, before Phase 4
+
+How one context uses another's Events, Commands, and Queries, with contracts on both sides. **It is at least 80% of the reason to have a schema registry** (Vaughn, 2026-12-29), and Phase 4
+can't be finished without it. The design is a draft, in `PUBLISHER-CONSUMER-CONTRACTS.md`. Nothing in it is decided or built. **On hold until Vaughn takes it up** (Vaughn, 2026-12-29).
+
+| Step | What it is | State |
+| --- | --- | --- |
+| **1. Decide** | Vaughn answers the design's 14 decisions. Each has a suggestion. The answers become decisions here (D66 and on), and open question 6 is closed | Waiting |
+| **2. Find out** | What is under "Not checked" in the design: which contexts have a Published Language, whether one can be read from another Domain, how one that serves several contexts says which publishes what, which plan has it, and whether Payment Confirmed is Payment Captured | Not started |
+| **3. By hand** | Ordering and Inventory in `reference/`, connected in one process, as in Phase 0. It settles the specification format | Not started |
+| **4. Build** | The rest of the design's section 12: pieces for the DMT brief, the generator, delivery, Queries, and Commands | Not started |
+| **5. Finish** | The design's "Done when" list passes, and the user docs cover it | Not started |
+
+**When it comes** is decision 14: the suggestion is before Phase 3a. Either way, it comes before Phase 4, which uses it.
+
+**Done when** all five steps are, and no question in the design is still open: each is answered, or moved to "Open questions" here with a reason.
+
 ### Phase 3a: event sourcing, and Commands with no Aggregate
 
 Both settings, with and without an Aggregate (D58, D59). The specification format has streams already. First a reference by hand, as in Phase 0:
@@ -1021,7 +1038,7 @@ one context are told apart.
 
 ### Phase 4: a second context
 
-Integration, the in-process bus, one broker adapter, and the import rule.
+Integration, the in-process bus, one broker adapter, and the import rule. It needs "Contracts between contexts", above, which builds most of the first three.
 
 **Done when** both contexts pass the same tests as a monolith and as two services, and a third arrangement works: two contexts in a
 monolith, and one as a service.
@@ -1083,7 +1100,8 @@ before it ships (`PLAN-POLICIES.md` §9.2).
 4. **May one Command change two Aggregates?** Settled by D17: no, it blocks the Thread.
 5. **Can an Event Model and an EventStorming feed one Context Map?** Settled by D14: not through links, which are one to
    one, but both can be selected as sources of Threads. Ordering's Event Model is selected, and stays unlinked.
-6. **How does a context show the Events it depends on from another context?** Open (Vaughn, 2026-12-25). Payment Captured
+6. **How does a context show the Events it depends on from another context?** Open (Vaughn, 2026-12-25). `PUBLISHER-CONSUMER-CONTRACTS.md` suggests an answer to each, and
+   "Contracts between contexts" in Phases says when they are settled. Payment Captured
    and Payment Confirmed are in Ordering's Published Language to show that Ordering depends on them, but Billing emits
    them. To settle:
    - whether a Published Language can hold another context's contracts, marked as consumed, or refers to them where

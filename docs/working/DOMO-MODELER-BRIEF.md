@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-seven pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, and 22 are built.** Phase 1 has started
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 22, and 24 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**Then, in this order** (Vaughn, 2026-12-29): **24, 21, 26, 27, and 25.** Piece 24 uses 15. Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+**Then, in this order** (Vaughn, 2026-12-29): **21, 26, 27, and 25.** Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -720,7 +720,22 @@ It has a table of the four runs, which is a good summary to include.
 
 **Done when** the chapter has the section, and its figures and limits match that document's.
 
-## 24. An Event with no contract, in the readiness report
+## 24. An Event with no contract, in the readiness report: built 2026-12-29, 17:58, and its button colors and wording, 18:42
+
+**As built,** where it decides something that the items leave open, or differs from them:
+
+- **`id`, `namespace`, and `occurredOn` are compared too,** unlike what is said below. The generator doesn't exempt them: with `namespace` removed from Order Canceled, it stops with "OrderCanceled's contract has
+  namespace, and the Event does not." **For the CodeUp! team:** correct the text below, or the generator.
+- **A contract's Field named `type` or `version`** is a mismatch, since every published Event has those already and the generator refuses them. A Fix leaves such a Field of the Event out.
+- **One in the contract and many in the Event,** or the reverse, is a mismatch, at every level.
+- **No Fix that leaves a new problem.** The report checks the language with the Fix made. If something new is wrong, such as a type whose contract is Deprecated, the item says so and has no Fix.
+- **A Published contract's users** get a new Draft only when this context's Events use them. Another context's contract keeps the version that it names.
+- **A contract that is Deprecated** and has nothing after it is a suggestion with no Fix, or needed when another context receives the Event. What comes next is the team's to decide.
+- **Its Fix says** when the contract would require a Field that is Optional in the model, and, for a Draft, which Fields it removes, adds, and changes.
+- **An Event only in the model with the Threads** (D57) has its Fields read from there, so it has a Fix too.
+- **Names aren't compared.** An Event that was renamed keeps its contract, matched by `logicalId`, under the contract's own name.
+- **Checked with the generator:** it accepts the fixture's Ordering, with all 15 Threads, after the `OrderLine` Fix, and again after each missing contract is added.
+- Vaughn checked it on the live Ordering with a new Event: the suggestion, its Fix, and the mismatch after a Field was renamed. The last check below, with a `dcu_` key, is still to do.
 
 Before the sync of 2026-12-29, Ordering's `OrderRejected` and `PaymentRecorded` had no contract in its Published Language, and nothing said so. `assemble.ts` makes a `no-contract` item only
 when another context receives the Event, and that item has no Fix. The generator then makes the Event, and keeps it inside the context.
