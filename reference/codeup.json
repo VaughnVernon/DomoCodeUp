@@ -7,39 +7,57 @@
       "contracts": [
         {
           "name": "BackOrderFillRecorded",
-          "hash": "90e843b4ce38d16685601b7be6c6f82c98f7b6c3ffdd8cfff0e27909f4e16be8",
+          "hash": "a8c625153b70d15b1186f8395b66cb8e32bcda4d6e1c18e8422013969eeecca5",
           "status": "Draft",
-          "version": "1.0.0"
+          "version": "1.1.0"
         },
         {
           "name": "OrderCanceled",
-          "hash": "b6ea74ae42e58d6a9b499a9428ab1006374c011684838b708e7390ff29ee65fd",
+          "hash": "e6fd97327a5412bf844eaabcac8c6e995fb221d75e55f33e2a1db25649cba012",
           "status": "Draft",
-          "version": "2.0.0"
+          "version": "2.1.0"
         },
         {
           "name": "OrderDispatched",
           "hash": "fe15840390bbc2e8957be22ca00fba4dd795df2f33795d6ae78d43bfc69b9db8",
-          "status": "Draft",
+          "status": "Published",
           "version": "2.0.0"
         },
         {
           "name": "OrderLine",
           "hash": "80c313541701032c75de0aa3c7891a4900b7df5a5274c1fb27965bed9507b93f",
-          "status": "Draft",
+          "status": "Published",
           "version": "2.0.0"
         },
         {
           "name": "OrderPlaced",
           "hash": "a4468fa9bf988fceaed65f76497fcd360dc77aba5d0af6e7674534c66245cc7f",
-          "status": "Draft",
+          "status": "Published",
           "version": "2.0.0"
         },
         {
-          "name": "ReservationRecorded",
-          "hash": "90e843b4ce38d16685601b7be6c6f82c98f7b6c3ffdd8cfff0e27909f4e16be8",
+          "name": "OrderRejected",
+          "hash": "7a953eda5ef004c04cda0fdbe0cd3c03b801fe8c00892b6e4e087f8b42c1807a",
           "status": "Draft",
-          "version": "1.0.0"
+          "version": "0.1.0"
+        },
+        {
+          "name": "PaymentRecorded",
+          "hash": "c407409e6d083d20c9de07c1c93ff0fdaa44e9fa932400d16fe2bdc2bb37cb16",
+          "status": "Draft",
+          "version": "0.1.0"
+        },
+        {
+          "name": "PriceDifference",
+          "hash": "2625e6eecd617c8d1c68459f38505a000f62d8a9aa70833c077d227eb5acbbea",
+          "status": "Draft",
+          "version": "0.1.0"
+        },
+        {
+          "name": "ReservationRecorded",
+          "hash": "8c367f3631248ca2373171df008030a4320d1e43b766dd5c6cf832e8de651dbf",
+          "status": "Draft",
+          "version": "1.1.0"
         }
       ],
       "elements": {
@@ -83,25 +101,25 @@
       "models": [
         {
           "name": "Harborline Context Map",
-          "contentHash": "sha256:9942bf28f56fc895d32b6f57c58a3eed0ac69812b70fb0d40f497fae370e6015",
+          "contentHash": "sha256:ce054b15ee363006274ee0f9552f858fd862ffc6151f2598e79a101a038673fa",
           "modelId": "model_docs_cm_v41851",
           "type": "context-map"
         },
         {
           "name": "Ordering Domain Model",
-          "contentHash": "sha256:7755ce3de0dbfa2e36d436283bdd904abc5e104ea7d452864231d19843c4e67a",
+          "contentHash": "sha256:b4a805c9c425f2150d70748c85c7dff3e49696ac5f9b7e23e9ec824a8c36bf7e",
           "modelId": "model_docs_dm_v41851",
           "type": "domain-model"
         },
         {
           "name": "Ordering Event Model",
-          "contentHash": "sha256:e3591a5cbbddfe4fd603a79c512b6cf3446ccc5baa84c917cb476650e9a6dab1",
+          "contentHash": "sha256:49794045a3b8c2d82e1a0e0b341615e229b522efc2c75efd3dcd4d9b7bef6db2",
           "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
           "type": "event-modeling"
         },
         {
           "name": "Ordering Published Language",
-          "contentHash": "sha256:20a3e87c13df6f65aba5fdced79bb7eb992583e8e001a58a15a8c7ec693d32c3",
+          "contentHash": "sha256:4a963b68ba18a65d9b518dc9d5784ac5f63906949c8a4db5f982070aafc03739",
           "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
           "type": "published-language"
         }
@@ -111,13 +129,14 @@
         "language": "typescript",
         "persistence": "stored-state"
       },
-      "specification": "7733bab306ef1defd226f6ed3687ee14a5b63b5d4eefb805ddb00a75842ad593",
+      "specification": "f38a0de51d2a2241c8a511138fc93c4fdbcdabf1a802dbfca98c95de3a9995ff",
       "threads": {
-        "thread_cancel": "Cancel Order",
+        "thread_cancel": "Cancel Order by Shopper",
         "thread_dispatch": "Record Dispatch",
         "thread_fill": "Record Back-Order Fill",
         "thread_my6cprsw2nrinc": "Confirm Order Pricing",
         "thread_my6n8xny2zg1xc": "Order Number",
+        "thread_my9b6rok1dmxf6": "Cancel Order for Payment Declined",
         "thread_pay": "Record Payment",
         "thread_place": "Place Order",
         "thread_place_rejected": "Place Order: Rejected",
@@ -222,12 +241,14 @@
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
       "elements": [
         "logical-01M08DK3X9B0GHG14SWARNW9GR",
+        "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
         "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
         "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+        "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
         "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
         "logical-01KZ1651QRPCDMASZNH43BVA4S"
       ],
-      "hash": "9a8402d5ce37896dcd89e3810ea620e8b0041683f5bfa0ddef5dc75f203eb02b"
+      "hash": "a3083e3f8ac5be140fcb412372114198f4c97957fe8274cea23feec64e069c74"
     },
     "src/ordering/infrastructure/DocumentOrderRepository.ts": {
       "owner": "codeup",
@@ -264,12 +285,14 @@
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
       "elements": [
         "logical-01M08DK3X9B0GHG14SWARNW9GR",
+        "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
         "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
         "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+        "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
         "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
         "logical-01KZ1651QRPCDMASZNH43BVA4S"
       ],
-      "hash": "cb6fd5b137b0e19d3c43046418da6f2529a9425fa840badb1cf6a4d063c1cb87"
+      "hash": "08d280f95cf19b47409c8cfd25e1448b5f08c1a0265eed77fc05a2af6834730a"
     },
     "src/ordering/model/Order.ts": {
       "owner": "codeup",
@@ -497,15 +520,20 @@
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
       "hash": "45a7ad0a0fa84e5a3a314fb2ed95054ab1b86f2e8f2abf4a5aaed9d7a0ac8511"
     },
-    "tests/ordering/cancel-order.test.ts": {
+    "tests/ordering/cancel-order-by-shopper.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "0790a23f81746c65cd9ff2bb1f8860cd5cadc54ddef2c56752daa26dad173671"
+      "hash": "0243831ff3aeb7d1cd08849d969be9edbd1f787ed2aae7a8f38696d3bcd26ffd"
+    },
+    "tests/ordering/cancel-order-for-payment-declined.test.ts": {
+      "owner": "codeup",
+      "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
+      "hash": "e64a8c4a06305b93a9320e8892870f31b93fbb381ba66a68341840c795928584"
     },
     "tests/ordering/examples.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "160e46d6620c567f1f00e1718fdcc4cd7094f3f770af38e246baab782d5d3198"
+      "hash": "d2c0bfcbe7171383aa63200c3078974a1cb3183895b533d2da85015191e39442"
     },
     "tests/ordering/handlers/OrderNumberProviderStandIn.ts": {
       "owner": "user",
@@ -542,22 +570,22 @@
     "tests/ordering/record-back-order-fill.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "bdf60695660dfaf3fd6803d4019481c082cd0c39f81c901796f06fb668925bbf"
+      "hash": "54b7b595ed52e76bff02783f9261af4a8411c3d9be552ee599e9de790c7a3666"
     },
     "tests/ordering/record-dispatch.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "6f9c49ec4d5a9b3761ecf6d42485adafb0a1c39248f9198e55ddc874f81fa10e"
+      "hash": "7f2bffb42b32a35a4b20f33aab30a49040b22b6b85b6a813bd306393af3e5ee6"
     },
     "tests/ordering/record-payment.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "d7d07733dcd5730784f2c3bf7ca45bcc010dfa90d8afb8cb1b547eb7d8f6a1c9"
+      "hash": "c5e24d631242e2a0759139a2f47fd15586290d24146f631924825e85ca3484d1"
     },
     "tests/ordering/record-reservation.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "eba8920eb2108823b8ed511215200dc017837bec69aab3daf2b719e3ee6440e6"
+      "hash": "e1e10c5b6f7b60cdaebcd953f7fbbb86a3c7a4c665173a80fafe33eb86a86a44"
     },
     "tests/ordering/view-order-status.test.ts": {
       "owner": "codeup",
@@ -565,7 +593,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "02820820bd3321b6e3aa318f6a11fbdf9d3ac0eece308c0b65f22531a98aebf5"
+      "hash": "c19de6c961b24fc09c19ceb243440612ef97b0f8790919a5ea64c892c49e93fe"
     },
     "tsconfig.json": {
       "owner": "user"

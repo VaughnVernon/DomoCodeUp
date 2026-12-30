@@ -2,13 +2,13 @@
 
 import { describe, it } from 'vitest'
 import { CancelOrder, PlaceOrder } from '../../src/ordering/model/commands'
-import { buyer, cancelOrder, orderId } from './examples'
+import { buyer, orderId } from './examples'
 import { given, thenEmitted, thenIgnored, thenRefused, when } from './order-steps'
 
-describe('Cancel Order', () => {
+describe('Cancel Order by Shopper', () => {
   it('Cancels an order', async () => {
     await given('OrderPlaced')
-    await when(cancelOrder)
+    await when(new CancelOrder(orderId, buyer, 'Changed my mind'))
     await thenEmitted({
       type: 'OrderCanceled',
       orderId: '01a2b807-be88-7a3e-9c41-5d20f8b67e13',
@@ -25,13 +25,13 @@ describe('Cancel Order', () => {
 
   it('Refuses a dispatched order', async () => {
     await given('OrderPlaced', 'ReservationRecorded', 'PaymentRecorded', 'OrderDispatched')
-    await when(cancelOrder)
+    await when(new CancelOrder(orderId, buyer, 'Changed my mind'))
     await thenRefused('The order is already dispatched.')
   })
 
   it('Ignores an order already canceled', async () => {
-    await given('OrderPlaced', 'OrderCanceled')
-    await when(cancelOrder)
+    await given('OrderPlaced', ['OrderCanceled', new CancelOrder(orderId, buyer, 'Changed my mind')])
+    await when(new CancelOrder(orderId, buyer, 'Changed my mind'))
     await thenIgnored()
   })
 
@@ -43,7 +43,7 @@ describe('Cancel Order', () => {
         { lineId: 'line-2', sku: 'tote-bag', quantity: 2, assumedPriceInCents: 414 },
       ]),
     ])
-    await when(cancelOrder)
+    await when(new CancelOrder(orderId, buyer, 'Changed my mind'))
     await thenRefused('The order was rejected.')
   })
 })

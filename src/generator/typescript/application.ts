@@ -23,8 +23,27 @@ export function asked(model: Model, command: CommandSpec): Asked {
   const notes = [...new Set(loaded.flatMap((field) => (field.origin?.note ? [field.origin.note.trim()] : [])))]
   const from = notes.map((note) => model.spec.otherContexts.find(({ name }) => name === note)).filter((context) => context !== undefined)
   if (from.length > 1) throw new GenerationError(`${command.name} is loaded from more than one other context, which can't be generated yet.`)
-  return { session: command.fields.filter((field) => field.origin?.kind === 'session'), loaded, port: from[0] && pascal(from[0].name) }
+  return { session: command.fields.filter((field) => isFromSession(model, command, field)), loaded, port: from[0] && pascal(from[0].name) }
 }
+
+/** The Command says so itself, or it is mapped from what a screen has from the session. A browser is never asked for such a Field. */
+function isFromSession(model: Model, command: CommandSpec, field: FieldSpec): boolean {
+  if (field.origin?.kind === 'session') return true
+  if (field.origin?.kind === 'loaded') return false
+  const given = screensOf(model, command).flatMap((screen) =>
+    (field.mappedFrom ?? [])
+      .filter(({ element }) => element === screen.logicalId)
+      .flatMap((source) => ('path' in source ? [source.path[0]] : source.parts.map(({ from }) => from[0])))
+      .map((id) => screen.fields.find((each) => each.id === id)?.origin?.kind === 'session'),
+  )
+  if (!given.includes(true)) return false
+  if (given.includes(false)) throw new GenerationError(`${command.name}.${field.name} comes partly from the session and partly from what a person enters, which can't be generated yet.`)
+  return true
+}
+
+/** What comes from the session when a person asks, and that this receiver has no value for. */
+const unasked = (session: readonly FieldSpec[], receiver: Receiver): FieldSpec[] =>
+  session.filter((field) => !field.mappedFrom?.some(({ element }) => element === receiver.logicalId))
 
 const screensOf = (model: Model, command: CommandSpec): ScreenSpec[] => model.spec.screens.filter(({ issues }) => issues.includes(command.logicalId))
 export const reactions = (model: Model): Reaction[] => model.spec.policies.filter((policy): policy is Reaction => policy.kind === 'reaction')
@@ -122,10 +141,15 @@ ${line(4, 'const made = await ', call(`${name}.handle`, given))}
       // What something other than a person asks has no session to take a person from.
       if (session.length)
         for (const { event, receiver } of receipts(model, command)) {
-          const missing = session.find((field) => !isOptional(field))
+          const nobody = unasked(session, receiver)
+          const missing = nobody.find((field) => !isOptional(field))
+          const passed = command.fields.filter((field) => !nobody.includes(field))
+          const why = nobody.length
+            ? `where no one is asking. Never offer this to a person: it names no ${nobody.map((field) => camel(field.name)).join(' or ')} to check.`
+            : `which says ${session.map((field) => camel(field.name)).join(' and ')}. Never offer this to a person: theirs comes from the session.`
           if (missing) throw new GenerationError(`${receiver.name} issues ${command.name}, which needs its ${missing.name} from the session, and there is none. Make it Optional, or map it.`)
           methods.push(
-            `${comment(2, `For ${spoken(event)}, where no one is asking. Never offer this to a person: it names no ${session.map((field) => camel(field.name)).join(' or ')} to check.`)}${line(2, call(`${starts(command)}${method}On${pascal(event)}`, others.map(parameter)), `: ${answer(command)} {`)}\n${sent(command, make((field) => (session.includes(field) ? undefined : camel(field.name))))}  }`,
+            `${comment(2, `For ${spoken(event)}, ${why}`)}${line(2, call(`${starts(command)}${method}On${pascal(event)}`, passed.map(parameter)), `: ${answer(command)} {`)}\n${sent(command, make((field) => (nobody.includes(field) ? undefined : camel(field.name))))}  }`,
           )
         }
     }
@@ -227,7 +251,8 @@ ${methods.join('\n\n')}
       const issued = commands.map((command) => {
         const { session, loaded } = asked(model, command)
         if (loaded.length) throw new GenerationError(`${each.name} issues ${command.name}, part of which is loaded, which can't be generated yet.`)
-        const passed = command.fields.filter((field) => !session.includes(field))
+        const nobody = unasked(session, each)
+        const passed = command.fields.filter((field) => !nobody.includes(field))
         const values = passed.map((field) => {
           const source = field.mappedFrom?.find(({ element }) => element === each.logicalId)
           if (source) return expressions.mapped(field, source, root).code

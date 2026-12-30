@@ -19,25 +19,25 @@
       "modelId": "model_docs_cm_v41851",
       "type": "context-map",
       "name": "Harborline Context Map",
-      "contentHash": "sha256:9942bf28f56fc895d32b6f57c58a3eed0ac69812b70fb0d40f497fae370e6015"
+      "contentHash": "sha256:ce054b15ee363006274ee0f9552f858fd862ffc6151f2598e79a101a038673fa"
     },
     {
       "modelId": "model_docs_dm_v41851",
       "type": "domain-model",
       "name": "Ordering Domain Model",
-      "contentHash": "sha256:7755ce3de0dbfa2e36d436283bdd904abc5e104ea7d452864231d19843c4e67a"
+      "contentHash": "sha256:b4a805c9c425f2150d70748c85c7dff3e49696ac5f9b7e23e9ec824a8c36bf7e"
     },
     {
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "type": "event-modeling",
       "name": "Ordering Event Model",
-      "contentHash": "sha256:e3591a5cbbddfe4fd603a79c512b6cf3446ccc5baa84c917cb476650e9a6dab1"
+      "contentHash": "sha256:49794045a3b8c2d82e1a0e0b341615e229b522efc2c75efd3dcd4d9b7bef6db2"
     },
     {
       "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
       "type": "published-language",
       "name": "Ordering Published Language",
-      "contentHash": "sha256:20a3e87c13df6f65aba5fdced79bb7eb992583e8e001a58a15a8c7ec693d32c3"
+      "contentHash": "sha256:4a963b68ba18a65d9b518dc9d5784ac5f63906949c8a4db5f982070aafc03739"
     }
   ],
   "otherContexts": [
@@ -1375,7 +1375,7 @@
       ],
       "contract": {
         "name": "BackOrderFillRecorded",
-        "version": "1.0.0"
+        "version": "1.1.0"
       }
     },
     {
@@ -1503,7 +1503,7 @@
       "receivedBy": [],
       "contract": {
         "name": "OrderCanceled",
-        "version": "2.0.0"
+        "version": "2.1.0"
       }
     },
     {
@@ -1932,7 +1932,11 @@
         }
       ],
       "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
-      "receivedBy": []
+      "receivedBy": [],
+      "contract": {
+        "name": "OrderRejected",
+        "version": "0.1.0"
+      }
     },
     {
       "logicalId": "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
@@ -2019,7 +2023,11 @@
         }
       ],
       "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
-      "receivedBy": []
+      "receivedBy": [],
+      "contract": {
+        "name": "PaymentRecorded",
+        "version": "0.1.0"
+      }
     },
     {
       "logicalId": "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
@@ -2145,7 +2153,7 @@
       ],
       "contract": {
         "name": "ReservationRecorded",
-        "version": "1.0.0"
+        "version": "1.1.0"
       }
     }
   ],
@@ -3208,7 +3216,7 @@
   "contracts": [
     {
       "name": "BackOrderFillRecorded",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "event",
       "status": "Draft",
       "namespace": "HarborlineGoods.Orders",
@@ -3240,6 +3248,13 @@
             "primitive": "string"
           },
           "many": false
+        },
+        {
+          "name": "filledLines",
+          "type": {
+            "primitive": "string"
+          },
+          "many": true
         },
         {
           "name": "backOrderedLines",
@@ -3252,7 +3267,7 @@
     },
     {
       "name": "OrderCanceled",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "category": "event",
       "status": "Draft",
       "namespace": "HarborlineGoods.Orders",
@@ -3280,6 +3295,13 @@
         },
         {
           "name": "orderId",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "buyerId",
           "type": {
             "primitive": "string"
           },
@@ -3298,7 +3320,7 @@
       "name": "OrderDispatched",
       "version": "2.0.0",
       "category": "event",
-      "status": "Draft",
+      "status": "Published",
       "namespace": "HarborlineGoods.Orders",
       "fields": [
         {
@@ -3342,7 +3364,7 @@
       "name": "OrderLine",
       "version": "2.0.0",
       "category": "data",
-      "status": "Draft",
+      "status": "Published",
       "namespace": "HarborlineGoods.Orders",
       "fields": [
         {
@@ -3386,7 +3408,7 @@
       "name": "OrderPlaced",
       "version": "2.0.0",
       "category": "event",
-      "status": "Draft",
+      "status": "Published",
       "namespace": "HarborlineGoods.Orders",
       "fields": [
         {
@@ -3451,8 +3473,122 @@
       ]
     },
     {
+      "name": "OrderRejected",
+      "version": "0.1.0",
+      "category": "event",
+      "status": "Draft",
+      "namespace": "HarborlineGoods.Orders",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "occurredOn",
+          "type": {
+            "primitive": "timestamp"
+          },
+          "many": false
+        },
+        {
+          "name": "orderId",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "buyerId",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "priceDifferences",
+          "type": {
+            "contract": {
+              "name": "PriceDifference",
+              "version": "0.1.0"
+            }
+          },
+          "many": true
+        }
+      ]
+    },
+    {
+      "name": "PaymentRecorded",
+      "version": "0.1.0",
+      "category": "event",
+      "status": "Draft",
+      "namespace": "HarborlineGoods.Orders",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "occurredOn",
+          "type": {
+            "primitive": "timestamp"
+          },
+          "many": false
+        },
+        {
+          "name": "orderId",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "paymentId",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        }
+      ]
+    },
+    {
+      "name": "PriceDifference",
+      "version": "0.1.0",
+      "category": "data",
+      "status": "Draft",
+      "namespace": "HarborlineGoods.Orders",
+      "fields": [
+        {
+          "name": "sku",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "assumedPriceInCents",
+          "type": {
+            "primitive": "long"
+          },
+          "many": false
+        },
+        {
+          "name": "officialPriceInCents",
+          "type": {
+            "primitive": "long"
+          },
+          "many": false
+        }
+      ]
+    },
+    {
       "name": "ReservationRecorded",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "event",
       "status": "Draft",
       "namespace": "HarborlineGoods.Orders",
@@ -3480,6 +3616,13 @@
         },
         {
           "name": "orderId",
+          "type": {
+            "primitive": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "reservationId",
           "type": {
             "primitive": "string"
           },
@@ -5503,13 +5646,78 @@
       ]
     },
     {
-      "id": "thread_cancel",
-      "name": "Cancel Order",
+      "id": "thread_my9b6rok1dmxf6",
+      "name": "Cancel Order for Payment Declined",
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "elements": [
         "logical-01KYTEDD1PBKN424PPZ595GF3G",
         "logical-01KZ1651QRPCDMASZNH43BVA4S",
         "logical-01MAQS48J0FQ2NQCZW4PJ4RC6W",
+        "logical-01MAQS48J0GPRP408F3DYABE2Z"
+      ],
+      "scenarios": [
+        {
+          "id": "scenario_my9bh74y6wlu7f",
+          "name": "Payment Declined Cancels Order",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_orderPlaced_readableNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+            "values": {
+              "fld_cancelOrder_orderNumber": {
+                "value": "01a2b807-be88-7a3e-9c41-5d20f8b67e13"
+              },
+              "fld_cancelOrder_reason": "Payment declined"
+            }
+          },
+          "then": {
+            "outcome": "events",
+            "events": [
+              {
+                "element": "logical-01KZ1651QRPCDMASZNH43BVA4S",
+                "values": {
+                  "fld_my3eznad8nqj75": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                  "fld_my3eznad5lrebr": "Payment declined"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_cancel",
+      "name": "Cancel Order by Shopper",
+      "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
+      "elements": [
+        "logical-01KYTEDD1PBKN424PPZ595GF3G",
+        "logical-01KZ1651QRPCDMASZNH43BVA4S",
         "logical-01MAQS48J0GPRP408F3DYABE2Z",
         "logical-01MAQS48J0Q3CRXJRRNCAM4P63"
       ],

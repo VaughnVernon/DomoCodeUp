@@ -143,14 +143,14 @@ describe('When the models change', () => {
     generate(project)
     const before = everything(project)
     const unready = (spec: any) => {
-      const at = spec.threads.findIndex((thread: any) => thread.name === 'Cancel Order')
+      const at = spec.threads.findIndex((thread: any) => thread.name === 'Cancel Order by Shopper')
       const [{ id, name }] = spec.threads.splice(at, 1)
       spec.leftOut.push({ id, name })
       named(spec.events, 'OrderPlaced').purpose = 'Something else.'
     }
     const { notes, ...changes } = generate(project, unready)
     expect(changes).toEqual(nothing)
-    expect(notes).toEqual(['Ordering is as it was. Cancel Order was generated before, and is not ready now. The readiness report says what to do.'])
+    expect(notes).toEqual(['Ordering is as it was. Cancel Order by Shopper was generated before, and is not ready now. The readiness report says what to do.'])
     expect(everything(project)).toEqual(before)
   })
 
@@ -158,12 +158,12 @@ describe('When the models change', () => {
     const project = emptyProject()
     generate(project)
     const { notes } = generate(project, (spec) => {
-      named(spec.contracts, 'OrderPlaced').status = 'Published'
-      named(spec.contracts, 'OrderCanceled').fields.pop()
+      named(spec.contracts, 'ReservationRecorded').status = 'Published'
+      named(spec.contracts, 'BackOrderFillRecorded').fields.pop()
     })
     expect(notes).toEqual([
-      'OrderCanceled 2.0.0 is a Draft, and has changed since the last run.',
-      'OrderPlaced 2.0.0 has been published since the last run.',
+      'BackOrderFillRecorded 1.1.0 is a Draft, and has changed since the last run.',
+      'ReservationRecorded 1.1.0 has been published since the last run.',
       'Ordering uses 5 Draft contracts. Publish them when your team is ready.',
     ])
   })

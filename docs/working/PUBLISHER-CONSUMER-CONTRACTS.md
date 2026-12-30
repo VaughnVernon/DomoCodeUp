@@ -246,7 +246,7 @@ Topic names, credentials, and addresses are the customer's configuration. CodeUp
 
 **A needed item holds up only the Threads that use it.** The others can still be generated (D46).
 
-**It can't be all or nothing at the start.** Today, Ordering's 15 Threads are ready while none of its five consumed Events has a contract from its publisher. Making that needed on the day this ships would stop
+**It can't be all or nothing at the start.** Today, Ordering's 16 Threads are ready while none of its five consumed Events has a contract from its publisher. Making that needed on the day this ships would stop
 Ordering, and anyone else. So a missing contract is *suggested* at first, with PROVISIONAL in the generated code as now, and becomes needed when the context is generated as a service.
 
 It uses the same Field by Field comparison as piece 24, in the other direction.

@@ -31,7 +31,7 @@ export const recordReservation = new RecordReservation(orderId, 'reservation-1')
 export const recordBackOrderFill = new RecordBackOrderFill(orderId, ['line-2'])
 export const recordPayment = new RecordPayment(orderId, 'payment-1')
 export const recordDispatch = new RecordDispatch(orderId, 'shipment-1')
-export const cancelOrder = new CancelOrder(orderId, buyer, 'Changed my mind')
+export const cancelOrder = new CancelOrder(orderId, undefined, 'Payment declined')
 export const orderPlaced = new OrderPlaced(
   '01a2b807-be88-7a3e-9c41-5d20f8b67e13',
   'HQ799-3714-5580',
@@ -46,4 +46,4 @@ export const reservationRecorded = new ReservationRecorded('01a2b807-be88-7a3e-9
 export const backOrderFillRecorded = new BackOrderFillRecorded('01a2b807-be88-7a3e-9c41-5d20f8b67e13', ['line-2'])
 export const paymentRecorded = new PaymentRecorded('01a2b807-be88-7a3e-9c41-5d20f8b67e13', 'payment-1')
 export const orderDispatched = new OrderDispatched('01a2b807-be88-7a3e-9c41-5d20f8b67e13', 'shipment-1')
-export const orderCanceled = new OrderCanceled('01a2b807-be88-7a3e-9c41-5d20f8b67e13', 'buyer-1', 'Changed my mind')
+export const orderCanceled = new OrderCanceled('01a2b807-be88-7a3e-9c41-5d20f8b67e13', undefined, 'Payment declined')

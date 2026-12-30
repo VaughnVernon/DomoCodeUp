@@ -28,25 +28,50 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         })),
         totalInCents: event.totalInCents,
       }
+    case 'OrderRejected':
+      return {
+        type: 'OrderRejected',
+        version: '0.1.0',
+        id: event.eventId,
+        occurredOn: event.occurredOn,
+        orderId: event.orderId,
+        buyerId: event.buyerId,
+        priceDifferences: event.priceDifferences.map((priceDifference) => ({
+          sku: priceDifference.sku,
+          assumedPriceInCents: priceDifference.assumedPriceInCents,
+          officialPriceInCents: priceDifference.officialPriceInCents,
+        })),
+      }
     case 'ReservationRecorded':
       return {
         type: 'ReservationRecorded',
-        version: '1.0.0',
+        version: '1.1.0',
         id: event.eventId,
         namespace: event.namespace,
         occurredOn: event.occurredOn,
         orderId: event.orderId,
+        reservationId: event.reservationId,
         backOrderedLines: event.backOrderedLines,
       }
     case 'BackOrderFillRecorded':
       return {
         type: 'BackOrderFillRecorded',
-        version: '1.0.0',
+        version: '1.1.0',
         id: event.eventId,
         namespace: event.namespace,
         occurredOn: event.occurredOn,
         orderId: event.orderId,
+        filledLines: event.filledLines,
         backOrderedLines: event.backOrderedLines,
+      }
+    case 'PaymentRecorded':
+      return {
+        type: 'PaymentRecorded',
+        version: '0.1.0',
+        id: event.eventId,
+        occurredOn: event.occurredOn,
+        orderId: event.orderId,
+        paymentId: event.paymentId,
       }
     case 'OrderDispatched':
       return {
@@ -61,15 +86,13 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
     case 'OrderCanceled':
       return {
         type: 'OrderCanceled',
-        version: '2.0.0',
+        version: '2.1.0',
         id: event.eventId,
         namespace: event.namespace,
         occurredOn: event.occurredOn,
         orderId: event.orderId,
+        ...(event.buyerId !== undefined && { buyerId: event.buyerId }),
         reason: event.reason,
       }
-    case 'OrderRejected':
-    case 'PaymentRecorded':
-      return undefined
   }
 }

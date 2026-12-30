@@ -79,6 +79,9 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D60** | **Auto-fill** (Vaughn): a setting of an EventStorming or Event Model that fills in an Aggregate's and a View's Fields from the Commands and Events around them. It only adds, what was deleted stays deleted, and what a person edits is theirs. What it adds is in the Domo model, where it can be seen and corrected, so nothing is left to a convention in the generator. Never called "derive": the Derived Trait means a value with no source in another element. See "Auto-fill". | 2026-12-27 |
 | **D61** | **An identity is a generated UUIDv7, and what people read is another Field** (Vaughn). Order has `orderId`, which can't be guessed and is unique everywhere, and `orderNumber`, which the Domain Service Order Number Provider gives an accepted Order. An Order is never found by its number. **Each Event also has an id of its own,** a UUIDv7 as well, since a journal needs one for each entry and an Aggregate's id would repeat through its stream. ⚠️ A UUIDv7 sorts by time only roughly, across servers, so **order comes from the stream's version and the journal's global position,** never from an id. A natural key, such as a `sku`, can still be an identity (D36). | 2026-12-27 |
 | **D62** | **The Enrichment Trait means that a Field isn't necessarily mapped any further** (Vaughn). So the completeness check doesn't say "Nothing maps from…" about it. It still needs a source, and it isn't Optional: a value has to be there unless it has that Trait too. | 2026-12-27 |
+| **D63** | **Domo Modeler fills in what it can know, and asks only what only the user knows** (Vaughn). Nobody has to remember a detail that isn't critical to delivering the product. **Where a Field's value comes from is one question with set answers,** asked in the editor, and only when nothing leads to the Field. The readiness report has the same question for any that was left. Traits follow from the answer, and from the Fields that it is mapped from. See "Traits and origins". | 2026-12-29 |
+| **D64** | **Example data fills itself in, from one end of a model to the other** (Vaughn). Choosing an element for a scenario fills in its values, changing one changes every value that comes from it, and nobody types JSON. What a rule decides or calculates is never made up, since the generated tests would then expect it. See "Example data". | 2026-12-29 |
+| **D65** | **What a person is comes from where the person is.** The session belongs to the Screen, so a Command mapped from it takes it from the session, and the browser is never asked for it. A Message Listener has no session. | 2026-12-29 |
 
 ### How it runs
 
@@ -263,6 +266,46 @@ What D60 fills in:
 - **It is a first draft, for the user to trim.** Ordering's Events have 12 such Fields, and its Order has six. One of those, `status`, is in no Event,
   so a status is suggested and never added.
 - **Streams are still needed** (D58), for a model that has no Aggregate at all.
+
+### Traits and origins
+
+There are nine Traits and seven origins (D63). Ordering showed what that costs: one Command, issued by a Screen and by a Message Listener, had "Derived (Session)" on its `buyer`, though
+a listener has no session. Nothing in the editor could have told anyone to set it, and the report said "ready" without it.
+
+**One question, "Where does this come from?", with set answers.** It is asked only of a Field that nothing leads to:
+
+| Answer | Kept as | Offered on |
+| --- | --- | --- |
+| Another element | Mapped From | Anything but a Screen that shows nothing |
+| The person enters it | Nothing: a Screen's Field needs no source | A Screen |
+| The signed-in person, or their organization | Session | A Screen |
+| The date and time now | Clock | What decides or emits |
+| A new identity | Generated | What decides or emits |
+| Worked out from other values | Calculated | What decides or emits, and a View |
+| Decided by a rule | Decided | What decides or emits, and a View |
+| Looked up in what is stored | Loaded, with where | A Command |
+| Another service answers it | External, with which | What decides or emits |
+
+**The Traits then follow, and nobody sets them by hand unless they want to:**
+
+- **By rule:** an Event's `id`, `namespace`, and `occurredOn`; ReadOnly on a Command, an Event, and a Value Object (D38); and Derived, from any answer that is an origin.
+- **From its source:** Secure, Status, and Tag go wherever the value goes. Optional does too, and a Field is also Optional when one of the elements that lead to it has no value for it.
+- **Never copied:** ID, since an Order's identity isn't the identity of the Event that carries it; Derived, which is only for where a value is first known; and Enrichment, which is about one receiver.
+
+### Example data
+
+Ordering's Event Model has 40 scenarios with 412 example values, and only 61 are different for their Field. The other 85% are repeats, and 137 are JSON that someone typed (D64).
+
+**Choosing an element fills in its values,** from the first of these that has one:
+
+1. **The same scenario,** by following Mapped From through whatever is between, such as a Screen and a View. Cancel Order's `orderId` is Order Placed's.
+2. **The model's other scenarios,** so that there is one Buyer and one order throughout.
+3. **The type and the name,** for the first of its kind.
+
+**It is a domino effect:** changing a value changes each one that comes from it. A value that a person typed is theirs, and stays.
+
+**What is decided, calculated, or answered by another service is not made up.** It can come from another scenario with the same values. Otherwise it is left for the user, and the scenario says so: "Only you know this
+one: total." A wrong total would become a generated test that expects the wrong total (D29).
 
 ### Writing and reading
 
@@ -705,7 +748,8 @@ edited; the seeding script is out of date):
 | Record Back-Order Fill | Record Back-Order Fill → Back-Order Fill Recorded, from Inventory's Back-Order Filled (D43) | The last line filled. One of two filled. Rejected: a line that isn't in the Order; not yet reserved; already canceled. Ignored: already recorded |
 | Record Payment | Record Payment → Payment Recorded, from Billing's Payment Captured | Captured. Rejected: not yet reserved; a line back-ordered; already canceled. Ignored: already captured |
 | Record Dispatch | Record Dispatch → Order Dispatched, from Shipping's Shipment Dispatched | Dispatched. Rejected: payment not yet captured. Ignored: already dispatched |
-| Cancel Order | Cancel Order → Order Canceled, by the Shopper, or from Billing's Payment Declined | Canceled. Rejected: someone else's order; already dispatched. Ignored: already canceled |
+| Cancel Order by Shopper | Cancel Order → Order Canceled, by the Shopper | Canceled. Rejected: someone else's order; already dispatched; the order was rejected. Ignored: already canceled |
+| Cancel Order for Payment Declined | Cancel Order → Order Canceled, from Billing's Payment Declined, with no buyer (split from the one above, 2026-12-29) | Canceled |
 | View Order Status: Placed, Reserved, Back-Order Filled, Captured, Dispatched, Canceled | The one View, after each of the six Events (D24) | One in each Thread, for its stage. Back-Order Filled has a second, for back-orders filled in turn |
 
 - **Another context's Event arrives through a Message Listener,** which translates it into Ordering's Command. It was a

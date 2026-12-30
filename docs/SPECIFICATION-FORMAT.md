@@ -56,6 +56,9 @@ together. Its origin and its sources are from the model with the Threads. If the
   own. Only the handlers of those Commands are given it.
 - **An identity with the origin Generated, inside a type that a screen sends,** such as Requested Line's `lineId`, is made by this
   context. The CLI never takes it from a request.
+- **What comes from the session** is a Field with the origin Session, or a Command's Field mapped from a Screen's Field that has it (D65). The CLI makes
+  it a separate parameter, and never takes it from a request. When a listener issues the Command too, the Field is what the listener has
+  for it, or is left out.
 - **The Enrichment Trait** says that a Field isn't necessarily mapped any further (D62). It doesn't make it Optional.
 - **`receivedBy`** is each other context with a listener for the Event. Such an Event must have a contract. Any other may have one.
 - **A contract's version** is the newest that isn't Deprecated, a Draft included (D49). Its `status` says which, so that the generated

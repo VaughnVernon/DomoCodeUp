@@ -30,7 +30,7 @@ function errorsIn(directory: string): string[] {
 describe('Ordering', () => {
   it('is generated as the reference has it, except for what is in `handlers`', () => {
     const files = [...generateContext(ordering()), ...generateDocuments(documents())].filter(({ owner }) => owner === 'codeup')
-    expect(files).toHaveLength(39)
+    expect(files).toHaveLength(40)
     for (const { path, content } of files) expect(content, path).toBe(readFileSync(join('reference', path), 'utf8'))
   })
 
@@ -76,6 +76,57 @@ describe('Ordering', () => {
     const files = generateContext(ordering())
     expect(file(files, 'src/ordering/application/requests.ts')).not.toContain('lineId')
     expect(file(files, 'src/ordering/application/Orders.ts')).toContain('lineId: uuidv7(),')
+  })
+
+  describe('with a Command mapped from what its screen has from the session', () => {
+    const service = (spec: ContextSpecification) => file(generateContext(spec), 'src/ordering/application/Orders.ts')
+    /** As a person would map it: the screen has the session, and the Command only takes what the screen has. */
+    const mapped = (more: (spec: any, buyer: any) => void = () => {}) =>
+      changed(ordering(), (spec) => {
+        const buyer = named(named(spec.commands, 'CancelOrder').fields, 'buyer')
+        const screen = named(spec.screens, 'OrderStatusScreen')
+        delete buyer.origin
+        buyer.mappedFrom = [{ element: screen.logicalId, path: [named(screen.fields, 'buyer').id] }]
+        more(spec, buyer)
+      })
+
+    it('generates the same as when the Command says so itself', () => {
+      expect(generateContext(mapped())).toEqual(generateContext(ordering()))
+    })
+
+    it('never asks the browser for it, when the Command takes only part of it', () => {
+      const spec = mapped((spec, buyer) => {
+        buyer.type = { kind: 'primitive', name: 'Id' }
+        buyer.mappedFrom[0].path.push('fld_buyer_id')
+        named(named(spec.events, 'OrderCanceled').fields, 'buyerId').mappedFrom[0].path.pop()
+        for (const { when } of spec.threads.flatMap(({ scenarios }: any) => scenarios)) if (when?.values[buyer.id]) when.values[buyer.id] = when.values[buyer.id].id
+      })
+      expect(service(spec)).toContain('cancelOrder(buyer: Id, orderId: OrderId, reason: string)')
+    })
+
+    it('passes on what a listener says of the person, where it does', () => {
+      const spec = mapped((spec, buyer) => {
+        const listener = named(spec.automations, 'PaymentDeclinedListener')
+        const event = named(spec.consumedEvents, 'PaymentDeclined')
+        event.fields.push({ ...buyer, id: 'declined.buyer', mappedFrom: undefined })
+        listener.fields.push({ ...buyer, id: 'listener.buyer', mappedFrom: [{ element: event.logicalId, path: ['declined.buyer'] }] })
+        buyer.mappedFrom.push({ element: listener.logicalId, path: ['listener.buyer'] })
+      })
+      expect(service(spec)).toContain('For Payment Declined, which says buyer. Never offer this to a person: theirs comes from the session.')
+      expect(file(generateContext(spec), 'src/ordering/application/listeners.ts')).toContain('this.orders.cancelOrderOnPaymentDeclined(event.orderId, event.buyer, event.reason)')
+      const project = withDependencies(emptyProject())
+      generateInto(project, { specifications: [spec] })
+      expect(errorsIn(project)).toEqual([])
+    })
+
+    it('is refused when a person could enter it on another screen', () => {
+      const spec = mapped((spec, buyer) => {
+        const command = named(spec.commands, 'CancelOrder').logicalId
+        spec.screens.push({ logicalId: 'desk', name: 'Desk', fields: [{ ...buyer, id: 'desk.buyer', mappedFrom: undefined }], shows: [], issues: [command], usedBy: ['Clerk'] })
+        buyer.mappedFrom.push({ element: 'desk', path: ['desk.buyer'] })
+      })
+      expect(() => generateContext(spec)).toThrow("CancelOrder.buyer comes partly from the session and partly from what a person enters, which can't be generated yet.")
+    })
   })
 
   it('gives a Domain Service to the Command that asks it, and to no other', () => {

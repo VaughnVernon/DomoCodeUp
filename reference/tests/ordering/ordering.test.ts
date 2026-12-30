@@ -73,7 +73,8 @@ describe('Ordering', () => {
     expect(await orders.viewOrderStatus(buyer, orderId)).toMatchObject({ status: 'Dispatched', shipmentId: 's-1', total: { cents: 4827 } })
     expect(published.map(({ type, version }) => `${type} ${version}`)).toEqual([
       'OrderPlaced 2.0.0',
-      'ReservationRecorded 1.0.0',
+      'ReservationRecorded 1.1.0',
+      'PaymentRecorded 0.1.0',
       'OrderDispatched 2.0.0',
     ])
     expect(undelivered).not.toHaveBeenCalled()
@@ -111,6 +112,7 @@ describe('Ordering', () => {
     await listeners.backOrderFilled.receive({ orderId, filledLines: [lines[1]!] })
     // The last is what tells Billing that it can capture the payment.
     expect(reported()).toEqual([lines, [lines[1]], []])
+    expect(published.flatMap((event) => ('filledLines' in event ? [event.filledLines] : []))).toEqual([[lines[0]], [lines[1]]])
     expect(await orders.viewOrderStatus(buyer, orderId)).toMatchObject({ status: 'Reserved', filledLines: lines, backOrderedLines: [] })
   })
 
@@ -118,6 +120,10 @@ describe('Ordering', () => {
     const orderId = await place()
     await context.listeners.paymentDeclined.receive({ orderId, reason: 'Payment declined' })
     expect(await context.orders.viewOrderStatus(buyer, orderId)).toMatchObject({ status: 'Canceled', canceledBecause: 'Payment declined' })
+    // No one asked, so it names no buyer. An empty one would say something else.
+    const canceled = published.at(-1)
+    expect(canceled).toMatchObject({ type: 'OrderCanceled', version: '2.1.0', orderId: orderId.value, reason: 'Payment declined' })
+    expect(canceled).not.toHaveProperty('buyerId')
   })
 
   it("shows and cancels an order only for the shopper who placed it", async () => {
@@ -158,9 +164,17 @@ describe('Ordering', () => {
       { type: 'OrderRejected', priceDifferences: [{ sku: 'book-iddd', assumedPriceInCents, officialPriceInCents: 3999 }] },
     ])
     expect((await store.read<OrderState>(orderId.value, 'Order')).state).toMatchObject({ status: { code: 'Rejected' } })
-    // It uses no number. Nobody else hears of it, and there is no status to follow.
+    // It uses no number, and there is no status to follow. Other contexts can hear of it.
     expect(next).not.toHaveBeenCalled()
-    expect(published).toEqual([])
+    expect(published).toMatchObject([
+      {
+        type: 'OrderRejected',
+        version: '0.1.0',
+        orderId: orderId.value,
+        buyerId: buyer.id,
+        priceDifferences: [{ sku: 'book-iddd', assumedPriceInCents, officialPriceInCents: 3999 }],
+      },
+    ])
     expect(undelivered).not.toHaveBeenCalled()
     expect(await context.orders.viewOrderStatus(buyer, orderId)).toBeUndefined()
   })

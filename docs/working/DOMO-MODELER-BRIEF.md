@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
-Twenty-four pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+Twenty-seven pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 18, 19, 20, and 22 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15's first half is built (2026-12-29, 11:44), and items 1 to 7 of its second half, from the first real sync, are too (2026-12-29, 14:21). Its item 8, about Optional Fields, was added after that and is next. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**Piece 24 comes right after 15** (Vaughn, 2026-12-29), and uses it. Piece 21 can follow. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+**Then, in this order** (Vaughn, 2026-12-29): **24, 21, 26, 27, and 25.** Piece 24 uses 15. Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -780,3 +780,106 @@ Until it does, an Event that stays inside its context is one with no contract, a
 The live Ordering now has Drafts of the two Events, so it no longer shows the suggestions. To see them there, delete `OrderRejected` and `PaymentRecorded` first.
 
 **Afterward, check the whole path again** with the live Ordering: sync it, read the report, and run `domo-codeup check` and `generate` with a `dcu_` key. All three should agree about what is ready.
+
+## 25. Fixes for a scenario's values, and for a Field that the two models disagree about
+
+**When the report knows what is wrong and what would put it right, it offers to do it** (Vaughn, 2026-12-29). These all came from one new Thread, "Cancel Order for Payment
+Declined", split from "Cancel Order". It took several rounds to get right. Each item below was either "Open it" with no Fix, or wasn't reported at all.
+
+**Reported now, with no Fix.** Each is still needed, and gets one:
+
+| What is wrong | The Fix |
+| --- | --- |
+| A scenario's Given has an Event of another context, such as Billing's `PaymentDeclined` | Take it out. When other scenarios of the same Command have a Given, offer each one's too: "Use the Given of Cancels an order" |
+| A plain value for a type with one Field, such as `01a2b807-…` for `OrderId` | Write it with its Field: `{"value":"01a2b807-…"}`. Only when the result is a valid value |
+| `null`, `(null)`, `(empty)`, or `(none)` as the example or the default of a Field that can't hold it as text | Clear it. When the Field isn't Optional in either model, make it Optional too, and say so |
+
+- **The first needs better words.** The arrow from `PaymentDeclined` to its listener is right, so "Use only this context's own elements" reads as if the arrow were wrong. Suggested: "Payment Declined Cancels Order
+  begins with Payment Declined, which is Billing's. A scenario begins with what has already happened in Ordering, such as Order Placed. The arrow to Payment Declined Listener already shows what
+  sets it off."
+- **Text is left alone.** `(empty)` in a `string` or an `Id` may be meant, so it isn't reported there. `OrderCanceled`'s `buyerId` had it.
+
+**Not reported now, and Ordering was called ready:**
+
+- **A value whose only Field is blank,** such as `{"id":""}` for `Buyer`, as an example or a default. It is a Buyer with an empty id, not "no Buyer". The generated handler compared it with the
+  Order's buyer and refused the cancellation. Make it a suggestion, since it can be meant: "Buyer is written with an empty id, which isn't the same as no Buyer. Clear it if there is none." The Fix clears
+  it, and makes the Field Optional when neither model has that. Only when every Field in the value is blank text.
+- **A Field that the two models disagree about.** `CancelOrder`'s `buyer` came from the session and was Optional in the Domain Model, and was neither in the Event Model. `elements.ts` joins the traits, but takes the
+  origin from the Threads' model alone, so the session was lost without a word. The generated `cancelOrder` then took whatever buyer its caller named. Like `types-differ`, this is
+  needed, with two choices: as the Domain Model has it, or as the Threads' model has it. Report it when:
+  - the Domain Model says where the value comes from (its origin), and the other model says something else or nothing; or
+  - both have a default, and the two are different values. Compare them as values, so `{"id":""}` and `{"id": ""}` are the same.
+- **A Command's Field that is mapped from a Screen's Field with the origin Session agrees with Session in the Domain Model** (D65). Don't report it.
+- **Don't report an origin that only the Threads' model has.** That is usual: Ordering has three, `Order`'s `orderId` and `status`, and `BackOrderFillRecorded`'s `backOrderedLines`. Don't report Optional in only one of
+  them either; it counts as Optional, as now.
+
+**As for every Fix:** it shows what it will change, needs Edit access to each model that it names, changes every copy of the element, and can be undone. **Fix all** includes only those with one answer.
+
+**The wider rule, for later items too:** when a new needed item is added with "Open it", say in its code why there is no Fix.
+
+`docs/user/24-codeup.md` needs it.
+
+**Done when,** with a copy of Ordering:
+
+- The Thread as it was first made is reported once for each cause, and choosing the Fixes, with "Use the Given of Cancels an order", makes all 16 Threads ready.
+- With `{"id":""}` as the scenario's `buyer`, there is one suggestion, and its Fix clears it.
+- With the session removed from `CancelOrder`'s `buyer` in the Event Model only, there is one needed item, and choosing the Domain Model's puts it back.
+- Ordering as it is now, with the scenario's `buyer` blank, has none of these.
+
+## 26. Where a Field comes from: one question, and Traits that follow (D63, D65)
+
+Read "Traits and origins" in the plan: it has the answers, what each is kept as, and which Traits follow. In EventStorming, Event Modeling, and the readiness report.
+
+**The question is in the editor, and the report has what was missed:**
+
+- **In the editor,** a Field that has a name and a type, and that nothing leads to, asks "Where does this come from?" beside it. The answers are a set list, in the plan's words, with only those that fit the element. When
+  one answer is likely, it is first.
+- **In the readiness report,** each one still unanswered is an item, with the same answers as its choices. Use one list for both.
+- **The answers are kept as they are now:** Mapped From, or an origin with Derived. Nothing new is stored for them, and models that exist mean what they meant.
+- **It isn't asked when the answer is known:** by rule, from Mapped From, or from the same element in the other model.
+- **Session is offered on a Screen only.** A Message Listener, a Policy, and a Command that only those issue are never offered it. A Command that has it already keeps it.
+
+**Traits follow (the plan has which):**
+
+- **They follow the source, like an auto-filled Field in piece 21:** a change at the source goes all the way along. One that a person set or cleared is theirs, and stops following.
+- **An element that is in both models is answered once,** and both have it.
+- **Traits set this way look different from those that a person set.** How is for Vaughn to choose. The full list of Traits stays, for whoever wants it, out of the way.
+- **For a model that exists, show what would change first,** as in piece 21. Nothing changes until someone accepts it.
+
+**The report has to agree with the generator.** CodeUp! refuses a Command's Field that comes from the session on one Screen and is entered by a person on another: "CancelOrder.buyer comes partly from the session and
+partly from what a person enters, which can't be generated yet." Make that needed too, for each Thread that uses the Command.
+
+`docs/user/04-editor-basics.md`, and both editors' chapters, need it.
+
+**Done when,** on a copy of Ordering's Event Model with every Trait and origin removed:
+
+- Only the Fields that nothing leads to ask the question, and each likely answer is first.
+- With those answered, Cancel Order's `buyer` is mapped from the Order Status Screen and is Optional, since Payment Declined Listener has no buyer. Nobody set either Trait.
+- `domo-codeup generate` gives the same code as before, except in comments. Any other difference is explained, or is a fault.
+
+## 27. Example data that fills itself in (D64)
+
+Read "Example data" in the plan: it has where a value comes from, in order, and what is never made up. In Event Modeling now, and in EventStorming with piece 17.
+
+- **Choosing an element for Given, When, or Then fills in all of its values.** The user changes only what the scenario is about.
+- **Changing a value changes every one that comes from it,** in this scenario. Then ask once whether to change it in the model's other scenarios, saying how many.
+- **Follow Mapped From in both directions,** and through elements that aren't in the scenario. The first value typed anywhere is enough.
+- **Mark what was filled in,** as piece 21 does. What a person typed is theirs. Store the values with that mark, so that the assembler and the CLI read them as they do now.
+- **What only the user knows says so:** "Only you know this one: total." Never fill in a value that is Decided, Calculated, or External, except from a scenario whose other values are the same.
+- **Nobody types JSON.** A value with Fields of its own shows a box for each, and a List has rows. Stored values stay as they are, and one that can't be read is shown as text to correct.
+- **An Optional Field has "None",** which is not the same as an empty text. A Field that isn't Optional never has it.
+- **What the framework fills in isn't shown:** an Event's own `id`, `namespace`, and `occurredOn`.
+- **"A different one"** beside an identity gives another value of the same kind, such as `buyer-2`, for a scenario like "Refuses someone else's order".
+- **Given is filled in too:** from another scenario of the same Command, or else from the Events that have to come before it, by their Threads. It is only ever this context's Events, so an
+  Event of another context, such as Payment Declined, isn't offered.
+- **A value that no longer fits** its Field, after a change of type, is filled in again if it was filled in, and marked if a person typed it.
+
+`docs/user/` needs it, in the chapter for each editor that has scenarios.
+
+**Done when,** on a copy of Ordering's Event Model:
+
+- With the scenario "Payment Declined Cancels Order" removed, someone can make it again by choosing Cancel Order and Order Canceled, choosing None for the buyer if it isn't already, and typing the reason. Nothing
+  else is typed, and all 16 Threads are ready.
+- With every example value removed, and only those that the user alone knows typed again, each scenario means the same as it did.
+- Changing `buyer-1` in one place changes it wherever it came from there, and "Refuses someone else's order" still has two buyers.
+- Opening and saving a model that exists changes none of its values.
