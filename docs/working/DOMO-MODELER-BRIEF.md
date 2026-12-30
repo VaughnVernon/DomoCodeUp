@@ -1,8 +1,8 @@
 # Brief for the Domo Modeler session
 
 Twenty-seven pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 18, 19, 20, and 22 are built.** Phase 1 has started
-(Vaughn, 2026-12-26). Piece 15's first half is built (2026-12-29, 11:44), and items 1 to 7 of its second half, from the first real sync, are too (2026-12-29, 14:21). Its item 8, about Optional Fields, was added after that and is next. **The CLI can now be tried with a `dcu_` key** (piece 19).
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, and 22 are built.** Phase 1 has started
+(Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. **The CLI can now be tried with a `dcu_` key** (piece 19).
 **Then, in this order** (Vaughn, 2026-12-29): **24, 21, 26, 27, and 25.** Piece 24 uses 15. Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
@@ -488,7 +488,7 @@ typed again.
 
 **Done when** syncing Ordering's Order Placed proposes what its 2.0.0 draft says, and a model with no Fields syncs as before.
 
-### Its second half, from the first real sync (Vaughn, 2026-12-29): items 1 to 7 built 2026-12-29, 14:21
+### Its second half, from the first real sync (Vaughn, 2026-12-29): items 1 to 7 built 2026-12-29, 14:21, and item 8, 15:31
 
 **As built,** where it decides something that the items leave open:
 
@@ -498,7 +498,8 @@ typed again.
 - **An accepted rename** also updates the Drafts that refer to the old name. The dialog names any Published version that can't follow.
 - **The match by use holds only while the Fields are identical.** If `OrderedLine` gains a Field, Sync can offer `OrderLine` the Entity's Fields again, unchecked, showing what it would remove.
 - **The dialog names its source** and what it changes, such as Ordering Domain Model and Ordering Published Language (Vaughn, 2026-12-29).
-- Vaughn synced the live Ordering again and confirmed three small updates. Their content hasn't been checked independently.
+- Vaughn synced the live Ordering again, which made `ReservationRecorded` 1.1.0, `BackOrderFillRecorded` 1.1.0, and `OrderCanceled` 2.1.0, with a default for `buyerId`. Each was read back and is right, and Sync then
+  had nothing to offer.
 
 Vaughn synced Ordering on dev, and accepted all 20 changes. One was wrong. The contract `OrderLine` 2.0.0 has the Fields of the Record `OrderedLine`, which is what
 Order Placed carries. Its `logicalId` is that of the Entity `OrderLine`, so Sync replaced its Fields with the Entity's. `OrderPlaced` 2.0.0 was already Published and
