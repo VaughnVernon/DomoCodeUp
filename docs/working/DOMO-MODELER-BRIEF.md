@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, and 24 are built.** Phase 1 has started
-(Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left is piece 28. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**Then, in this order** (Vaughn, 2026-12-29): **28, 26, 27, and 25.** Piece 28 is small, and finishes 24. Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, and 28 are built.** Phase 1 has started
+(Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
+**Then, in this order** (Vaughn, 2026-12-29): **26, 27, and 25.** Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -916,7 +916,19 @@ Read "Example data" in the plan: it has where a value comes from, in order, and 
 - Changing `buyer-1` in one place changes it wherever it came from there, and "Refuses someone else's order" still has two buyers.
 - Opening and saving a model that exists changes none of its values.
 
-## 28. The report and the generator agree, and stay in agreement
+## 28. The report and the generator agree, and stay in agreement: built 2026-12-30, 06:08, and its suggestions, 06:52 and 07:28
+
+**As built,** where it decides something that the items leave open, or adds to them:
+
+- **The report agrees with all 27 cases** (`contract-cases.test.ts`, with the file copied to the fixtures). `problems.ts` was copied again.
+- **What needs one of itself is said once for each loop,** with the Fields that go around: "The contract Group 1.0.0 needs exactly one Item 1.0.0 (item), which needs exactly one Group 1.0.0 (group), and so on without end, so it could never be written." A type that no Thread uses is only a suggestion.
+- **Such a version can't be published or Deprecated,** in the editor and on the server. It can be Removed, since then it is never written.
+- **A Fix doesn't make one either.** Where a type has an Optional one of itself, the report says that a contract can't say Optional.
+- **A Fix for contracts that use themselves or each other at an exact version** has the new versions name each other. A version that names itself exactly isn't renumbered to 1.0.0 as it is published.
+- **When contracts use each other and one has an error,** each Event that uses either waits for it. Before, the second could be ready.
+- **An Event in the wrong context's Thread** (Vaughn, 2026-12-30). When an Event has a contract in this context's Published Language, and is only in another context's Thread with nothing leading to it, the report suggests moving it, changing the Thread's Subdomain, or removing the schema contract. It doesn't when the other context has the same Published Language.
+- **The Readiness column says Ready + Suggestion, or Ready + Suggestions** (Vaughn, 2026-12-30), for those that weren't dismissed.
+- The code is in `components/shared/model/endless.ts` and `components/codeup/assembler/contracts.ts`.
 
 Found while checking piece 24, on 2026-12-29. **The readiness report can say that a context is ready when CodeUp! can't generate it.** Both follow the same rules, but the rules are written twice, and nothing held the two
 together. This closes the gaps that are known, and makes a test fail when there is another.
