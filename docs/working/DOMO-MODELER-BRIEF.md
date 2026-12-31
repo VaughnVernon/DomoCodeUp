@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, 26, and 28 are built.** Phase 1 has started
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, 26, 27, and 28 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**Then, in this order** (Vaughn, 2026-12-29): **27, and then 25.** Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+**Then piece 25** (Vaughn, 2026-12-29). Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -907,7 +907,23 @@ partly from what a person enters, which can't be generated yet." Make that neede
 - With those answered, Cancel Order's `buyer` is mapped from the Order Status Screen and is Optional, since Payment Declined Listener has no buyer. Nobody set either Trait.
 - `domo-codeup generate` gives the same code as before, except in comments. Any other difference is explained, or is a fault.
 
-## 27. Example data that fills itself in (D64)
+## 27. Example data that fills itself in (D64): built 2026-12-31, 09:58
+
+**As built,** where it decides something that the items leave open, or adds to them:
+
+- **When the model's other scenarios have different values,** the most common one is used.
+- **An identity that no mapping leads to** is matched by its name in the same scenario.
+- **A first example** is made from the Field's name and type: `order-1`, `Example sku`, `1`, or an Enum's first name. Screens have no example values, and a Mockup's text isn't used.
+- **A calculated Optional isn't left as None without a word.** It is one that only the user knows, until someone chooses None.
+- **A filled-in calculated value is cleared** when what it was worked out from changes, unless another scenario has all the same values.
+- **A value that nobody marked,** as in every model that exists, follows a change only where it had the same value as its source.
+- **Whose Event it is** comes from the Subdomain of the Threads where something causes it. Without Subdomains, every Event is offered.
+- **"A different one" is only for that scenario,** so it isn't offered to the others.
+- **A Thread that someone else has open** is left out when a change is made in the other scenarios. One Undo takes the whole Save back.
+- **The mark is `filled`,** beside an item's `values`, which are kept as they were.
+- The code is in `components/shared/model/example-data.ts` and `example-values.ts`, and `components/event-modeling/model/scenario-examples.ts`.
+
+**Checked on the sample Ordering** (`example-data.test.ts`), which has 34 scenarios: with every value removed, 36 of 401 are typed again, and each scenario means the same. The cancellation for a declined payment is made as "Done when" says, and nothing is needed.
 
 Read "Example data" in the plan: it has where a value comes from, in order, and what is never made up. In Event Modeling now, and in EventStorming with piece 17.
 
