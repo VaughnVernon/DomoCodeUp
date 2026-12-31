@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-nine pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, 26, 27, and 28 are built.** Phase 1 has started
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, and 28 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**Then piece 25** (Vaughn, 2026-12-29). Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, 16, and 29 are independent, and can be done at any time. Piece 29 has two parts, and its first is small. Piece 17 is easier after 14.
+No order is set for what is left. Pieces 5, 7, 11, 14, 16, and 29 are independent, and can be done at any time. Piece 29 has two parts, and its first is small. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -813,7 +813,22 @@ The live Ordering now has Drafts of the two Events, so it no longer shows the su
 
 **Afterward, check the whole path again** with the live Ordering: sync it, read the report, and run `domo-codeup check` and `generate` with a `dcu_` key. All three should agree about what is ready.
 
-## 25. Fixes for a scenario's values, and for a Field that the two models disagree about
+## 25. Fixes for a scenario's values, and for a Field that the two models disagree about: built 2026-12-31, 11:23, and empty text in quotation marks, 12:14
+
+**As built,** where it decides something that the items leave open, or adds to them:
+
+- **Defaults have the same Fixes as examples,** in every model that has the same text.
+- **Empty text in quotation marks,** `""`, means nothing too, when the Field can't hold text (Vaughn, 2026-12-31). It is cleared, and never written as `{"id":""}`. A Fix never writes what the report would then report.
+- **A Field with the ID Trait isn't made Optional** when its value is cleared. Any other gets it in the Threads' model, or in the Domain Model when it is only there.
+- **"Use the Given of…" is offered for a View's scenario too,** from the same model, and each different Given once.
+- **A Mapped From counts as saying where a value comes from.** It agrees with the Domain Model when what it leads to, however far back, has the same kind of origin.
+- **The name of another service or context that is in only one model** is no disagreement. Two different names are.
+- **When the Threads' model says nothing** and the Domain Model has an origin, it is needed, as below, though since piece 26 the specification has the Domain Model's.
+- **Choosing the Domain Model's origin removes the Mapped From** in the Threads' model.
+- **A default that can't be read in the Threads' model** isn't offered as a choice.
+- The rule for later items is in `findings.ts`, where they are added.
+
+**Checked on the sample Ordering** (`scenario-fixes.test.ts`): all four items under "Done when" are so.
 
 **When the report knows what is wrong and what would put it right, it offers to do it** (Vaughn, 2026-12-29). These all came from one new Thread, "Cancel Order for Payment
 Declined", split from "Cancel Order". It took several rounds to get right. Each item below was either "Open it" with no Fix, or wasn't reported at all.
