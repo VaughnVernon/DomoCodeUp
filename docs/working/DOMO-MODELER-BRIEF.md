@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Twenty-nine pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, and 28 are built.** Phase 1 has started
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-No order is set for what is left. Pieces 5, 7, 11, 14, 16, and 29 are independent, and can be done at any time. Piece 29 has two parts, and its first is small. Piece 17 is easier after 14.
+No order is set for what is left. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -1028,7 +1028,16 @@ there is a case missing from the file.
   and Undo takes it back. (Changing the Event's Field instead brings other items too, since the Order and the View no longer match it.)
 - A contract that needs one of itself can't be published, and one with a List of itself can.
 
-## 29. Mapped From fills in a new Field, and All from source
+## 29. Mapped From fills in a new Field, and All from source: built 2026-12-31, 13:17
+
+**As built,** where it decides something that the items leave open, or adds to them:
+
+- **Only a Field's first source fills anything in.** With a source already there, adding another changes only the mapping, even when the description is empty.
+- **When the Field chosen is only a part of this one,** the description is left empty too, since it describes the part.
+- **One, List, or Set** is kept where it was already chosen, though the type's name was empty.
+- **In All from source,** a Field that is there with no type is mapped, and gets the type. One that is made from the source's separate Fields counts those as "Already mapped".
+- **With several upstream elements, or none,** no source is chosen until the user chooses one.
+- The code is in `components/shared/model/field-from-source.ts` and `components/shared/modals/all-from-source-dialog.tsx`.
 
 Both are from Vaughn, 2026-12-31.
 
