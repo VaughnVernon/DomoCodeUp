@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
-Twenty-eight pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+Twenty-nine pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, 26, 27, and 28 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**Then piece 25** (Vaughn, 2026-12-29). Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+**Then piece 25** (Vaughn, 2026-12-29). Pieces 21, 26, and 27 fill things in, so that there is less for 25 to put right. Pieces 5, 7, 11, 14, 16, and 29 are independent, and can be done at any time. Piece 29 has two parts, and its first is small. Piece 17 is easier after 14.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -1012,3 +1012,59 @@ there is a case missing from the file.
 - On a copy of the live Ordering, with `totalInCents` as `string` in the contract of Order Placed 2.0.0, which is Published, the report has one needed item, its Fix adds Order Placed 3.0.0 as a Draft with `long`, all 16 Threads are ready,
   and Undo takes it back. (Changing the Event's Field instead brings other items too, since the Order and the View no longer match it.)
 - A contract that needs one of itself can't be published, and one with a List of itself can.
+
+## 29. Mapped From fills in a new Field, and All from source
+
+Both are from Vaughn, 2026-12-31.
+
+### One Field
+
+**Mapped From is a shortcut to declaring the whole Field.** When someone chooses it before the name and type, the Field gets the name and type of the one that it is mapped from. Today it gets only the mapping, and the
+name and type are left empty. It is in the shared Fields table (`components/shared/modals/element-fields-table.tsx`, `pickSource`), so every model that has the table gets it.
+
+- **Only what is empty is filled in.** With a name and no type, it gets the type, and the other way around. What is there already never changes, and neither does anything when a source is added, replaced, or removed later.
+- **The type is all that the type box shows:** its name, its link to an element, and One, List, or Set. A type that this model has stays linked. One that is only in the Domain Model is its name, as text.
+- **The description comes too,** if there is none, as it does with Auto-fill and **Map ↓**.
+- **The default doesn't, and Traits are left to piece 26:** they follow the source where that is turned on, and otherwise none is set. Don't copy them as if the person had set them.
+- **A Field inside another** gives its own name, so `Order.total.currency` gives `currency`. **When that is only `id`,** the name of what holds it comes first, so `Order.buyer.id` gives `buyerId`. An `id` that isn't inside another stays `id`.
+- **When the name is taken,** fill it in anyway. The table already says "Another field has this name", and the user changes it.
+- **When the Field chosen is only a part of this one,** such as `buyerId` for a Field that has the type Buyer and no name, leave the name empty. The same goes for **Separate fields…**.
+- **Fill it in before working out the mapping,** since `mappingTo` and `mappingAsPart` compare the two types. With the same type on both sides, the whole Field is mapped, and "Field by field" doesn't open.
+- **It is the user's Field,** with no sparkle. It doesn't follow a later change to the source's name or type.
+
+### All from source…
+
+**A button, `All from source…`, takes every Field of another element, each with its mapping.** It is below the Fields table, and isn't there when the model is read-only. It is disabled when no other element has Fields.
+
+- **It opens a dialog that confirms.** The source is chosen at the top, from the same list as Mapped From, with **Upstream** first. When only one element is upstream, it is chosen already.
+- **Each Field has a checkbox, and all are checked.** Beside it are its name and type, and what will happen. The user unchecks what isn't wanted. Choosing another source starts again, with all checked.
+- **Apply** adds the checked ones at the end of the table, in the source's order, each filled in and mapped as for one Field, above. It is disabled when none is checked.
+- **Cancel, Escape, and a click outside close it, and change nothing.** They close only this dialog. The Properties dialog stays open, with whatever was being edited. Test that, since one dialog is open over another.
+- **Apply changes the table, and Save saves it,** as with any other edit there. The Properties dialog's own Cancel takes it all back.
+
+**When this element has a Field of that name already,** ignoring case, it never adds a second one, and never changes the name or type of the one that is there:
+
+| The Field that is there | In the dialog |
+| --- | --- |
+| Has the same type, and isn't mapped from this source | Checked: "Maps the one that you have". The source is added after any others |
+| Is mapped from this source, whatever its name | No checkbox: "Already mapped" |
+| Has another type | No checkbox: "You have one with another type: int". It is mapped in the table, where it can be done field by field |
+
+**An Event's own `id`, `namespace`, and `occurredOn` aren't listed,** as with Auto-fill, since they are about the Event. One can still be chosen in Mapped From.
+
+`docs/user/04-editor-basics.md` needs both, under Mapped From.
+
+**Done when, for one Field:**
+
+- On the empty row, choosing Place Order's `orderId` in Mapped From, and nothing else, makes a complete Field: `orderId`, with the same type, mapped from Place Order. It is the same after saving and opening it again.
+- A `List` of an element of the same model comes as a List, still linked to that element.
+- `Order.buyer.id` gives `buyerId`.
+- A Field that has a name and a type keeps both, whatever is chosen, and the tests that the table has now still pass.
+
+**Done when, for All from source…:**
+
+- On an Event with no Fields, choosing the Command that leads to it and then Apply gives it every one of the Command's Fields, with its type and mapping, and nothing else is typed.
+- One that was unchecked isn't added.
+- Doing it again with the same source lists each one that was added as "Already mapped", and Apply is disabled if there are no others.
+- With a second Command that has the same Fields, each Field has two sources, and none is there twice.
+- Cancel, Escape, and a click outside each leave the table as it was, and the Properties dialog open.
