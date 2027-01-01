@@ -447,8 +447,8 @@ is a menu, as Model and Control are:
 What it does:
 
 - Copies; the big picture is not changed. Copies keep their `logicalId`, so a rename reaches both.
-- One lane for each Command in a Subdomain, named by the Command, holding what follows from it. A Subdomain with no
-  Command gets one lane. Same-named Subdomains along the timeline are combined.
+- One lane for each seed: a group of elements joined by arrows inside one Subdomain box, or one element alone (Vaughn, 2026-12-31). Piece 14 of the
+  brief has the rules, and the 23 seeds for Harborline's 23 Threads. Same-named Subdomains along the timeline are combined.
 - An arrow that crossed Subdomains becomes a pair of reference points. Until those exist, it is listed and not drawn.
 - Running it again adds what is new and never changes or removes a lane someone has worked on.
 

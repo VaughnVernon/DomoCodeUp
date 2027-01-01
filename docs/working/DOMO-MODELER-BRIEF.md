@@ -512,19 +512,59 @@ detail. "From big picture to design level" in the plan has the reasons.
 - **Started by a person,** from the menu, and undone in one step. It first shows the lanes that it would make.
 - **It copies.** The big picture isn't changed. A copy keeps its `logicalId`, so a rename reaches both, and the Context Map sees one
   element.
-- **One lane for each Command in a Subdomain,** named by the Command, with what leads to it and what follows from it inside that
-  Subdomain, in the arrows' order. A Subdomain with no Command gets one lane, with its name. An element that no arrow reaches goes in the
-  Subdomain's first lane, so that nothing is lost without a word.
-- **Subdomain boxes with the same name are one Subdomain,** so their lanes are together, under one heading.
-- **An arrow between Subdomains isn't drawn.** It is listed when the lanes are made, since reference points don't exist yet.
-- **Running it again adds only what is new.** A lane is known by its Subdomain and its Command's `logicalId`. One that exists is never
-  changed, moved, or removed.
+- **One lane for each seed** (changed 2026-12-31). A seed is a group of elements joined by arrows inside one Subdomain box, whichever way the
+  arrows point. An element that no arrow joins to another is a seed of its own. This replaces one lane for each Command, which made one lane of Place Order
+  and Place Order: Rejected, since both have the same Command, and put the seeds with no Command together.
+- **What makes a lane:** a seed with a Command, Domain Event, Policy, Saga, View, Query, Aggregate, or Domain Service. Anything else that is alone, such as a
+  User Role, makes none, and is listed.
+- **Hotspots, Opportunities, Problems, and Notes stay in the big picture.** They aren't copied, and an arrow to one doesn't join two seeds.
+- **The elements in a lane** are in the arrows' order, with the arrows between them. A Policy is copied as it is. What fulfills it is added by a person.
+- **A lane's name** is its Command's, or else its Domain Event's, or else its first element's. When two would be the same, each adds what
+  differs: its Event, or else what starts it. When nothing does, as with the six for Order Status, they are numbered. Each name can be changed before the lanes are made.
+- **Subdomain boxes with the same name are one Subdomain,** so their lanes are together, under one heading. In it they are in the
+  big picture's order: left to right, then top to bottom.
+- **An arrow between boxes joins nothing and isn't drawn,** even when both boxes have the same name. It is listed when the lanes are made, since
+  reference points don't exist yet.
+- **Running it again adds only what is new.** A lane remembers the big-picture elements that it was made from, by node id. A `logicalId` can't tell, since
+  both Place Order seeds have the same ones. A seed with any element that a lane remembers has its lane already. One that exists is never
+  changed, moved, or removed. What was added to its seed since is listed.
 
 - **When EventStorming has scenarios** (here or in piece 17), give them to Auto-fill: `useAutoFill` takes `scenariosOf`, which Event Modeling passes and EventStorming doesn't yet. Until then an Aggregate's Field there is never
   "May be needed".
 
-**Done when** Harborline's *Order Fulfillment Flow EventStorming* gives four lanes: Place Order in Ordering, Reserve Stock in
-Inventory, Capture Payment in Billing, and Shipping, which has no Command. Every element of its Subdomain boxes is in one, a second run changes nothing, and a synced Context Map is the same before and after.
+**Why one for each seed** (Vaughn, 2026-12-31): Harborline is to show that EventStorming's lanes can express everything that the Event Model's Threads do. So its big picture
+says enough to start each Thread, and no more. It is being reworked, so test with a fixture made from this table, and try the live model once Vaughn says that it is ready.
+A name in quotation marks is a Policy.
+
+| Subdomain | Seed | The Thread in the Event Model |
+| --- | --- | --- |
+| **Ordering** | Shopper → `PlaceOrder` → `OrderPlaced` | Place Order |
+| | Shopper → `PlaceOrder` → `OrderRejected` | Place Order: Rejected |
+| | "Sell only at the Catalog's current price" | Confirm Order Pricing |
+| | "Every order gets a number that people can read out" | Order Number |
+| | "When stock is reserved, update the order" → `ReservationRecorded` | Record Reservation |
+| | "When a back-order is filled, update the order" → `BackOrderFillRecorded` | Record Back-Order Fill |
+| | "When payment is captured, update the order" → `PaymentRecorded` | Record Payment |
+| | "When the shipment leaves, update the order" → `OrderDispatched` | Record Dispatch |
+| | Shopper → `CancelOrder` → `OrderCanceled` | Cancel Order by Shopper |
+| | "When payment is declined, cancel the order" → `CancelOrder` → `OrderCanceled` | Cancel Order for Payment Declined |
+| | `OrderStatusView` → Shopper, six times | View Order Status: Placed, Reserved, Back-Order Filled, Captured, Dispatched, and Canceled |
+| **Catalog** | `ProductPricing`, a View | Query: GetProductsPricing |
+| **Inventory** | "When an order is placed, reserve stock" → `ReserveStock` → `StockReserved` | Reserve Stock |
+| | `BackOrderFilled` | Fill Back-Order |
+| **Billing** | "When every line is held, take payment" → `CapturePayment` → `PaymentCaptured` | Capture Payment |
+| | "When the last back-order is filled, take payment" → `CapturePayment` → `PaymentCaptured` | Capture Payment: Back-Orders Filled |
+| | `PaymentDeclined` | Decline Payment |
+| **Shipping** | `ShipmentDispatched` | Dispatch Shipment |
+
+**Done when,** with that big picture:
+
+- It gives 23 lanes, one for each Thread in the table: 16 in Ordering, 1 in Catalog, 2 in Inventory, 3 in Billing, and 1 in Shipping. No two have the same name in one Subdomain, and
+  each holds its seed's elements and arrows, and nothing else. The names needn't be the Event Model's.
+- A Hotspot joined to `StockReserved`, and an arrow from `StockReserved` to "When stock is reserved, update the order", change none of this. The arrow is listed.
+- A second run changes nothing. With one new seed, it adds one lane, and the others stay as they are, a renamed one included.
+- One undo takes them all away.
+- A synced Context Map is the same before and after.
 
 ## 15. Published Language sync reads the Fields table
 
