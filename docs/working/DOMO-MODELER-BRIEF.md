@@ -3,7 +3,7 @@
 Thirty pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**The order of what is left is 7, 14, 17, 5, 23, and 16** (Vaughn, 2026-12-31). Piece 30 was added after that, and has no place in it yet.
+**The order of what is left is 7, 14, 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31).
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -185,7 +185,28 @@ they type `Stage` in full. It looks right, but it is only text: it has no `eleme
 **Done when** typing `Sta` offers `Stage` below the divider, and both choosing it and typing it in full leave a linked
 type that follows a rename.
 
-## 7. Change Type in the other editors
+## 7. Change Type in the other editors: built 2026-12-31, 19:57, except in a Flow
+
+**As built** in the Domain Model, Event Modeling, and EventStorming, where it decides something that the items leave open, or adds to them:
+
+- **It asks before anything is lost,** and lists it: Fields, when something becomes an Enum; an Enum's Values; Behaviors that the new type can't have; a Kind, such as Rule; and a mockup's drawing. When nothing would be lost, it doesn't ask.
+- **A type is shown, and can't be chosen, when another element of that type has the same name** in the same place, since the two would become one element.
+- **In the Domain Model,** a Bounded Context, a Module, and a Note don't change type, and an Aggregate that holds others can't until they are moved out.
+- **In an Event Model,** the lane of every copy has to accept the type. So a Domain Event never changes type, and neither do a Thread's Specifications, or an element that a scenario uses.
+- **EventStorming** now changes every copy, where it changed only the one that was clicked.
+- **The Context Map keeps the type that it has.** An Entity that becomes an Enum in the Domain Model isn't offered back to it as missing.
+
+**A Flow gets it too** (Vaughn, 2026-12-31), and isn't confirmed yet. **The others don't get it,** each for a reason:
+
+- **Context Map:** each kind of context has its own properties and sync links.
+- **C4:** the type is the level, which decides what it can contain.
+- **Domain Story and Cloud:** an element's icon is what it is, so this would be choosing another icon.
+- **Hexagonal:** the type decides the zone that it is in.
+- **Mind Map and UI Mockup:** topics have no comparable types, and widgets have little in common to keep.
+
+The code is in `components/shared/model/change-type.ts`, and in a `change-type.ts` for each editor.
+
+What was asked for:
 
 Only EventStorming has Change Type in an element's context menu
 (`components/event-storming-model/context-menu/submenus/change-type-submenu.tsx`). Elsewhere, people have to delete the
@@ -1167,7 +1188,7 @@ Do Event Modeling first, then EventStorming.
   already at hand; otherwise it stays as it is, and can be dismissed.
 - **A missing example from the clock is asked for.** In "A happening happens", Given and When have `time`, Then has none, and nothing says so: `asked` in `example-data.ts` leaves out a clock's Field that has no value. Ask for it. When the scenario has the value already, as here,
   fill it in when the scenario is opened, and mark it. It is saved only with Save. An Event's own `occurredOn` stays hidden.
-- **What can't be generated yet is said.** CodeUp! can't generate a Processor, a Process Manager, a Saga, or a Timer yet, and the report doesn't mention it, so it would say "ready" and then `domo-codeup generate` would refuse. Make it needed, once for each element: "CodeUp! can't generate a Processor yet,
+- **What can't be generated yet is said (built 2026-12-31, 19:53, for all but a Timer).** CodeUp! can't generate a Processor, a Process Manager, a Saga, or a Timer yet, and the report doesn't mention it, so it would say "ready" and then `domo-codeup generate` would refuse. Make it needed, once for each element: "CodeUp! can't generate a Processor yet,
   so the Threads with HappeningsHandler have to wait. Nothing is wrong with the model." When a Processor receives only Events, add: "To follow an Event of this context, use a Policy. To receive another context's, use a Message Listener." Keep the kinds in one
   list, so that each can be taken out when `DomoCodeUp` can generate it. For a Timer, that is Phase 3b in the plan.
 
