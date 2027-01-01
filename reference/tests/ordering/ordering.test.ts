@@ -126,6 +126,14 @@ describe('Ordering', () => {
     expect(canceled).not.toHaveProperty('buyerId')
   })
 
+  it('cancels for a declined payment that says nothing of why, though a shopper has to say', async () => {
+    const orderId = await place()
+    const refused = await context.orders.cancelOrder(buyer, orderId, ' ')
+    expect(refused.isFailure() && refused.error.reason).toBe('A cancellation needs a reason.')
+    await context.listeners.paymentDeclined.receive({ orderId, reason: '' })
+    expect(await context.orders.viewOrderStatus(buyer, orderId)).toMatchObject({ status: 'Canceled' })
+  })
+
   it("shows and cancels an order only for the shopper who placed it", async () => {
     const orderId = await place()
     const other = { id: 'buyer-2' }

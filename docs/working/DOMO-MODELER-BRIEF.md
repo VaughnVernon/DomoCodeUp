@@ -1,6 +1,6 @@
 # Brief for the Domo Modeler session
 
-Thirty pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+Thirty-one pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
 **The order of what is left is 7, 14, 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31).
@@ -17,7 +17,7 @@ A **piece** is work in Domo Modeler, described below. A **phase** is a stage of 
 | Phase | Where it stands | Pieces left |
 | --- | --- | --- |
 | **0. The reference, by hand** | Complete | None |
-| **1. Assemble and report** | Every piece that it requires is built. Its whole "Done when" list hasn't been run yet, to close it | None required. 14, 16, and 17 run beside it, and block nothing |
+| **1. Assemble and report** | Every piece that it requires is built. Its whole "Done when" list hasn't been run yet, to close it | None required. 14, 16, and 17 run beside it, and block nothing. 32 corrects the report |
 | **2. The CLI and generation** | Built. Left: a run with a real `dcu_` key, a check of a context with no Domain Model, and packaging | None |
 | **3. Claude writes the behavior** | The skill works: four trial runs, and the last two passed every test. Left: the partial shipments change, whose draft waits for Vaughn's review | None. 23 puts the trial results in the user docs |
 | **Contracts between contexts** | On hold, waiting for Vaughn's 14 decisions | Not written yet. 5, the docs on flat and rich contracts, is independent |
@@ -564,7 +564,7 @@ lane with only itself, where its functions can be designed. A plain Policy there
 - **When EventStorming has scenarios** (here or in piece 17), give them to Auto-fill: `useAutoFill` takes `scenariosOf`, which Event Modeling passes and EventStorming doesn't yet. Until then an Aggregate's Field there is never
   "May be needed".
 
-### Harborline's 23
+### Harborline's 24
 
 Harborline is to show that EventStorming's lanes can express everything that the Event Model's Threads do (Vaughn, 2026-12-31). So its big picture
 says enough to start each Thread, and no more. It is being reworked, so test with a fixture made from this table, and try the live model once Vaughn says that it is ready.
@@ -585,6 +585,7 @@ A name in quotation marks is a Policy.
 | | `OrderStatusView` → Shopper, six times | View Order Status: Placed, Reserved, Back-Order Filled, Captured, Dispatched, and Canceled |
 | **Catalog** | `ProductPricing`, a View | Query: GetProductsPricing |
 | **Inventory** | "When an order is placed, reserve stock" → `ReserveStock` → `StockReserved` | Reserve Stock |
+| | "When an order is placed, reserve stock" → `ReserveStock` → `ProductBackOrdered` | Reserve Stock: Back-Ordered |
 | | `BackOrderFilled` | Fill Back-Order |
 | **Billing** | "When every line is held, take payment" → `CapturePayment` → `PaymentCaptured` | Capture Payment |
 | | "When the last back-order is filled, take payment" → `CapturePayment` → `PaymentCaptured` | Capture Payment: Back-Orders Filled |
@@ -593,17 +594,18 @@ A name in quotation marks is a Policy.
 
 **In the fixture:**
 
-- Place Order is one row in one Ordering box, with arrows only from "Sell only…" to `OrderRejected`, which is lower, and from `ProductPricing`, in a Catalog box above.
+- Place Order is one row in one Ordering box, with arrows only from "Sell only…": to `OrderRejected`, which is lower, and to `ProductPricing`, in a Catalog box above.
+- `ReserveStock` is there once, with an arrow to `StockReserved`, "reserved", and one to `ProductBackOrdered`, which is lower, "not enough stock". One order can have both, and each still has its own lane.
 - `CancelOrder` and its `OrderCanceled` are there once. The Policy is to the left in its row, and the Shopper is lower, with an arrow.
 - `CapturePayment` and `PaymentCaptured` are there twice, in two rows, and `PaymentDeclined` once, between them, with an arrow from each `CapturePayment`.
 
 **Done when,** with that big picture:
 
-- It gives 23 lanes, one for each Thread in the table: 16 in Ordering, 1 in Catalog, 2 in Inventory, 3 in Billing, and 1 in Shipping. No two have the same name in one Subdomain, and
+- It gives 24 lanes, one for each Thread in the table: 16 in Ordering, 1 in Catalog, 3 in Inventory, 3 in Billing, and 1 in Shipping. No two have the same name in one Subdomain, and
   each holds what its row says, joined by arrows from first to last, and nothing else. The names needn't be the Event Model's.
 - The way from "When the last back-order is filled, take payment" to `PaymentDeclined` is listed and makes no lane.
 - With an arrow also drawn between every two elements that position joins, the lanes are the same. So are they with the gaps doubled.
-- With the two Rules made plain Policies, there are 21.
+- With the two Rules made plain Policies, there are 22.
 - A Hotspot joined to `StockReserved`, and an arrow from `StockReserved` to "When stock is reserved, update the order", change none of this. The arrow is listed.
 - A second run changes nothing. With one new seed, it adds one lane, and the others stay as they are, a renamed one included.
 - One undo takes them all away.
@@ -1285,3 +1287,55 @@ Do Event Modeling first, then EventStorming.
 - The report says that Happenings Handler is a Processor, which can't be generated yet.
 - Two Ends in one model stay two elements, after a copy and paste and after a reload.
 - Ordering's other 16 Threads are still ready, and a synced Context Map has neither a Timer nor an End.
+
+## 32. Two things that the readiness report doesn't say, and empty text in a scenario
+
+Found on 2026-12-31, when `OrderRejected` was joined to `OrderStatusView` in the live Ordering. The first two are gaps of the kind that piece 28 closes. (The number 31 is kept for a Message Listener in
+EventStorming, which Vaughn is thinking about.)
+
+### A View that an Event can't find
+
+**An Event was joined to a View, and nothing said which View it is about.** Auto-fill added `priceDifferences` to the View. It didn't add `OrderRejected` to what `orderId`, the View's identity, is Mapped From. The report had
+nothing to say, and the generator stopped with "OrderStatusView.orderId says nothing about where it comes from in OrderRejected, so the View can't be found."
+
+- **It is needed,** for the Threads that have the View: "OrderStatusView can't tell which Order an OrderRejected is about. Map its orderId from OrderRejected too."
+- **The Fix adds the mapping** when one Field of the Event fits: the same name, and the same type or the one that the identity's type holds, as the `Id` in `OrderId`. With none or several, it opens the View.
+- **Auto-fill adds it too,** when the arrow is drawn, by the same rule. It is an addition to a Field that is there already, so the one undo takes back both.
+- **An Event whose Field is Optional can't find the View either.** The generator stops for that too: see `keyIn` in its `infrastructure.ts`.
+
+**Suggested, when an Event can be the first of its kind:** the View had other Fields that `OrderRejected` doesn't supply, and they were required, so a rejected order would never have been shown. When no other Event in the View comes before it,
+say so: "A rejected order won't appear in OrderStatusView, since OrderRejected doesn't supply its buyer, orderNumber, total, and placedOn. Map them from it, or make them Optional." Whether one comes before isn't always known from the
+model. Say it only where the Event comes from a Command that starts a new Aggregate, as `PlaceOrder` does.
+
+### An Optional Field that its contract requires
+
+`OrderStatusScreen.reason` is Optional, so `CancelOrder.reason` and `OrderCanceled.reason` followed it. The contract, Order Canceled 2.1.0, says `reason: string` with no default. **The generated code can then publish an Event without a Field that
+its contract promises.**
+
+- **It is a suggestion, not needed.** The code is generated either way, and the shared case "An Optional Field" stays as it is: `"ready"`.
+- **Say both ways out:** "OrderCanceled.reason is Optional, and Order Canceled 2.1.0 requires it. Make it required in the model, or give it a default in the contract."
+- **Don't say it when the contract's field has a default,** as `buyerId: string = ""` does. That is how a contract says Optional.
+- **When the Trait followed another Field's** (D63), name where it starts, `OrderStatusScreen.reason`, and open that one. To change only the Event would leave the others as they are.
+
+### Empty text in a scenario
+
+**A scenario has no way to say that a text is empty.** "Refuses to cancel without a reason", in Cancel Order by Shopper, needs one. A value left blank isn't in the specification, so the generated test makes one up, `'reason-1'`, and then
+expects it to be refused. Written as `""`, it becomes the two quotation marks.
+
+- **`""` in a Field that holds text means an empty text.** The assembler gives it as `""` in the specification, and the generator already writes that as `''`. In `values.ts`, `readValue` returns a text just as it was typed.
+- **Only when that is all there is.** Any other quotation marks are part of the text. In a Field that can't hold text, `""` still means nothing, as in piece 25.
+- **The Specifications dialog offers it,** as "Empty text", beside None. Left blank, a Field that isn't Optional is still one that no one has given.
+- **Suggested in the report:** when a scenario is rejected, and its Command has a required Field with no value, say so, since the test will make one up: "In "Refuses to cancel without a reason", CancelOrder's reason has no value. Give it one, or choose Empty text."
+
+The live scenario has `""` already. `samples/ordering.specification.json` has what the assembler should give for it.
+
+`docs/user/24-codeup.md` needs the first two, where it explains what the report says, and `docs/user/22-event-modeling.md` needs Empty text, beside None.
+
+**Done when:**
+
+- On a copy of the live Ordering without `OrderRejected` in what `orderId` is Mapped From, the report has one needed item, its Fix adds the mapping, the generator then runs, and Undo takes it back.
+- Drawing the arrow from `OrderRejected` to a View that lacks the mapping adds it, with Auto-fill on.
+- With `buyer` not mapped from `OrderRejected`, the suggestion names it, and with that mapped and the other three Optional, it is gone.
+- With `OrderStatusScreen.reason` Optional, there is one suggestion, which names the Screen. With it required, there is none. `buyerId` brings none in either case.
+- The live "Refuses to cancel without a reason" has `""` for `reason` in the specification, and its generated test passes `''`.
+- The report still agrees with every shared case.

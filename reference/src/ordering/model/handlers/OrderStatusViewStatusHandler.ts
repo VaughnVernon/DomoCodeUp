@@ -1,10 +1,9 @@
 // Yours. CodeUp! created this file once, and never changes it.
 
-import type { OrderEvent } from '../events'
 import type { Stage } from '../values'
-import type { OrderStatusView } from '../views'
+import type { OrderStatusView, OrderStatusViewEvent } from '../views'
 
-const STAGES: Record<OrderEvent['type'], Stage> = {
+const STAGES: Record<OrderStatusViewEvent['type'], Stage> = {
   OrderPlaced: 'Placed',
   OrderRejected: 'Rejected',
   ReservationRecorded: 'Reserved',
@@ -17,7 +16,7 @@ const STAGES: Record<OrderEvent['type'], Stage> = {
 
 /** The View's `status`, which no Event carries: the stage the latest Event sets. */
 export class OrderStatusViewStatusHandler {
-  static handle(event: OrderEvent, _before: OrderStatusView | undefined): Stage {
+  static handle(event: OrderStatusViewEvent, _before: OrderStatusView | undefined): Stage {
     return STAGES[event.type]
   }
 }

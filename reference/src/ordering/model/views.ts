@@ -29,11 +29,13 @@ export interface OrderStatusViews {
   viewOf(orderId: OrderId): Promise<OrderStatusView | undefined>
 }
 
+export type OrderStatusViewEvent = OrderEvent
+
 /**
  * The View after an Event, with what that Event supplies. Order Placed and Order Rejected each supply every Field the
  * View must have, so each can start the View; undefined when another Event comes without it.
  */
-export function orderStatusViewAfter(view: OrderStatusView | undefined, event: OrderEvent): OrderStatusView | undefined {
+export function orderStatusViewAfter(view: OrderStatusView | undefined, event: OrderStatusViewEvent): OrderStatusView | undefined {
   const status = OrderStatusViewStatusHandler.handle(event, view)
   const filledLines = OrderStatusViewFilledLinesHandler.handle(event, view)
   if (event.type === 'OrderPlaced') {
@@ -71,6 +73,6 @@ export function orderStatusViewAfter(view: OrderStatusView | undefined, event: O
     case 'OrderDispatched':
       return { ...view, status, filledLines, shipmentId: event.shipmentId }
     case 'OrderCanceled':
-      return { ...view, status, filledLines, ...(event.reason !== undefined && { canceledBecause: event.reason }) }
+      return { ...view, status, filledLines, canceledBecause: event.reason }
   }
 }

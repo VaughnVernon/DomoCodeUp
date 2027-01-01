@@ -14,6 +14,8 @@ export class CancelOrderHandler {
     if (order.status.hasReached('Rejected')) return refused('The order was rejected.')
     if (order.status.hasReached('Canceled')) return ignored()
     if (order.status.hasReached('Dispatched')) return refused('The order is already dispatched.')
+    // Only a shopper owes one: a payment that Billing declined cancels the order, whatever it says.
+    if (buyer && !reason.trim()) return refused('A cancellation needs a reason.')
 
     order.status = order.status.reach('Canceled')
     return accepted(order, new OrderCanceled(order.orderId.value, buyer?.id, reason))

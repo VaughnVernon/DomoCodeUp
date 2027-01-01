@@ -31,7 +31,7 @@
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "type": "event-modeling",
       "name": "Ordering Event Model",
-      "contentHash": "sha256:2a2cb98bf637b5408fcd32fbc222ad9b928ecd24fb3aee69e2c817be5512f32f"
+      "contentHash": "sha256:2a1d7ff7b803b3bcd7e392984eef6098ef9b8c0ac2e4af90de79125a5f4c3a55"
     },
     {
       "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
@@ -942,7 +942,6 @@
           },
           "holds": "one",
           "traits": [
-            "optional",
             "readOnly"
           ],
           "mappedFrom": [
@@ -1488,7 +1487,6 @@
           },
           "holds": "one",
           "traits": [
-            "optional",
             "readOnly"
           ],
           "mappedFrom": [
@@ -2025,7 +2023,9 @@
         }
       ],
       "aggregate": "logical-01KYTEDD1PBKN424PPZ595GF3G",
-      "receivedBy": [],
+      "receivedBy": [
+        "logical-01MAN0R3TQEW25XV4WXYZQWWXX"
+      ],
       "contract": {
         "name": "PaymentRecorded",
         "version": "1.0.0"
@@ -2986,9 +2986,7 @@
             "name": "string"
           },
           "holds": "one",
-          "traits": [
-            "optional"
-          ]
+          "traits": []
         },
         {
           "id": "fld_mycl9l93y7nfuf",
@@ -2999,12 +2997,14 @@
             "logicalId": "logical-01MAWNCY67SHH367SJYJVVC9QG"
           },
           "holds": "list",
-          "traits": [],
+          "traits": [
+            "optional"
+          ],
           "mappedFrom": [
             {
-              "element": "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
+              "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
               "path": [
-                "fld_orderRejected_priceDifferences"
+                "fld_auto_1l95gemstg8jy"
               ]
             }
           ]
@@ -5858,6 +5858,54 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "id": "scenario_mymycm1xdkmfovd",
+          "name": "Refuses to cancel without a reason",
+          "kind": "command",
+          "given": [
+            {
+              "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
+              "values": {
+                "fld_orderPlaced_orderNumber": "01a2b807-be88-7a3e-9c41-5d20f8b67e13",
+                "fld_orderPlaced_readableNumber": "HQ799-3714-5580",
+                "fld_my3eznadcqlzc2": "buyer-1",
+                "fld_orderPlaced_orderLines": [
+                  {
+                    "lineId": "line-1",
+                    "sku": "book-iddd",
+                    "description": "Implementing Domain-Driven Design",
+                    "priceInCents": 3999,
+                    "quantity": 1
+                  },
+                  {
+                    "lineId": "line-2",
+                    "sku": "tote-bag",
+                    "description": "Harborline tote bag",
+                    "priceInCents": 414,
+                    "quantity": 2
+                  }
+                ],
+                "fld_orderPlaced_total": 4827
+              }
+            }
+          ],
+          "when": {
+            "element": "logical-01MAQS48J0GPRP408F3DYABE2Z",
+            "values": {
+              "fld_cancelOrder_orderNumber": {
+                "value": "01a2b807-be88-7a3e-9c41-5d20f8b67e13"
+              },
+              "fld_cancelOrder_buyer": {
+                "id": "buyer-1"
+              },
+              "fld_cancelOrder_reason": ""
+            }
+          },
+          "then": {
+            "outcome": "refused",
+            "reason": "A cancellation needs a reason."
           }
         },
         {

@@ -36,6 +36,21 @@ describe('Ordering', () => {
     expect(errorsIn(project)).toEqual([])
   })
 
+  it("keeps the name of a View's Events, which its handlers use, when it starts or stops reading every one", () => {
+    const fewer = changed(ordering(), (spec) => {
+      const view = named(spec.views, 'OrderStatusView')
+      const rejected = named(spec.events, 'OrderRejected').logicalId
+      view.projectedFrom = view.projectedFrom.filter((id: string) => id !== rejected)
+    })
+    const all = [ordering(), fewer].map((spec) => generateContext(spec))
+    const views = all.map((files) => file(files, 'src/ordering/model/views.ts'))
+    expect(views[0]).toContain('export type OrderStatusViewEvent = OrderEvent\n')
+    expect(views[1]).toMatch(/export type OrderStatusViewEvent =\n {2}\| /)
+    const [before, after] = all.map((files) => file(files, 'src/ordering/model/handlers/OrderStatusViewStatusHandler.ts'))
+    expect(before).toContain('_event: OrderStatusViewEvent')
+    expect(after).toBe(before)
+  })
+
   it("tells a View's handler that a list is empty where a scenario gives none of it", () => {
     const handler = file(generateContext(ordering()), 'src/ordering/model/handlers/OrderStatusViewFilledLinesHandler.ts')
     expect(handler).toContain('- Placed: given Order Placed; then empty.')
@@ -91,7 +106,7 @@ describe('Ordering', () => {
         named(named(spec.events, 'OrderCanceled').fields, 'buyerId').mappedFrom[0].path.pop()
         for (const { when } of spec.threads.flatMap(({ scenarios }: any) => scenarios)) if (when?.values[buyer.id]) when.values[buyer.id] = when.values[buyer.id].id
       })
-      expect(service(spec)).toContain('cancelOrder(buyer: Id, orderId: OrderId, reason: string | undefined)')
+      expect(service(spec)).toContain('cancelOrder(buyer: Id, orderId: OrderId, reason: string)')
     })
 
     it('passes on what a listener says of the person, where it does', () => {

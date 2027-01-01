@@ -113,7 +113,7 @@
         },
         {
           "name": "Ordering Event Model",
-          "contentHash": "sha256:2a2cb98bf637b5408fcd32fbc222ad9b928ecd24fb3aee69e2c817be5512f32f",
+          "contentHash": "sha256:2a1d7ff7b803b3bcd7e392984eef6098ef9b8c0ac2e4af90de79125a5f4c3a55",
           "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
           "type": "event-modeling"
         },
@@ -129,7 +129,7 @@
         "language": "typescript",
         "persistence": "stored-state"
       },
-      "specification": "d8397a5614a7f64549ebf23a24af0c8054f884cccc4f07923fb51267f34cfa6f",
+      "specification": "fc24fdcfa833a06f49b28c333fcfd6b1996482d08150905e4be72f990e2eeddc",
       "threads": {
         "thread_cancel": "Cancel Order by Shopper",
         "thread_dispatch": "Record Dispatch",
@@ -200,7 +200,7 @@
         "logical-01MAQS48J0GPRP408F3DYABE2Z",
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "ed854b953bbb5591b7e4648ae1f879cd2e5850490d75736bcf9c297e2c98ec11"
+      "hash": "d18b9e86985638d02f7d0e8316456d4f380d7f7634fcc3db281a0ced2cbad2eb"
     },
     "src/ordering/application/listeners.ts": {
       "owner": "codeup",
@@ -248,7 +248,7 @@
         "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
         "logical-01KZ1651QRPCDMASZNH43BVA4S"
       ],
-      "hash": "01973f8387adf15f2f860817ce1c81e45967f00a2639399534b64e4f420ca7d8"
+      "hash": "cc8b2f6cb51c74be6ea873eae511c7d6b24b3b4e176fbac39fdc6df4d2e9d6ec"
     },
     "src/ordering/infrastructure/DocumentOrderRepository.ts": {
       "owner": "codeup",
@@ -264,7 +264,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "46cdc1e9479301c42297d5a32ee16d0cc55fd7e60bed7f95614d6eb8245b0e46"
+      "hash": "5e282744e402b56c5a84a066c1c023a9b12be1ea410f5c03d1274531630b30bf"
     },
     "src/ordering/infrastructure/handlers/OrderNumberProviderHandler.ts": {
       "owner": "user",
@@ -292,7 +292,7 @@
         "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
         "logical-01KZ1651QRPCDMASZNH43BVA4S"
       ],
-      "hash": "fa63da2451c2bb517402663072f12a412af25dd53ca9495566b79901cc627e3f"
+      "hash": "2834f8d71ee7515d0f2a9b38201082cee9185418f1e177ce80674516fb814775"
     },
     "src/ordering/model/Order.ts": {
       "owner": "codeup",
@@ -342,7 +342,7 @@
         "logical-01MAQS48J0CXWVW1HABFW0ZN10",
         "logical-01MAQS48J0GPRP408F3DYABE2Z"
       ],
-      "hash": "0e946f50931e4d7848d8d1fd35c48d2779773377ec5b2145cfe2bb63a48d68e2"
+      "hash": "cef75a5a1622b5ad2a345fd97eaeffaf2eb171049ada9fa82da57b165d8ffc40"
     },
     "src/ordering/model/events.ts": {
       "owner": "codeup",
@@ -356,7 +356,7 @@
         "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
         "logical-01KZ1651QRPCDMASZNH43BVA4S"
       ],
-      "hash": "5fa6715a52d8f5df6f01322c39efb8cb46da3388f80d5f9c70ebecd71d0da69b"
+      "hash": "66e856f40977add94c7162e8a36c76968295f8db9e9e0359616db40b1fb4984b"
     },
     "src/ordering/model/handlers/CancelOrderHandler.ts": {
       "owner": "user",
@@ -497,7 +497,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "afc03c20ebc4ada29a213d858ab1dff28a39d7f8248202e3107eabf6873e732d"
+      "hash": "072b82dcefb98892d3f0b5d076956d9f8b82aeec8e84f1266e78790cd668c81c"
     },
     "src/ordering/ordering.ts": {
       "owner": "codeup",
@@ -523,7 +523,7 @@
     "tests/ordering/cancel-order-by-shopper.test.ts": {
       "owner": "codeup",
       "context": "logical-01MAN0R3TQF1XMDWK77A68W5V1",
-      "hash": "0243831ff3aeb7d1cd08849d969be9edbd1f787ed2aae7a8f38696d3bcd26ffd"
+      "hash": "91cc15c3ccf3629102adaf1573b20800738a1f78a03d18e4fe19e4947e425ffb"
     },
     "tests/ordering/cancel-order-for-payment-declined.test.ts": {
       "owner": "codeup",
@@ -593,7 +593,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "7e044e0dca8cac33db636aa9897bf661d6893b1ac3645728b2f6df58bb9d1fef"
+      "hash": "dac2c785ec81d956a9157e26bbd49e669a7e0b0883a0a1e9192d2d3a6ebee896"
     },
     "tsconfig.json": {
       "owner": "user"

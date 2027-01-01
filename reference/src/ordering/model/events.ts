@@ -119,9 +119,9 @@ export class OrderCanceled extends OrderingEvent {
   constructor(
     readonly orderId: Id,
     /** The shopper who asked. Empty when Billing declined the payment. */
-    readonly buyerId?: Id,
+    readonly buyerId: Id | undefined,
     /** Such as the shopper's request, or a declined payment. */
-    readonly reason?: string,
+    readonly reason: string,
   ) {
     super()
   }

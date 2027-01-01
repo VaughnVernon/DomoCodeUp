@@ -7,15 +7,18 @@ import { answered, comment, entry, line, object, oneLine, type Code } from './la
 import type { Module } from './modules'
 import { camel, pascal, spoken } from './names'
 
-/** The Events that a View is made from, and what its code calls them together. */
-export function feeding(model: Model, view: ViewSpec): { events: EventSpec[]; type: string; all: boolean } {
+/**
+ * The Events that a View is made from, and what its code calls them together. That name is always the View's own, since
+ * its handlers use it and are never rewritten. `whole` has the name of an Aggregate's Events, when they are the same ones.
+ */
+export function feeding(model: Model, view: ViewSpec): { events: EventSpec[]; type: string; whole?: string } {
   const events = model.events.filter(({ logicalId }) => view.projectedFrom.includes(logicalId))
   if (!events.length) throw new GenerationError(`${view.name} has no Event that it is made from.`)
   const whole = model.spec.aggregates.find((aggregate) => {
     const own = model.eventsOf(aggregate)
     return own.length === events.length && own.every((event) => events.includes(event))
   })
-  return { events, type: whole ? model.names(whole).event : model.viewNames(view).event, all: events.length === model.events.length }
+  return { events, type: model.viewNames(view).event, ...(whole && { whole: model.names(whole).event }) }
 }
 
 export const eventRoot = (model: Model, event: EventSpec): Root => rootOf(event.name, event.fields, (field) => `event.${model.sourced(field, 'event')}`)
@@ -34,7 +37,7 @@ export function views(model: Model, headers: { generated: string; user: string }
 
   for (const view of all) {
     const names = model.viewNames(view)
-    const { events, type } = feeding(model, view)
+    const { events, type, whole } = feeding(model, view)
     const identity = model.viewIdentity(view)
     unique(view.name, view.fields.map((field) => camel(field.name)))
     parts.push(
@@ -46,7 +49,7 @@ export function views(model: Model, headers: { generated: string; user: string }
         .join('')}}`,
       `export interface ${names.views} {\n  viewOf(${camel(identity.name)}: ${model.nameOf(identity.type)}): Promise<${names.name} | undefined>\n}`,
     )
-    if (type === names.event) parts.push(union(names.event, events.map(({ name }) => pascal(name))))
+    parts.push(whole ? line(0, `export type ${type} = ${whole}`) : union(type, events.map(({ name }) => pascal(name))))
 
     const derived = view.fields.filter(isDerived)
     for (const field of derived) {

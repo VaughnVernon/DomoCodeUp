@@ -64,8 +64,8 @@ export class CancelOrder extends Command {
   constructor(
     readonly orderId: OrderId,
     /** The shopper who asked. Empty when Billing declined the payment. */
-    readonly buyer?: Buyer,
-    readonly reason?: string,
+    readonly buyer: Buyer | undefined,
+    readonly reason: string,
   ) {
     super()
   }

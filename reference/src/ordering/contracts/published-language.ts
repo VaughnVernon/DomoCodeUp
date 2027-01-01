@@ -75,7 +75,7 @@ export interface OrderCanceled extends Envelope<'OrderCanceled', '2.1.0'> {
   readonly namespace: string
   readonly orderId: string
   readonly buyerId?: string
-  readonly reason?: string
+  readonly reason: string
 }
 
 export type PublishedEvent =

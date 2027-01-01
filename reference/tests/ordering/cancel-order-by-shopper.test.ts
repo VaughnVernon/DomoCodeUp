@@ -17,6 +17,12 @@ describe('Cancel Order by Shopper', () => {
     })
   })
 
+  it('Refuses to cancel without a reason', async () => {
+    await given('OrderPlaced')
+    await when(new CancelOrder(orderId, buyer, ''))
+    await thenRefused('A cancellation needs a reason.')
+  })
+
   it("Refuses someone else's order", async () => {
     await given('OrderPlaced')
     await when(new CancelOrder(orderId, { id: 'buyer-2' }, 'Changed my mind'))
