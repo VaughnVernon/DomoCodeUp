@@ -20,7 +20,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | | Decision | Date |
 | --- | --- | --- |
 | **D1** | The first target is TypeScript on `domo-tactical` and `domo-actors`. Java and C# follow once the pipeline is proven. | 2026-12-24 |
-| **D2** | A model with **Threads** is required to generate behavior: an **Event Model** (vertical) or an **EventStorming** (horizontal, one Thread per swimlane, named there). Without one, CodeUp! generates a skeleton only and says so. Flow does not cross from one EventStorming Thread to another; a **reference point** stands for the other end. See "Threads in EventStorming". | 2026-12-24 |
+| **D2** | A model with **Threads** is required to generate behavior: an **Event Model** (vertical) or an **EventStorming** (horizontal, one Thread per swimlane, named there). Without one, CodeUp! generates a skeleton only and says so. Arrows join EventStorming Threads for now, as they do an Event Model's (Vaughn, 2027-01-01); a **reference point** may stand for the other end later. See "Threads in EventStorming". | 2026-12-24; changed 2027-01-01 |
 | **D3** | Claude is called with the customer's own account, never ours, and customer data does not pass through our servers on the way. The CLI and Claude Code both run on the customer's machine. See "How it runs" and "What is disclosed". | 2026-12-24 |
 | **D4** | Fields can be edited as text as well as in the table: two views of one set of data, with syntax checking. See "Fields as text". | 2026-12-24 |
 | **D5** | The reference is **Ordering** at Harborline Goods, the sample business in the dev documentation organization. BIAN's Current Account is too complex to start with. See "The reference". | 2026-12-24 |
@@ -428,7 +428,7 @@ is a menu, as Model and Control are:
 | **Sync with the Context Map** | Only through the boxes in it, as today | Its elements belong to that Subdomain's Bounded Context |
 | **To CodeUp!** | Organization only | A Thread |
 
-- Neighboring lanes in the same Subdomain share one heading, as Threads do.
+- In an EventStorming, each lane shows its own Subdomain (Vaughn, 2027-01-01). In a Flow, neighboring lanes in the same Subdomain share one heading.
 - The menu sets the starting point. A lane's Subdomain can be added, changed, or removed later. Adding one to a lane that
   holds boxes is refused, with the reason.
 - Both kinds have the banner across the top, or turned up the left side (D12).
@@ -451,7 +451,9 @@ What it does:
   2026-12-31). The lanes get an arrow from each element to the next, since CodeUp! reads a Thread by its arrows.
 - One lane for each way through a seed, so a Policy with two outcomes gives two. A seed ends after an Event, and a View starts another. A Rule also has a lane of its
   own. Piece 14 of the brief has the rules, and the 24 lanes for Harborline's 24 Threads. Same-named Subdomains along the timeline are combined.
-- An arrow that crossed Subdomains becomes a pair of reference points. Until those exist, it is listed and not drawn.
+- An arrow that crossed Subdomains is drawn between the lanes (Vaughn, 2027-01-01). Reference points may replace those later.
+- The lanes are in the order of the flow, not grouped by Subdomain, and each shows its own Subdomain. What the big picture lacks is suggested, with `(?)` after its name until
+  a person confirms it (Vaughn, 2027-01-01). The second half of piece 14 has the details.
 - Running it again adds what is new and never changes or removes a lane someone has worked on.
 
 ### Threads
@@ -459,13 +461,15 @@ What it does:
 A Subdomain swimlane is a Thread:
 
 - It has a status, scenarios, and the completeness check.
-- **No arrow crosses into or out of a Thread.** Drawing one offers a pair of reference points instead.
-- Existing models keep their arrows. Giving a swimlane a Subdomain lists the arrows that cross it and offers to convert
-  them.
+- **Arrows can join one Thread to another, for now,** and mean what they do between an Event Model's Threads (Vaughn, 2027-01-01). An Event that one Thread emits leads to
+  what reacts to it or shows it in another. Until then the plan was that no arrow crossed into or out of a Thread.
+- Existing models keep their arrows. Giving a swimlane a Subdomain changes none of them.
 - The Aggregate element says which Aggregate handles the Command. Where a Thread has only an Entity, that is read as
   the Aggregate and the report says so, unless the Domain Model already settles it.
 
 ### Reference points
+
+**Later, if at all** (Vaughn, 2027-01-01): arrows are drawn between Threads for now. Another model's Thread can only be reached this way.
 
 A small element that says "this continues there" or "this comes from there", naming a Thread and usually an element.
 
