@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Thirty-one pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**The order of what is left is 7, 14, 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31).
+**The order of what is left is 14, 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31).
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -185,7 +185,7 @@ they type `Stage` in full. It looks right, but it is only text: it has no `eleme
 **Done when** typing `Sta` offers `Stage` below the divider, and both choosing it and typing it in full leave a linked
 type that follows a rename.
 
-## 7. Change Type in the other editors: built 2026-12-31, 19:57, except in a Flow
+## 7. Change Type in the other editors: built 2026-12-31, 19:57, and in a Flow, 22:24
 
 **As built** in the Domain Model, Event Modeling, and EventStorming, where it decides something that the items leave open, or adds to them:
 
@@ -196,7 +196,8 @@ type that follows a rename.
 - **EventStorming** now changes every copy, where it changed only the one that was clicked.
 - **The Context Map keeps the type that it has.** An Entity that becomes an Enum in the Domain Model isn't offered back to it as missing.
 
-**A Flow gets it too** (Vaughn, 2026-12-31), and isn't confirmed yet. **The others don't get it,** each for a reason:
+**A Flow gets it too** (Vaughn, 2026-12-31). Any type in its palette can be chosen, in the palette's groups. A Code Dig Update gives
+its elements their detected types again. **The others don't get it,** each for a reason:
 
 - **Context Map:** each kind of context has its own properties and sync links.
 - **C4:** the type is the level, which decides what it can contain.
