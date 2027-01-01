@@ -30,9 +30,7 @@ export function ordering(ports: OrderingPorts) {
   const orderStatusViews = OrderStatusProjectionActor.start(ports.store)
 
   const handlers: ((event: OrderEvent) => Promise<void>)[] = [
-    async (event) => {
-      if (event.type === 'OrderPlaced' || event.type === 'ReservationRecorded' || event.type === 'BackOrderFillRecorded' || event.type === 'PaymentRecorded' || event.type === 'OrderDispatched' || event.type === 'OrderCanceled') await orderStatusViews.when(event)
-    },
+    (event) => orderStatusViews.when(event),
     async (event) => {
       const published = toPublished(event)
       if (published) await ports.publisher.publish(published)

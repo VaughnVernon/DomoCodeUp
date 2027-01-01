@@ -512,36 +512,70 @@ detail. "From big picture to design level" in the plan has the reasons.
 - **Started by a person,** from the menu, and undone in one step. It first shows the lanes that it would make.
 - **It copies.** The big picture isn't changed. A copy keeps its `logicalId`, so a rename reaches both, and the Context Map sees one
   element.
-- **One lane for each seed** (changed 2026-12-31). A seed is a group of elements joined by arrows inside one Subdomain box, whichever way the
-  arrows point. An element that no arrow joins to another is a seed of its own. This replaces one lane for each Command, which made one lane of Place Order
-  and Place Order: Rejected, since both have the same Command, and put the seeds with no Command together.
-- **What makes a lane:** a seed with a Command, Domain Event, Policy, Saga, View, Query, Aggregate, or Domain Service. Anything else that is alone, such as a
+- **Position gives the order, and an arrow is needed only where position can't** (Vaughn, 2026-12-31). A big picture is drawn with few arrows, so the lanes can't
+  depend on them. "Reading the order" and "From the order to lanes," below, are the rules.
+- **What makes a lane:** a way through with a Command, Domain Event, Policy, Saga, View, Query, Aggregate, or Domain Service. Anything else that is alone, such as a
   User Role, makes none, and is listed.
 - **Hotspots, Opportunities, Problems, and Notes stay in the big picture.** They aren't copied, and an arrow to one doesn't join two seeds.
-- **The elements in a lane** are in the arrows' order, with the arrows between them. A Policy is copied as it is. What fulfills it is added by a person.
+- **The elements in a lane** are in order, **with an arrow drawn from each to the next,** even where the big picture has none. CodeUp! reads a Thread by its arrows, and so do
+  Auto-fill and "Where does this come from?". An arrow that the big picture has keeps its label. A Policy is copied as it is. What fulfills it is added by a person.
 - **A lane's name** is its Command's, or else its Domain Event's, or else its first element's. When two would be the same, each adds what
   differs: its Event, or else what starts it. When nothing does, as with the six for Order Status, they are numbered. Each name can be changed before the lanes are made.
 - **Subdomain boxes with the same name are one Subdomain,** so their lanes are together, under one heading. In it they are in the
   big picture's order: left to right, then top to bottom.
 - **An arrow between boxes joins nothing and isn't drawn,** even when both boxes have the same name. It is listed when the lanes are made, since
   reference points don't exist yet.
-- **Running it again adds only what is new.** A lane remembers the big-picture elements that it was made from, by node id. A `logicalId` can't tell, since
-  both Place Order seeds have the same ones. A seed with any element that a lane remembers has its lane already. One that exists is never
-  changed, moved, or removed. What was added to its seed since is listed.
+- **Running it again adds only what is new.** A lane remembers the big-picture elements that it was made from, by node id, and which were first and last. A `logicalId`
+  can't tell, since both Place Order lanes have the same ones. A way through that holds both the first and the last element of a lane is that lane, and what was added to
+  it since is listed. Any other is new when its start or its end has no lane. A Rule's own
+  lane counts only for the Rule, and never for a way through that the Rule is on. A lane that exists is never changed, moved, or removed.
+
+### Reading the order
+
+Inside one Subdomain box, for the elements other than Hotspots, Opportunities, Problems, and Notes:
+
+1. **An arrow says what comes next,** in the direction that it is drawn. One with its arrowhead at the start points back, as in `arrowsOf` in `readings.ts`.
+2. **Position says the rest.** An element that no arrow comes into follows the nearest element to its left in the same row. Two are in one row when they overlap by at least half of
+   the shorter one's height.
+3. **An arrow from another box counts as coming in,** so position doesn't also join that element to its left.
+
+**Distance doesn't matter.** Harborline has gaps of 225 inside one seed, and of 60 between two, so no limit would be right. What the elements are says where a seed ends.
+
+### From the order to lanes
+
+**A seed ends:**
+
+- **After a Domain Event.** What follows it is a reaction, or reads it, and is a seed of its own.
+- **Before and after a View.** A View and the User Roles that follow it are a seed. When a Command follows such a User Role, the User Role also starts the Command's seed.
+
+An External System beside a Command stays with it, and is never where a way through ends.
+
+**A seed has one lane for each way through it that adds something:**
+
+- A way through goes from a start, which nothing comes before, to an end. Take the starts from top to bottom, then left to right, and for each start, the end nearest to its own row first.
+- It is a lane when its start or its end isn't in a lane yet. Otherwise it is listed.
+- So one Policy with two outcomes gives two lanes, and so does one Command with two starts. What they share is copied into each.
+
+**A Rule also has a lane of its own.** A Policy between a Command and its Event stays in that lane. When its Kind is **Rule** (`policyKindOf`), it gets another
+lane with only itself, where its functions can be designed. A plain Policy there doesn't.
+
+### What isn't in it yet
 
 - **When EventStorming has scenarios** (here or in piece 17), give them to Auto-fill: `useAutoFill` takes `scenariosOf`, which Event Modeling passes and EventStorming doesn't yet. Until then an Aggregate's Field there is never
   "May be needed".
 
-**Why one for each seed** (Vaughn, 2026-12-31): Harborline is to show that EventStorming's lanes can express everything that the Event Model's Threads do. So its big picture
+### Harborline's 23
+
+Harborline is to show that EventStorming's lanes can express everything that the Event Model's Threads do (Vaughn, 2026-12-31). So its big picture
 says enough to start each Thread, and no more. It is being reworked, so test with a fixture made from this table, and try the live model once Vaughn says that it is ready.
 A name in quotation marks is a Policy.
 
-| Subdomain | Seed | The Thread in the Event Model |
+| Subdomain | Lane | The Thread in the Event Model |
 | --- | --- | --- |
-| **Ordering** | Shopper → `PlaceOrder` → `OrderPlaced` | Place Order |
-| | Shopper → `PlaceOrder` → `OrderRejected` | Place Order: Rejected |
-| | "Sell only at the Catalog's current price" | Confirm Order Pricing |
-| | "Every order gets a number that people can read out" | Order Number |
+| **Ordering** | Shopper → `PlaceOrder` → "Is order data valid?" → "Sell only at the Catalog's current price" → "Every order gets a number that people can read" → `OrderPlaced` | Place Order |
+| | The same as far as "Sell only…", then → `OrderRejected` | Place Order: Rejected |
+| | "Sell only at the Catalog's current price", a Rule | Confirm Order Pricing |
+| | "Every order gets a number that people can read", a Rule | Order Number |
 | | "When stock is reserved, update the order" → `ReservationRecorded` | Record Reservation |
 | | "When a back-order is filled, update the order" → `BackOrderFillRecorded` | Record Back-Order Fill |
 | | "When payment is captured, update the order" → `PaymentRecorded` | Record Payment |
@@ -554,13 +588,22 @@ A name in quotation marks is a Policy.
 | | `BackOrderFilled` | Fill Back-Order |
 | **Billing** | "When every line is held, take payment" → `CapturePayment` → `PaymentCaptured` | Capture Payment |
 | | "When the last back-order is filled, take payment" → `CapturePayment` → `PaymentCaptured` | Capture Payment: Back-Orders Filled |
-| | `PaymentDeclined` | Decline Payment |
+| | "When every line is held, take payment" → `CapturePayment` → `PaymentDeclined` | Decline Payment |
 | **Shipping** | `ShipmentDispatched` | Dispatch Shipment |
+
+**In the fixture:**
+
+- Place Order is one row in one Ordering box, with arrows only from "Sell only…" to `OrderRejected`, which is lower, and from `ProductPricing`, in a Catalog box above.
+- `CancelOrder` and its `OrderCanceled` are there once. The Policy is to the left in its row, and the Shopper is lower, with an arrow.
+- `CapturePayment` and `PaymentCaptured` are there twice, in two rows, and `PaymentDeclined` once, between them, with an arrow from each `CapturePayment`.
 
 **Done when,** with that big picture:
 
 - It gives 23 lanes, one for each Thread in the table: 16 in Ordering, 1 in Catalog, 2 in Inventory, 3 in Billing, and 1 in Shipping. No two have the same name in one Subdomain, and
-  each holds its seed's elements and arrows, and nothing else. The names needn't be the Event Model's.
+  each holds what its row says, joined by arrows from first to last, and nothing else. The names needn't be the Event Model's.
+- The way from "When the last back-order is filled, take payment" to `PaymentDeclined` is listed and makes no lane.
+- With an arrow also drawn between every two elements that position joins, the lanes are the same. So are they with the gaps doubled.
+- With the two Rules made plain Policies, there are 21.
 - A Hotspot joined to `StockReserved`, and an arrow from `StockReserved` to "When stock is reserved, update the order", change none of this. The arrow is listed.
 - A second run changes nothing. With one new seed, it adds one lane, and the others stay as they are, a renamed one included.
 - One undo takes them all away.

@@ -113,13 +113,13 @@
         },
         {
           "name": "Ordering Event Model",
-          "contentHash": "sha256:49794045a3b8c2d82e1a0e0b341615e229b522efc2c75efd3dcd4d9b7bef6db2",
+          "contentHash": "sha256:2a2cb98bf637b5408fcd32fbc222ad9b928ecd24fb3aee69e2c817be5512f32f",
           "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
           "type": "event-modeling"
         },
         {
           "name": "Ordering Published Language",
-          "contentHash": "sha256:3967653ffdab8baa3e771934c8c988bf234a9fc00ebbf32dc3a15693d040d853",
+          "contentHash": "sha256:74bc43e2533931e78357ded8166b4d5671baf30b126bfb3233d1f95aa65e783a",
           "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
           "type": "published-language"
         }
@@ -129,7 +129,7 @@
         "language": "typescript",
         "persistence": "stored-state"
       },
-      "specification": "8366855118f7ec217c884d57bd727181801d185dc185aff2ab78e503bb43fd52",
+      "specification": "d8397a5614a7f64549ebf23a24af0c8054f884cccc4f07923fb51267f34cfa6f",
       "threads": {
         "thread_cancel": "Cancel Order by Shopper",
         "thread_dispatch": "Record Dispatch",
@@ -200,7 +200,7 @@
         "logical-01MAQS48J0GPRP408F3DYABE2Z",
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "d18b9e86985638d02f7d0e8316456d4f380d7f7634fcc3db281a0ced2cbad2eb"
+      "hash": "ed854b953bbb5591b7e4648ae1f879cd2e5850490d75736bcf9c297e2c98ec11"
     },
     "src/ordering/application/listeners.ts": {
       "owner": "codeup",
@@ -248,7 +248,7 @@
         "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
         "logical-01KZ1651QRPCDMASZNH43BVA4S"
       ],
-      "hash": "cc8b2f6cb51c74be6ea873eae511c7d6b24b3b4e176fbac39fdc6df4d2e9d6ec"
+      "hash": "01973f8387adf15f2f860817ce1c81e45967f00a2639399534b64e4f420ca7d8"
     },
     "src/ordering/infrastructure/DocumentOrderRepository.ts": {
       "owner": "codeup",
@@ -264,7 +264,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "5e282744e402b56c5a84a066c1c023a9b12be1ea410f5c03d1274531630b30bf"
+      "hash": "46cdc1e9479301c42297d5a32ee16d0cc55fd7e60bed7f95614d6eb8245b0e46"
     },
     "src/ordering/infrastructure/handlers/OrderNumberProviderHandler.ts": {
       "owner": "user",
@@ -292,7 +292,7 @@
         "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
         "logical-01KZ1651QRPCDMASZNH43BVA4S"
       ],
-      "hash": "2834f8d71ee7515d0f2a9b38201082cee9185418f1e177ce80674516fb814775"
+      "hash": "fa63da2451c2bb517402663072f12a412af25dd53ca9495566b79901cc627e3f"
     },
     "src/ordering/model/Order.ts": {
       "owner": "codeup",
@@ -342,7 +342,7 @@
         "logical-01MAQS48J0CXWVW1HABFW0ZN10",
         "logical-01MAQS48J0GPRP408F3DYABE2Z"
       ],
-      "hash": "cef75a5a1622b5ad2a345fd97eaeffaf2eb171049ada9fa82da57b165d8ffc40"
+      "hash": "0e946f50931e4d7848d8d1fd35c48d2779773377ec5b2145cfe2bb63a48d68e2"
     },
     "src/ordering/model/events.ts": {
       "owner": "codeup",
@@ -356,7 +356,7 @@
         "logical-01KZ16HD5J5AZK48CTFNSDX6F9",
         "logical-01KZ1651QRPCDMASZNH43BVA4S"
       ],
-      "hash": "66e856f40977add94c7162e8a36c76968295f8db9e9e0359616db40b1fb4984b"
+      "hash": "5fa6715a52d8f5df6f01322c39efb8cb46da3388f80d5f9c70ebecd71d0da69b"
     },
     "src/ordering/model/handlers/CancelOrderHandler.ts": {
       "owner": "user",
@@ -461,7 +461,7 @@
         "logical-01KYTEDD1PBKN424PPZ595GF3G",
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "49d2bc1e2ba4078effd9b9d4c5d0590a2d1083c763e9c8e2220147d0ee1f9894"
+      "hash": "9f8c14a8622a7c4f37157cd72f55c76174d8dd7c8c6e54d8d0c0b508d8e19a5c"
     },
     "src/ordering/model/services.ts": {
       "owner": "codeup",
@@ -497,7 +497,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "42411b7fb8beccf1289ae58609d857d3536fd7b5b3e70caaf83af8c030fcdb3f"
+      "hash": "afc03c20ebc4ada29a213d858ab1dff28a39d7f8248202e3107eabf6873e732d"
     },
     "src/ordering/ordering.ts": {
       "owner": "codeup",
@@ -505,7 +505,7 @@
       "elements": [
         "logical-01MAN0R3TQF1XMDWK77A68W5V1"
       ],
-      "hash": "0f02886338550f8ab0403f382208daba89710d514e0a3f8c271417db6cf600e8"
+      "hash": "f8d056f5da4298b9835e0c742c90a9ba9f43274adc77bff6ea4e368c57d819fd"
     },
     "src/stored-state/DataOf.ts": {
       "owner": "codeup",
@@ -593,7 +593,7 @@
       "elements": [
         "logical-01MAQS48J0ZR8HD99VS0HB01SK"
       ],
-      "hash": "c19de6c961b24fc09c19ceb243440612ef97b0f8790919a5ea64c892c49e93fe"
+      "hash": "7e044e0dca8cac33db636aa9897bf661d6893b1ac3645728b2f6df58bb9d1fef"
     },
     "tsconfig.json": {
       "owner": "user"

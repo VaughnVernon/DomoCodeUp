@@ -22,14 +22,14 @@ describe('The sample', () => {
   it('has every Command of the reference, with its Fields in order', () => {
     const source = read('reference/src/ordering/model/commands.ts')
     const classes = [...source.matchAll(/class (\w+) extends Command \{\s*constructor\(([\s\S]*?)\n {2}\) \{/g)]
-    const inReference = classes.map(([, name, parameters]) => [name, [...parameters!.matchAll(/readonly (\w+):/g)].map(([, field]) => field)])
+    const inReference = classes.map(([, name, parameters]) => [name, [...parameters!.matchAll(/readonly (\w+)\??:/g)].map(([, field]) => field)])
     expect(Object.fromEntries(inReference)).toEqual(Object.fromEntries(ordering().commands.map((command) => [command.name, command.fields.map(({ name }) => name)])))
   })
 
   it('has every Event of the reference, with the Fields that it is given in order', () => {
     const source = read('reference/src/ordering/model/events.ts')
     const classes = [...source.matchAll(/class (\w+) extends OrderingEvent \{[\s\S]*?constructor\(([\s\S]*?)\n {2}\) \{/g)]
-    const inReference = classes.map(([, name, parameters]) => [name, [...parameters!.matchAll(/readonly (\w+):/g)].map(([, field]) => field)])
+    const inReference = classes.map(([, name, parameters]) => [name, [...parameters!.matchAll(/readonly (\w+)\??:/g)].map(([, field]) => field)])
     const envelope = ['id', 'namespace', 'occurredOn']
     const inSample = ordering().events.map((event) => [event.name, event.fields.map(({ name }) => name).filter((name) => !envelope.includes(name))])
     expect(Object.fromEntries(inReference)).toEqual(Object.fromEntries(inSample))

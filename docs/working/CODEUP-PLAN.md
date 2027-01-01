@@ -447,8 +447,10 @@ is a menu, as Model and Control are:
 What it does:
 
 - Copies; the big picture is not changed. Copies keep their `logicalId`, so a rename reaches both.
-- One lane for each seed: a group of elements joined by arrows inside one Subdomain box, or one element alone (Vaughn, 2026-12-31). Piece 14 of the
-  brief has the rules, and the 23 seeds for Harborline's 23 Threads. Same-named Subdomains along the timeline are combined.
+- Position gives the order: left to right in a row, inside one Subdomain box. An arrow is needed only where position can't tell, such as a branch or another row (Vaughn,
+  2026-12-31). The lanes get an arrow from each element to the next, since CodeUp! reads a Thread by its arrows.
+- One lane for each way through a seed, so a Policy with two outcomes gives two. A seed ends after an Event, and a View starts another. A Rule also has a lane of its
+  own. Piece 14 of the brief has the rules, and the 23 lanes for Harborline's 23 Threads. Same-named Subdomains along the timeline are combined.
 - An arrow that crossed Subdomains becomes a pair of reference points. Until those exist, it is listed and not drawn.
 - Running it again adds what is new and never changes or removes a lane someone has worked on.
 

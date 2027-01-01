@@ -90,11 +90,15 @@ export function views(model: Model, headers: { generated: string; user: string }
       if (cases.at(-1)?.body === body) cases.at(-1)!.labels.push(label)
       else cases.push({ labels: [label], body })
     }
-    const starter = spoken(first.name)
+    const starters = starts.map((event) => spoken(event.name))
+    const supplying =
+      starters.length === 1
+        ? `${starters[0]} supplies every Field the View must have, so it starts the View`
+        : `${starters.slice(0, -1).join(', ')}${starters.length > 2 ? ',' : ''} and ${starters.at(-1)} each supply every Field the View must have, so each can start the View`
     parts.push(
       comment(
         0,
-        `The View after an Event, with what that Event supplies. ${starter} supplies every Field the View must have, so it starts the View; undefined when another Event comes without it.`,
+        `The View after an Event, with what that Event supplies. ${supplying}; undefined when another Event comes without it.`,
         ...spec.policies.filter((policy) => policy.kind === 'projection' && policy.projects === view.logicalId).map((policy) => `${oneLine(policy.name)}: ${policy.definition ?? policy.purpose ?? ''}`),
       ) +
         `${line(0, `export function ${names.after}(view: ${names.name} | undefined, event: ${type}): ${names.name} | undefined {`)}\n` +

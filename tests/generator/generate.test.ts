@@ -91,7 +91,7 @@ describe('Ordering', () => {
         named(named(spec.events, 'OrderCanceled').fields, 'buyerId').mappedFrom[0].path.pop()
         for (const { when } of spec.threads.flatMap(({ scenarios }: any) => scenarios)) if (when?.values[buyer.id]) when.values[buyer.id] = when.values[buyer.id].id
       })
-      expect(service(spec)).toContain('cancelOrder(buyer: Id, orderId: OrderId, reason: string)')
+      expect(service(spec)).toContain('cancelOrder(buyer: Id, orderId: OrderId, reason: string | undefined)')
     })
 
     it('passes on what a listener says of the person, where it does', () => {

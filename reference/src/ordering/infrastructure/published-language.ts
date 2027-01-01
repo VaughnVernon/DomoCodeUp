@@ -92,7 +92,7 @@ export function toPublished(event: OrderEvent): PublishedEvent | undefined {
         occurredOn: event.occurredOn,
         orderId: event.orderId,
         ...(event.buyerId !== undefined && { buyerId: event.buyerId }),
-        reason: event.reason,
+        ...(event.reason !== undefined && { reason: event.reason }),
       }
   }
 }

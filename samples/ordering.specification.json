@@ -31,13 +31,13 @@
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "type": "event-modeling",
       "name": "Ordering Event Model",
-      "contentHash": "sha256:49794045a3b8c2d82e1a0e0b341615e229b522efc2c75efd3dcd4d9b7bef6db2"
+      "contentHash": "sha256:2a2cb98bf637b5408fcd32fbc222ad9b928ecd24fb3aee69e2c817be5512f32f"
     },
     {
       "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
       "type": "published-language",
       "name": "Ordering Published Language",
-      "contentHash": "sha256:3967653ffdab8baa3e771934c8c988bf234a9fc00ebbf32dc3a15693d040d853"
+      "contentHash": "sha256:74bc43e2533931e78357ded8166b4d5671baf30b126bfb3233d1f95aa65e783a"
     }
   ],
   "otherContexts": [
@@ -942,6 +942,7 @@
           },
           "holds": "one",
           "traits": [
+            "optional",
             "readOnly"
           ],
           "mappedFrom": [
@@ -1487,6 +1488,7 @@
           },
           "holds": "one",
           "traits": [
+            "optional",
             "readOnly"
           ],
           "mappedFrom": [
@@ -2478,6 +2480,19 @@
                   ]
                 }
               ]
+            },
+            {
+              "element": "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
+              "parts": [
+                {
+                  "to": [
+                    "fld_orderNumber_value"
+                  ],
+                  "from": [
+                    "fld_orderRejected_orderNumber"
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -2489,7 +2504,9 @@
             "logicalId": "logical-01MAX4D73W4V1TGE9CH756THFN"
           },
           "holds": "one",
-          "traits": [],
+          "traits": [
+            "optional"
+          ],
           "mappedFrom": [
             {
               "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
@@ -2529,13 +2546,26 @@
                   ]
                 }
               ]
+            },
+            {
+              "element": "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
+              "parts": [
+                {
+                  "to": [
+                    "fld_buyer_id"
+                  ],
+                  "from": [
+                    "fld_orderRejected_buyerId"
+                  ]
+                }
+              ]
             }
           ]
         },
         {
           "id": "fld_statusView_status",
           "name": "status",
-          "description": "Placed, Reserved, Captured, Dispatched, or Canceled.",
+          "description": "Placed, Rejected, Reserved, Captured, Dispatched, or Canceled.",
           "type": {
             "kind": "element",
             "logicalId": "logical-01MASP7WDMWB84D3SYW1CT7DEQ"
@@ -2558,7 +2588,9 @@
             "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
           },
           "holds": "one",
-          "traits": [],
+          "traits": [
+            "optional"
+          ],
           "mappedFrom": [
             {
               "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
@@ -2583,7 +2615,9 @@
             "name": "timestamp"
           },
           "holds": "one",
-          "traits": [],
+          "traits": [
+            "optional"
+          ],
           "mappedFrom": [
             {
               "element": "logical-01M08DK3X9B0GHG14SWARNW9GR",
@@ -2676,6 +2710,27 @@
               ]
             }
           ]
+        },
+        {
+          "id": "fld_auto_1l95gemstg8jy",
+          "name": "priceDifferences",
+          "description": "Each product whose price has changed, with both prices.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MAWNCY67SHH367SJYJVVC9QG"
+          },
+          "holds": "list",
+          "traits": [
+            "optional"
+          ],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
+              "path": [
+                "fld_orderRejected_priceDifferences"
+              ]
+            }
+          ]
         }
       ],
       "projectedFrom": [
@@ -2684,7 +2739,8 @@
         "logical-01M08DK3X9B0GHG14SWARNW9GR",
         "logical-01MAQCKEN6AS3YZE760QJ7VNMB",
         "logical-01MAQCKEN6HMQXCAMBG6GZEBBH",
-        "logical-01MATDWWD7N65K1BA0Q42AGEQW"
+        "logical-01MATDWWD7N65K1BA0Q42AGEQW",
+        "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA"
       ]
     }
   ],
@@ -2744,7 +2800,9 @@
             "logicalId": "logical-01MAX4D73W4V1TGE9CH756THFN"
           },
           "holds": "one",
-          "traits": [],
+          "traits": [
+            "optional"
+          ],
           "mappedFrom": [
             {
               "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
@@ -2806,7 +2864,9 @@
             "logicalId": "logical-01KZ2QQ3BWYPK9R1VJ75Z092A7"
           },
           "holds": "one",
-          "traits": [],
+          "traits": [
+            "optional"
+          ],
           "mappedFrom": [
             {
               "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
@@ -2824,7 +2884,9 @@
             "name": "timestamp"
           },
           "holds": "one",
-          "traits": [],
+          "traits": [
+            "optional"
+          ],
           "mappedFrom": [
             {
               "element": "logical-01MAQS48J0ZR8HD99VS0HB01SK",
@@ -2926,6 +2988,25 @@
           "holds": "one",
           "traits": [
             "optional"
+          ]
+        },
+        {
+          "id": "fld_mycl9l93y7nfuf",
+          "name": "priceDifferences",
+          "description": "Each product whose price has changed, with both prices.",
+          "type": {
+            "kind": "element",
+            "logicalId": "logical-01MAWNCY67SHH367SJYJVVC9QG"
+          },
+          "holds": "list",
+          "traits": [],
+          "mappedFrom": [
+            {
+              "element": "logical-01MAWNCY6GJFXSZ9ZPV0QZGPJA",
+              "path": [
+                "fld_orderRejected_priceDifferences"
+              ]
+            }
           ]
         }
       ],

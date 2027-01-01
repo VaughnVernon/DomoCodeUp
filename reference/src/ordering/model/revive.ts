@@ -18,4 +18,16 @@ export const orderFrom = (data: DataOf<OrderState>): OrderState => ({
   total: new Money(data.total.cents),
 })
 
-export const orderStatusViewFrom = (data: DataOf<OrderStatusView>): OrderStatusView => ({ ...data, total: new Money(data.total.cents) })
+export const orderStatusViewFrom = (data: DataOf<OrderStatusView>): OrderStatusView => ({
+  orderId: data.orderId,
+  ...(data.orderNumber !== undefined && { orderNumber: { ...data.orderNumber } }),
+  buyer: data.buyer,
+  status: data.status,
+  ...(data.total !== undefined && { total: new Money(data.total.cents) }),
+  ...(data.placedOn !== undefined && { placedOn: data.placedOn }),
+  filledLines: data.filledLines,
+  backOrderedLines: data.backOrderedLines,
+  ...(data.shipmentId !== undefined && { shipmentId: data.shipmentId }),
+  ...(data.canceledBecause !== undefined && { canceledBecause: data.canceledBecause }),
+  priceDifferences: data.priceDifferences,
+})

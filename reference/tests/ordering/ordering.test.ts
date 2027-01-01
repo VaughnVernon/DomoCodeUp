@@ -164,7 +164,7 @@ describe('Ordering', () => {
       { type: 'OrderRejected', priceDifferences: [{ sku: 'book-iddd', assumedPriceInCents, officialPriceInCents: 3999 }] },
     ])
     expect((await store.read<OrderState>(orderId.value, 'Order')).state).toMatchObject({ status: { code: 'Rejected' } })
-    // It uses no number, and there is no status to follow. Other contexts can hear of it.
+    // It uses no number. Other contexts can hear of it.
     expect(next).not.toHaveBeenCalled()
     expect(published).toMatchObject([
       {
@@ -176,7 +176,16 @@ describe('Ordering', () => {
       },
     ])
     expect(undelivered).not.toHaveBeenCalled()
-    expect(await context.orders.viewOrderStatus(buyer, orderId)).toBeUndefined()
+    // Its shopper, and no one else, sees that it was rejected, and why.
+    expect(await context.orders.viewOrderStatus(buyer, orderId)).toEqual({
+      orderId,
+      buyer,
+      status: 'Rejected',
+      filledLines: [],
+      backOrderedLines: [],
+      priceDifferences: [{ sku: 'book-iddd', assumedPriceInCents, officialPriceInCents: 3999 }],
+    })
+    expect(await context.orders.viewOrderStatus({ id: 'buyer-2' }, orderId)).toBeUndefined()
   })
 
   it('gives each order an id that sorts by time, and a number that people can read', async () => {

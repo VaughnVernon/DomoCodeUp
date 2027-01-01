@@ -62,13 +62,13 @@ export class Orders {
   }
 
   /** For the Shopper. `buyer` comes from the session, not from the request. */
-  cancelOrder(buyer: Buyer, orderId: OrderId, reason: string): Promise<OrderDecision> {
+  cancelOrder(buyer: Buyer, orderId: OrderId, reason: string | undefined): Promise<OrderDecision> {
     const command = new CancelOrder(orderId, buyer, reason)
     return this.tell(command.orderId, (order) => order.cancelOrder(command))
   }
 
   /** For Payment Declined, where no one is asking. Never offer this to a person: it names no buyer to check. */
-  cancelOrderOnPaymentDeclined(orderId: OrderId, reason: string): Promise<OrderDecision> {
+  cancelOrderOnPaymentDeclined(orderId: OrderId, reason: string | undefined): Promise<OrderDecision> {
     const command = new CancelOrder(orderId, undefined, reason)
     return this.tell(command.orderId, (order) => order.cancelOrder(command))
   }
