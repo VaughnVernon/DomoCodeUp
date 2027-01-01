@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Thirty-one pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**The order of what is left is 14, 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31). 14 is being built (2027-01-01).
+**The order of what is left is 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31). 17 is being built (2027-01-01).
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -17,7 +17,7 @@ A **piece** is work in Domo Modeler, described below. A **phase** is a stage of 
 | Phase | Where it stands | Pieces left |
 | --- | --- | --- |
 | **0. The reference, by hand** | Complete | None |
-| **1. Assemble and report** | Every piece that it requires is built. Its whole "Done when" list hasn't been run yet, to close it | None required. 14, 16, and 17 run beside it, and block nothing. 32 corrects the report |
+| **1. Assemble and report** | Every piece that it requires is built. Its whole "Done when" list hasn't been run yet, to close it | None required. 16 and 17 run beside it, and block nothing. 32 corrects the report |
 | **2. The CLI and generation** | Built. Left: a run with a real `dcu_` key, a check of a context with no Domain Model, and packaging | None |
 | **3. Claude writes the behavior** | The skill works: four trial runs, and the last two passed every test. Left: the partial shipments change, whose draft waits for Vaughn's review | None. 23 puts the trial results in the user docs |
 | **Contracts between contexts** | On hold, waiting for Vaughn's 14 decisions | Not written yet. 5, the docs on flat and rich contracts, is independent |
@@ -505,7 +505,10 @@ has one right answer is put back by its Fix. Removing a scenario is reported onl
 **Also, in the Domain Model** (D52): under Show Behaviors, an Aggregate's function with the name of a Command in the same context has a
 quiet note, "Place Order is already a Command." It never stops a Save, since either one may have been made first.
 
-## 14. Generate Subdomain swimlanes from the big picture
+## 14. Generate Subdomain swimlanes from the big picture: built 2027-01-01, 02:11, its second half, 10:18, and its badges, 13:19
+
+**The second half is at the end of this piece: "Lanes that tell the story."** It changes some of what is here (Vaughn, 2027-01-01): the order of the lanes, what
+is in each, and arrows between them. How the big picture is read into ways through stays as it is.
 
 In an EventStorming that has Subdomain boxes, make the Subdomain swimlanes below them: a design-level copy, ready for
 detail. "From big picture to design level" in the plan has the reasons.
@@ -539,6 +542,8 @@ Inside one Subdomain box, for the elements other than Hotspots, Opportunities, P
 2. **Position says the rest.** An element that no arrow comes into follows the nearest element to its left in the same row. Two are in one row when they overlap by at least half of
    the shorter one's height.
 3. **An arrow from another box counts as coming in,** so position doesn't also join that element to its left.
+4. **A Command can also be started from its own row.** When the arrows into it come only from other rows, it follows the nearest element to its left too, if that one leads
+   nowhere else. `CancelOrder` needs this when only its Shopper has an arrow: without it, the Policy beside it would start nothing. (As built.)
 
 **Distance doesn't matter.** Harborline has gaps of 225 inside one seed, and of 60 between two, so no limit would be right. What the elements are says where a seed ends.
 
@@ -613,6 +618,76 @@ A name in quotation marks is a Policy.
 - A second run changes nothing. With one new seed, it adds one lane, and the others stay as they are, a renamed one included.
 - One undo takes them all away.
 - A synced Context Map is the same before and after.
+
+### Its second half: lanes that tell the story
+
+**Why** (Vaughn, 2027-01-01): the first half gives the big picture again, in smaller pieces. The lanes are to be the equivalent of the Event Model's Threads,
+shown horizontally: a design-level model that tells the whole story, Thread by Thread.
+
+**Decided by Vaughn:**
+
+1. **Every lane shows its Subdomain,** with names across the top or up the left side. One heading no longer spans neighbors. EventStorming only; a Flow is as it was.
+2. **The lanes are in the order of the flow,** not grouped by Subdomain.
+3. **A Policy that reacts to an Event becomes a Saga / Process.** That is a type of its own, so it needs no Kind.
+4. **A Screen is a User Interface element** (or a UI Mockup). A View is above it, with an arrow down to it, so that no arrow points back:
+   `User Role → Screen`, and the View above the Screen.
+5. **Arrows are drawn between lanes, for now,** as between an Event Model's Threads. Reference points may replace them later.
+6. **What the big picture doesn't have is suggested, always with a hint for its name:** `RecordReservation (?)`. Nothing is left blank.
+
+**Proposed, for Vaughn and the CodeUp! team to check:**
+
+- **The order.** A lane comes after the lane whose Event leads to it, by the big picture's arrows, across Subdomains. After a lane come its other outcomes, then its Rules,
+  then the Views of its Event, then what reacts to it. Where no arrow decides, the big picture's order does: left to right, then top to bottom.
+- **A lane that changes something:** `User Role → Screen → Command → Aggregate → Domain Event`, or `Saga / Process → Command → Aggregate → Domain Event`. Policies between the
+  Command and its Event stay, before the Aggregate. Where the big picture has a Screen, its place there is kept.
+- **A lane that shows something:** `User Role → Screen`, with the View above the Screen.
+- **A Rule's own lane** has a Domain Service in place of the Policy, as Confirm Order Pricing and Order Number do in the Event Model, with an arrow to it from the Aggregate. The Policy stays in
+  the lanes that it is on.
+- **Arrows between lanes** are the big picture's own, from an Event to the Saga / Process or the View that it leads to. Where an end has copies in several lanes, the nearest lane above is used.
+- **Hints,** the first that there is:
+
+  | Missing | Its hint comes from | Harborline |
+  | --- | --- | --- |
+  | Aggregate | The one that the linked Domain Model or Event Model uses, or else the thing that the Subdomain's Commands and Events name most | `Order (?)`, `Stock (?)`, `Payment (?)` |
+  | Command | Its Event | `ReservationRecorded` → `RecordReservation (?)` |
+  | Domain Event | Its Command | `ShipOrder` → `OrderShipped (?)` |
+  | Screen | Its View, or else its Command | `OrderStatusView` → `OrderStatusScreen (?)` |
+  | Saga / Process | The process's Aggregate: the one that most of the Commands issued by Policies go to. Every lane that starts with a Saga / Process has the same one, a copy. Each Policy's words become a line of its Purpose | `OrderSaga (?)`, in all nine |
+  | Domain Service | The Rule's words, which become its Purpose | |
+
+- **`(?)` means not confirmed.** Taking it out of the name confirms the element. Until then it doesn't go to the Context Map, and the readiness report lists it. Lanes seeded from a Flow use the same mark, in
+  place of "? " in front.
+- **Running it again** puts a new lane in its place in the flow. Those below move down with their elements, and nothing else about them changes. (The first half puts it last.)
+- **The Context Map** is the same until a suggestion is confirmed. Each Saga / Process is then new there, beside the Policy.
+
+**Two questions for the CodeUp! team:**
+
+1. **Can CodeUp! generate a simple Saga / Process?** It can't generate any Saga yet, so a design like this one would have to wait. One that reacts to one Event and
+   issues one Command keeps nothing between steps, and could be generated as a Message Listener is, or as a Policy is when the Event is the context's own. One that waits for several Events would still wait.
+2. **Does the plan change?** "No arrow crosses into or out of a Thread," under "Threads" in the plan, and "An arrow that crossed Subdomains becomes a pair of reference points" no longer hold for now.
+
+**Done when,** with Harborline's big picture:
+
+- Its lanes are in the Event Model's order, except where the big picture has no arrow to say so, and each has the elements of its Thread, or a hint for each that the big picture lacks.
+- No arrow points back, and the arrows between lanes are the Event Model's between its Threads, where the big picture has them.
+- No lane has only a Policy, or only a View and a User Role.
+- Nothing with `(?)` is in the Context Map or the generated code, and each is listed in the report.
+- The rest of the first half's list still holds.
+
+**As built** (Vaughn confirmed it, 2027-01-01). What was settled while building:
+
+- **Who starts a Command isn't suggested.** An Event alone gets a Command and an Aggregate, and no User Role.
+- **Left as they are:** a View used by something other than a person, a Projection, a Query, a lone Aggregate or Domain Service, and a lone Policy whose words don't start with "When".
+- **Aggregate hints** come from the Domain Models and Event Models of the same Domain, the best fit by name first.
+- **A lane is named** for its Command, a suggested one too. A View's lane is named for the Event that leads to it.
+- **Suggestions with one name in one Subdomain are one element.** Two Policies that issue one Command share one Saga / Process.
+- **Position alone** joins an Event only to a Policy, Saga / Process, or View, in the same row of the same Subdomain box. Across Subdomains, an arrow is needed.
+- **A loop** doesn't change the order of the lanes.
+- **Arrow labels have room:** at least 15 pixels of line at each end. Lanes made before that keep their spacing.
+- **Lines between lanes are badges** (Vaughn). Each end names the other, as in `→ Reserve Stock` and `← Order Placed`, and a click goes there, with a way back. The line is drawn
+  while an element at either end is hovered or selected, or always, with "Show long lines". It stays in the model, so nothing changes for CodeUp!. An Event Model does the same for
+  an arrow past the next Thread.
+- **Still open:** whether a simple Saga / Process can be generated, the first question above. `SAGA-DESIGN.md` is the draft for it.
 
 ## 15. Published Language sync reads the Fields table
 
@@ -1293,8 +1368,8 @@ Do Event Modeling first, then EventStorming.
 
 ## 32. Two things that the readiness report doesn't say, and empty text in a scenario
 
-Found on 2026-12-31, when `OrderRejected` was joined to `OrderStatusView` in the live Ordering. The first two are gaps of the kind that piece 28 closes. (The number 31 is kept for a Message Listener in
-EventStorming, which Vaughn is thinking about.)
+Found on 2026-12-31, when `OrderRejected` was joined to `OrderStatusView` in the live Ordering. The first two are gaps of the kind that piece 28 closes. (There is no piece 31. It was
+to be a Message Listener in EventStorming, and Vaughn dropped it on 2027-01-01.)
 
 ### A View that an Event can't find
 
