@@ -31,7 +31,7 @@
       "modelId": "model_01MAQQ285B07S3ENM0D7TB58B6",
       "type": "event-modeling",
       "name": "Ordering Event Model",
-      "contentHash": "sha256:2a1d7ff7b803b3bcd7e392984eef6098ef9b8c0ac2e4af90de79125a5f4c3a55"
+      "contentHash": "sha256:999e6376e02b6db8504112f210c1e1b9d547cf740070d5d25ab1168a835c0608"
     },
     {
       "modelId": "pl_01KZWJFQDQ94A60GMZXK84TPCT",
@@ -2300,13 +2300,8 @@
           },
           "holds": "one",
           "traits": [
-            "derived",
             "readOnly"
-          ],
-          "origin": {
-            "kind": "external",
-            "note": "Shipping"
-          }
+          ]
         },
         {
           "id": "fld_shipped_shipmentId",

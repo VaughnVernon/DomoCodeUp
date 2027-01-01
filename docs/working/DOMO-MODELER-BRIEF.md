@@ -3,7 +3,7 @@
 Thirty-one pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**The order of what is left is 14, 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31).
+**The order of what is left is 14, 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31). 14 is being built (2027-01-01).
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -568,7 +568,8 @@ lane with only itself, where its functions can be designed. A plain Policy there
 ### Harborline's 24
 
 Harborline is to show that EventStorming's lanes can express everything that the Event Model's Threads do (Vaughn, 2026-12-31). So its big picture
-says enough to start each Thread, and no more. It is being reworked, so test with a fixture made from this table, and try the live model once Vaughn says that it is ready.
+says enough to start each Thread, and no more. **The live model is ready** (Vaughn, 2027-01-01): Harborline's
+"Order Fulfillment Flow EventStorming", with its Subdomain boxes. Test with a fixture made from this table, then try the live model.
 A name in quotation marks is a Policy.
 
 | Subdomain | Lane | The Thread in the Event Model |
@@ -591,13 +592,14 @@ A name in quotation marks is a Policy.
 | **Billing** | "When every line is held, take payment" → `CapturePayment` → `PaymentCaptured` | Capture Payment |
 | | "When the last back-order is filled, take payment" → `CapturePayment` → `PaymentCaptured` | Capture Payment: Back-Orders Filled |
 | | "When every line is held, take payment" → `CapturePayment` → `PaymentDeclined` | Decline Payment |
-| **Shipping** | `ShipmentDispatched` | Dispatch Shipment |
+| **Shipping** | "When payment is recorded, ship the order" → `ShipOrder` → `ShipmentDispatched` | Dispatch Shipment |
 
 **In the fixture:**
 
 - Place Order is one row in one Ordering box, with arrows only from "Sell only…": to `OrderRejected`, which is lower, and to `ProductPricing`, in a Catalog box above.
 - `ReserveStock` is there once, with an arrow to `StockReserved`, "reserved", and one to `ProductBackOrdered`, which is lower, "not enough stock". One order can have both, and each still has its own lane.
-- `CancelOrder` and its `OrderCanceled` are there once. The Policy is to the left in its row, and the Shopper is lower, with an arrow.
+- `CancelOrder` and its `OrderCanceled` are there once. The Policy is to the left in its row. The Shopper is higher, with an arrow to `CancelOrder`, and is in the same row as the
+  `OrderStatusView` for Captured, to its left. That View has an arrow from `PaymentRecorded`, so position doesn't join the two.
 - `CapturePayment` and `PaymentCaptured` are there twice, in two rows, and `PaymentDeclined` once, between them, with an arrow from each `CapturePayment`.
 
 **Done when,** with that big picture:
