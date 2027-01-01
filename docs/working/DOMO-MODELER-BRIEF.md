@@ -1,12 +1,32 @@
 # Brief for the Domo Modeler session
 
-Twenty-nine pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
+Thirty pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-No order is set for what is left. Pieces 5, 7, 11, 14, and 16 are independent, and can be done at any time. Piece 17 is easier after 14.
+**The order of what is left is 7, 14, 17, 5, 23, and 16** (Vaughn, 2026-12-31). Piece 30 was added after that, and has no place in it yet.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
+
+## Where CodeUp! is: pieces and phases
+
+**Update this section whenever a piece is completed,** along with the list of built pieces above. As of 2026-12-31.
+
+A **piece** is work in Domo Modeler, described below. A **phase** is a stage of CodeUp! as a whole, described under "Phases" in `CODEUP-PLAN.md`. Most pieces belong to Phase 1. **Phase 2 is being finished, and Phase 3 is well along.**
+
+| Phase | Where it stands | Pieces left |
+| --- | --- | --- |
+| **0. The reference, by hand** | Complete | None |
+| **1. Assemble and report** | Every piece that it requires is built. Its whole "Done when" list hasn't been run yet, to close it | None required. 14, 16, and 17 run beside it, and block nothing |
+| **2. The CLI and generation** | Built. Left: a run with a real `dcu_` key, a check of a context with no Domain Model, and packaging | None |
+| **3. Claude writes the behavior** | The skill works: four trial runs, and the last two passed every test. Left: the partial shipments change, whose draft waits for Vaughn's review | None. 23 puts the trial results in the user docs |
+| **Contracts between contexts** | On hold, waiting for Vaughn's 14 decisions | Not written yet. 5, the docs on flat and rich contracts, is independent |
+| **3a. Event sourcing, and no Aggregate** | Not started | None yet |
+| **3b. Timers** | Not started. It comes after Phase 3a | 30 |
+| **4. A second context** | Not started. It needs the contracts work | None yet |
+| **5 to 7. Invariants, release, and what comes after** | Not started | None yet |
+
+Piece 7, Change Type in the other editors, belongs to no phase. It helps everyone who models.
 
 ## 1. Enum, List, and Set (D27, D28): built 2026-12-26, 09:32
 
@@ -305,7 +325,7 @@ yet", each for a Field that is in fact used:
 **Done when** the Fields above have all their sources in Ordering's Event Model, with no completeness error, and those seven
 warnings are gone.
 
-## 11. A Policy's kind and its functions (D48)
+## 11. A Policy's kind and its functions (D48): built 2026-12-31, 17:23
 
 **Kind.** A Policy is a plain one, a **Rule**, or a **Projection,** chosen in its Properties, wherever a Policy can be drawn.
 
@@ -327,6 +347,13 @@ something (`canHaveFunctions` and `mustReturn` in `components/shared/model/eleme
 
 **Done when** a Rule with a function made in the Domain Model reads back the same, a Policy made a Rule in an Event Model or
 EventStorming arrives as one in the Context Map and the Domain Model, and every existing Policy reads as a plain one.
+
+**As built:**
+
+- **Every reader goes through `policyKindOf`** (`components/shared/model/policy-kind.ts`), the assembler included. A Policy that has both tags is a Rule. A Policy that someone had already tagged by hand is that kind.
+- **Only a Rule is offered Show Behaviors,** in the Domain Model, EventStorming, and Event Modeling, since the specification has functions only for a Rule. One that is changed to another kind keeps and shows what it has.
+- **Event → Projection → View counts as Event → View:** for Auto-fill, for "Where does this come from?", for the completeness check, and for the report's `projectedFrom`.
+- When a sync brings a kind to the Domain Model, it takes the place of the one there.
 
 ## 12. The assembler: built 2026-12-27, 23:00
 
@@ -1092,3 +1119,65 @@ name and type are left empty. It is in the shared Fields table (`components/shar
 - Doing it again with the same source lists each one that was added as "Already mapped", and Apply is disabled if there are no others.
 - With a second Command that has the same Fields, each Field has two sources, and none is there twice.
 - Cancel, Escape, and a click outside each leave the table as it was, and the Properties dialog open.
+
+## 30. Timer and End: where a background process starts and stops
+
+Vaughn, 2026-12-31 (D66). Found with the first two Threads of Harborline's Event Model, "27a: Scenario Examples" and "27b: Scenario Examples", where Happening Segment Elapsed happens because time passed. **Nothing in a model can say that today.**
+Its `time` is Derived (Clock), which says where a value comes from, and not what makes the Event happen. So the report says "Nothing leads to HappeningSegmentElapsed. Draw arrows from the Command that causes it", and an arrow from an
+Automation doesn't satisfy it either.
+
+Do Event Modeling first, then EventStorming.
+
+### Timer
+
+**A new kind of Automation, with a clock icon.** In Event Modeling it is one more of `AUTOMATION_KINDS`, with its tag, `Timer`, and its meaning: "Starts a Thread when time passes, such as every 15 minutes, or 24 hours after an Event."
+
+- **A Timer always begins its Thread.** In its own Thread, nothing comes before it.
+- **It says when, in words:** "every 15 minutes", "at the end of each business day", or "24 hours after Order Placed". It is one line in its Properties, and shows on its card. It is text only, and isn't read as a schedule.
+- **With no arrow into it, it repeats. With one, it is a deadline:** the arrow is from an Event in another Thread, and says when its clock starts. "Unless it was paid" isn't said here: the Command that follows is refused, or ignored, by a rule.
+- **It leads to an Event,** named for what happened, such as Payment Timed Out. Timer → Event is a suggested arrow, and so is Event → Timer. Timer → Command isn't, though it can be drawn like any other.
+- **Its Fields are optional.** A deadline passes on what its Event needs, such as `orderId`. So an Event's Fields can be mapped from a Timer's, and a Timer's from an Event's (`MAPPING_SOURCES`). For "Where does this come from?" it is a `decider`.
+- **In EventStorming,** which has no Automations, it is an element of its own, with the same icon, name, and Properties.
+- **It isn't sent to the Context Map.** Other Automations go there as a Process/Saga, and a Timer isn't one. Its Event is sent, as now.
+
+**The readiness report:**
+
+- **A Timer causes an Event,** as a Command does, so `no-command` isn't given for one that a Timer leads to. The rule that an Automation has to issue a Command (`issues-nothing`) isn't for a Timer, and neither is `receives-nothing`.
+- **Needed for a Timer:** when it happens, if that is empty; and an arrow to an Event, if there is none. If it leads straight to a Command, say to put an Event between them.
+- **Better words when nothing leads to an Event:** "Nothing leads to Happening Segment Elapsed. Draw arrows from the Command that causes it, or add a Timer if it happens because time passes." When the Event has a Field with the origin Clock, other than `occurredOn`,
+  offer a Fix too: add a Timer to its Thread, with its arrow. The user then says when. When there is no free cell for it, there is no Fix. It is still a choice, and never done by **Fix all,** since a Clock Field alone doesn't prove it.
+- **CodeUp! can't generate a Timer yet,** so its Threads aren't ready. See "What can't be generated yet", below.
+
+### End
+
+**An element that says "the chain ends here", on purpose.** **Its titlebar is dark slate,** `#475569`, with a white icon and text (Vaughn, 2026-12-31): red would look like an error. A Timer's is lavender, as every Automation's is. **Its icon is a stop sign** (Vaughn, 2026-12-31), an octagon, and not UML's circle around a dot: other models have a circle for a Value Object, and a circle with a dot for an Entity. Use `OctagonMinus`, and not `OctagonX`, which an error message has, nor an error's red. It is for a process that only works in the background, where no View or Screen shows the result.
+
+- **An arrow to it from an Event, or from a View that nothing shows,** says that what it has goes no further. The completeness check then doesn't say "Nothing maps from … yet" for any of its Fields, in the editor and in the report.
+- **It has no Fields.** Data that goes somewhere isn't at an end: that is a View, a contract, or another service. So it isn't in Mapped From, **All from source…**, or the types. It can have a Purpose.
+- **It is never required,** and nothing suggests adding one. Event → View → Screen needs none.
+- **When it is no longer true,** because something maps from the Event, or an arrow leads from it to something else, suggest removing the End. The Fix removes it.
+- **Each one is its own element.** They all have the name "End", so they must not be joined by name, when drawn or when pasted. `joinsByName` leaves out Specifications for the same reason.
+- **Where it goes, in Event Modeling:** any lane but Specifications, since a cell holds one element, and the Actors cell of a Thread often has one already, as in 27b. An Event's and a View's menu has **End the chain here**, which puts it in the nearest free cell of
+  the Thread, with its arrow. When none is free, it offers to add an Actors lane.
+- **It isn't sent to the Context Map,** and the assembler leaves it out of the specification.
+
+### Three fixes
+
+- **A contract is a destination.** When an Event has a contract in the context's Published Language that isn't Deprecated, other contexts can receive it, so the report doesn't say that nothing maps from its Fields. In the editor, do the same if the Published Language is
+  already at hand; otherwise it stays as it is, and can be dismissed.
+- **A missing example from the clock is asked for.** In "A happening happens", Given and When have `time`, Then has none, and nothing says so: `asked` in `example-data.ts` leaves out a clock's Field that has no value. Ask for it. When the scenario has the value already, as here,
+  fill it in when the scenario is opened, and mark it. It is saved only with Save. An Event's own `occurredOn` stays hidden.
+- **What can't be generated yet is said.** CodeUp! can't generate a Processor, a Process Manager, a Saga, or a Timer yet, and the report doesn't mention it, so it would say "ready" and then `domo-codeup generate` would refuse. Make it needed, once for each element: "CodeUp! can't generate a Processor yet,
+  so the Threads with HappeningsHandler have to wait. Nothing is wrong with the model." When a Processor receives only Events, add: "To follow an Event of this context, use a Policy. To receive another context's, use a Message Listener." Keep the kinds in one
+  list, so that each can be taken out when `DomoCodeUp` can generate it. For a Timer, that is Phase 3b in the plan.
+
+`docs/user/` needs it: both editors' chapters, and `24-codeup.md`.
+
+**Done when,** on a copy of Harborline's Event Model:
+
+- With a Timer, "every 15 minutes", leading to Happening Segment Elapsed, the report no longer says that nothing leads to it. Without the Timer, its Fix adds one.
+- With an End after It Happened, nothing says that its Fields go nowhere, and with a View made from it, the report suggests removing the End. Without the End, its contract is enough.
+- Opening "A happening happens" shows `time` in Then, filled in, and a new scenario with no `time` anywhere asks for it in Given.
+- The report says that Happenings Handler is a Processor, which can't be generated yet.
+- Two Ends in one model stay two elements, after a copy and paste and after a reload.
+- Ordering's other 16 Threads are still ready, and a synced Context Map has neither a Timer nor an End.

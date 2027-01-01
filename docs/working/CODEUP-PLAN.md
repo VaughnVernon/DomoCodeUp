@@ -3,7 +3,9 @@
 Generate working, tested code for Bounded Contexts from the models in Domo Modeler, deployable as a modular monolith or
 as microservices.
 
-**Status:** Phase 0 is complete (2026-12-26); Phase 1 is next. Decisions made are under "Decisions"; the rest are open.
+**Status (2026-12-31):** Phase 0 is complete. Every required part of Phase 1 is built, and its "Done when" list is still to be run as a whole. Phase 2 is built, except for a run with a real `dcu_` key, a check of a
+context with no Domain Model, and packaging. Phase 3 is well along: the last two of four trial runs passed every test. Nothing later has started. `DOMO-MODELER-BRIEF.md` has this as a table, with the pieces that are left.
+Decisions made are under "Decisions"; the rest are open.
 
 **Where the work is:** this repository holds the CLI, the generator, the Claude Code skill, the reference code, and all
 CodeUp! documents. The DomoModeler repository holds the assembler, its endpoint, the readiness report, the keys, and the
@@ -82,6 +84,7 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D63** | **Domo Modeler fills in what it can know, and asks only what only the user knows** (Vaughn). Nobody has to remember a detail that isn't critical to delivering the product. **Where a Field's value comes from is one question with set answers,** asked in the editor, and only when nothing leads to the Field. The readiness report has the same question for any that was left. Traits follow from the answer, and from the Fields that it is mapped from. See "Traits and origins". | 2026-12-29 |
 | **D64** | **Example data fills itself in, from one end of a model to the other** (Vaughn). Choosing an element for a scenario fills in its values, changing one changes every value that comes from it, and nobody types JSON. What a rule decides or calculates is never made up, since the generated tests would then expect it. See "Example data". | 2026-12-29 |
 | **D65** | **What a person is comes from where the person is.** The session belongs to the Screen, so a Command mapped from it takes it from the session, and the browser is never asked for it. A Message Listener has no session. | 2026-12-29 |
+| **D66** | **Time can start a Thread, and a Thread can end on purpose** (Vaughn). A **Timer** is a kind of Automation that always begins its Thread and leads to an Event. With no arrow into it, it repeats; with one, from an Event in another Thread, it is a deadline. An **End** says that the chain stops here, for a process that only works in the background; it has no Fields, is never required, and generates nothing. Piece 30 in the brief adds both to Domo Modeler, and Phase 3b generates the Timer. | 2026-12-31 |
 
 ### How it runs
 
@@ -872,7 +875,7 @@ Pieces 4, 9, and 10 of the brief were built for it.
 
 ### Phase 1: assemble and report
 
-**Started 2026-12-26, and not complete.** The pieces are those of `DOMO-MODELER-BRIEF.md`.
+**Started 2026-12-26. Every required part is built (2026-12-31); the "Done when" list, below, is still to be run as a whole.** The pieces are those of `DOMO-MODELER-BRIEF.md`.
 
 | Part | Piece | State |
 | --- | --- | --- |
@@ -881,10 +884,14 @@ Pieces 4, 9, and 10 of the brief were built for it.
 | The CodeUp! artifact, the Product's defaults, each context's own settings, and the badge | 2 | **Built 2026-12-27** |
 | Functions on a Domain Service | 18 | **Built 2026-12-27** |
 | Behaviors in EventStorming and Event Modeling | 20 | **Built 2026-12-27** |
-| Auto-fill | 21 | Not started. After 19. Nothing waits for it |
+| Auto-fill | 21 | **Built 2026-12-29** |
 | The assembler | 12 | **Built 2026-12-27.** It needs migration 0020, for the names of streams |
-| The readiness report and its endpoint | 13 | 13a, the report, is built (2026-12-28). 13b is next, and completes Phase 1 |
-| Published Language sync reads the Fields table | 15 | Not started. Independent |
+| The readiness report and its endpoint | 13 | **Built 2026-12-28** |
+| The CLI's endpoint and its keys | 19 | **Built 2026-12-28** |
+| An Event with no contract, in the report; its Fixes for scenarios and for models that disagree; and its agreement with the generator | 24, 25, 28 | **Built 2026-12-29 to 2026-12-31** |
+| Where a Field comes from, example data that fills itself in, and Mapped From as a shortcut | 26, 27, 29 | **Built 2026-12-30 and 2026-12-31** |
+| A Policy's kind and its functions | 11 | Built 2026-12-31, and being deployed and tested |
+| Published Language sync reads the Fields table | 15 | **Built 2026-12-29** |
 | *Beside it, 1a:* Fields as text | 16 | Not started. Independent |
 | *Beside it, 1b:* the two kinds of swimlane | | **Built 2026-12-25** |
 | *Beside it, 1b:* generating Subdomain swimlanes from the big picture | 14 | Not started. Independent |
@@ -905,9 +912,8 @@ readiness report, all in Domo Modeler. These come first, because the assembler r
 Enum, List, and Set (D27, D28) are described for the Domo Modeler session in `DOMO-MODELER-BRIEF.md`. No CLI and no
 code generation.
 
-Includes one fix that stands alone: **Published Language sync reads the Fields table.** Today it reads only
-declarations written in the Specification Markdown, and `source-elements.ts` drops `fields`. Event Modeling Phase 1
-recorded this as "later".
+Includes one fix that stands alone, built as piece 15: **Published Language sync reads the Fields table.** Before it, sync read only
+declarations written in the Specification Markdown.
 
 Two pieces of modeling work run beside Phases 0 to 3 and do not block them. Each is useful to people who never
 generate code:
@@ -924,7 +930,7 @@ has one right answer is put back by its Fix.
 
 ### Phase 2: the CLI and rule-based generation
 
-**Started 2026-12-26, and not complete.** The generator is built, and measured against `reference/`:
+**Started 2026-12-26, and not complete:** the table has what is left. The generator is built, and measured against `reference/`:
 
 | Part | State |
 | --- | --- |
@@ -936,7 +942,7 @@ has one right answer is put back by its Fix.
 | `dcu_` keys, and the entitlement check | Built in Domo Modeler (piece 19) |
 | Packaging and release | Not started |
 
-**It stops, and says why,** instead of guessing (D29), for: Java and C#, event sourcing, a Command with no Aggregate (Phase 3a), Processors, Process Managers, and Sagas, a
+**It stops, and says why,** instead of guessing (D29), for: Java and C#, event sourcing, a Command with no Aggregate (Phase 3a), Timers (Phase 3b), Processors, Process Managers, and Sagas, a
 scenario that starts from another Aggregate's Event, and a name that generated code already uses, such as `Promise`.
 
 **When it stops, the readiness report was wrong,** since only what the report calls ready is generated (Vaughn, 2026-12-29). So `check` tries to generate too, and both commands say plainly that the report and the
@@ -973,6 +979,7 @@ the last run is mentioned too.
 | **Phase 2** | **The CLI, against their own models:** `check`, `generate`, regenerate after a change, and `verify`. One context at a time, in TypeScript, with stored state. They write the handlers |
 | Phase 3 | The same, with Claude Code writing the handlers from the skill. The first complete experience |
 | Phase 3a | Event sourcing, and models with no Aggregate |
+| Phase 3b | Background processes that time starts |
 | Phase 4 | Several contexts: a monolith, services, or both together |
 
 **Done when** the generated files match the reference's, a second run changes nothing, handlers survive a regeneration, and a
@@ -1022,7 +1029,7 @@ can't be finished without it. The design is a draft, in `PUBLISHER-CONSUMER-CONT
 
 | Step | What it is | State |
 | --- | --- | --- |
-| **1. Decide** | Vaughn answers the design's 14 decisions. Each has a suggestion. The answers become decisions here (D66 and on), and open question 6 is closed | Waiting |
+| **1. Decide** | Vaughn answers the design's 14 decisions. Each has a suggestion. The answers become decisions here, with the next free numbers, and open question 6 is closed | Waiting |
 | **2. Find out** | What is under "Not checked" in the design: which contexts have a Published Language, whether one can be read from another Domain, how one that serves several contexts says which publishes what, which plan has it, and whether Payment Confirmed is Payment Captured | Not started |
 | **3. By hand** | Ordering and Inventory in `reference/`, connected in one process, as in Phase 0. It settles the specification format | Not started |
 | **4. Build** | The rest of the design's section 12: pieces for the DMT brief, the generator, delivery, Queries, and Commands | Not started |
@@ -1039,6 +1046,26 @@ Ordering with its Order event sourced, and Ordering with no Order at all.
 
 **Done when** Ordering's scenarios pass in all four arrangements, the handlers are the same in both settings, and two kinds of stream in
 one context are told apart.
+
+### Phase 3b: Timers
+
+Time starts a Thread (D66). It needs piece 30, for a Timer in the models, and it comes after Phase 3a, since a Timer's Event isn't caused by a Command and may belong to no Aggregate.
+
+| Step | What it is |
+| --- | --- |
+| **1. By hand** | A repeating Timer in `reference/`, as in Phase 0. It settles what the specification format says of a Timer |
+| **2. Repeating** | The generated Timer emits its Event, with its Clock Fields, and what follows the Event is as for any other. `domo-actors` has a scheduler for it |
+| **3. Deadlines** | "24 hours after Order Placed". What is due is stored when the Event that starts it is, so that a restart loses none |
+
+**To settle first:**
+
+- **How "when" becomes a schedule.** The model has it in words, and CodeUp! doesn't guess (D29). The suggestion is a setting in the user's code, with the model's words beside it as a comment, and a clear failure at the start when it isn't set.
+- **Several copies of one service.** Each has its own scheduler, so one of them has to be the one that emits.
+- **What was missed while the service was down:** whether a repeating Timer catches up or waits for the next time. A deadline that has passed is always acted on.
+- **What a Timer's Event belongs to,** when it is about no Aggregate (D58).
+- **How a test makes time pass,** so that none waits for a real clock.
+
+**Done when** a Thread that a Timer starts is generated, and its test passes without waiting; a deadline that came due while the service was stopped is acted on once, after it starts again; and `check` no longer says that a Timer can't be generated.
 
 ### Phase 4: a second context
 
