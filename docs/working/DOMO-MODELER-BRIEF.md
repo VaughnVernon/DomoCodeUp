@@ -1,9 +1,9 @@
 # Brief for the Domo Modeler session
 
 Thirty-two pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
-numbers are given here. **Pieces 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
+numbers are given here. **Pieces 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**The order of what is left is 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31). 17 is being built (2027-01-01). 32 and 33 have no place in it yet. Suggested: 33's first half straight after 17; its second half waits for `DomoCodeUp`.
+**The order of what is left is 5, 23, 16, and 30** (Vaughn, 2026-12-31). 32 and 33 have no place in it yet. Suggested: 33's first half next, now that 17 is built; its second half waits for `DomoCodeUp`.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
@@ -17,7 +17,7 @@ A **piece** is work in Domo Modeler, described below. A **phase** is a stage of 
 | Phase | Where it stands | Pieces left |
 | --- | --- | --- |
 | **0. The reference, by hand** | Complete | None |
-| **1. Assemble and report** | Every piece that it requires is built. Its whole "Done when" list hasn't been run yet, to close it | None required. 16 and 17 run beside it, and block nothing. 32 corrects the report |
+| **1. Assemble and report** | Every piece that it requires is built. Its whole "Done when" list hasn't been run yet, to close it | None required. 16 runs beside it, and blocks nothing. 32 corrects the report |
 | **2. The CLI and generation** | Built. Left: a run with a real `dcu_` key, a check of a context with no Domain Model, and packaging | None |
 | **3. Claude writes the behavior** | The skill works: four trial runs, and the last two passed every test. Left: the partial shipments change, whose draft waits for Vaughn's review | None. 23 puts the trial results in the user docs |
 | **Sagas** | Decided 2027-01-01 (D67 to D71), and not started. They come before the contracts between contexts | 33 |
@@ -795,13 +795,23 @@ Read "Fields as text" in the plan, which has the syntax and the rules.
 
 **Done when** any set of Fields survives table to text to table unchanged, ids and mappings included.
 
-## 17. Scenarios and the completeness check in EventStorming
+## 17. Scenarios and the completeness check in EventStorming: built 2027-01-01, 17:33, and who has the scenarios open, 18:53
 
 A Subdomain swimlane is a Thread, so it has a status, Given/When/Then scenarios, and the completeness check, as "Threads in
 EventStorming" in the plan describes. Generalize Event Modeling's `specifications.ts` and `completeness.ts`; don't copy them.
 Reference points come after this, as pieces of their own.
 
 **Done when** Ordering, modeled again in swimlanes, has the same scenarios as its Event Model, and the check finds the same things.
+
+**As built** (Vaughn confirmed it, 2027-01-01):
+
+- **The swimlane holds them:** `SwimLane.status` and `SwimLane.scenarios`, in `components/shared/model/swimlane.ts`. There is no Specifications element. The swimlane's banner has its status and
+  its scenarios, which open in Event Modeling's own dialog.
+- **Only what is in a Subdomain swimlane is checked,** and the check never suggests an element of the big picture. `threadElementOf` reads an element of either model.
+- **Example data fills itself in,** and Auto-fill knows what the scenarios compare, as in an Event Model.
+- **CodeUp! reads them** for the specification, the completeness check, and its questions. An Entity that is a Thread's only one, with no Aggregate, is read as the Aggregate, with a suggestion to change its type.
+- **Ordering, redrawn in swimlanes, is the test.** It has the same scenarios and findings. What is different is that a Message Listener is drawn as a Saga / Process, which can't be generated yet, so those Threads wait for piece 33.
+- **One person at a time changes a Thread's scenarios.** Anyone else who opens them sees who has them, with the lock badge, and can change them once they are free.
 
 ## 18. Functions on a Domain Service (D54): built 2026-12-27, 15:35
 
