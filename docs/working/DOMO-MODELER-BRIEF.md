@@ -1,16 +1,16 @@
 # Brief for the Domo Modeler session
 
-Thirty-one pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
+Thirty-two pieces of work for CodeUp! in `Domo Modeler`. The decisions are in `CODEUP-PLAN.md`, beside this file; its
 numbers are given here. **Pieces 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, and 29 are built.** Phase 1 has started
 (Vaughn, 2026-12-26). Piece 15 was finished on 2026-12-29, at 15:31, and checked against its "Done when" list. Piece 24 was checked the same way; what it left was piece 28, finished on 2026-12-30. **The CLI can now be tried with a `dcu_` key** (piece 19).
-**The order of what is left is 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31). 17 is being built (2027-01-01).
+**The order of what is left is 17, 5, 23, 16, and 30** (Vaughn, 2026-12-31). 17 is being built (2027-01-01). 32 and 33 have no place in it yet. Suggested: 33's first half straight after 17; its second half waits for `DomoCodeUp`.
 Follow that repository's own `CLAUDE.md` and conventions.
 
 Generating code is not part of this.
 
 ## Where CodeUp! is: pieces and phases
 
-**Update this section whenever a piece is completed,** along with the list of built pieces above. As of 2026-12-31.
+**Update this section whenever a piece is completed,** along with the list of built pieces above. As of 2027-01-01.
 
 A **piece** is work in Domo Modeler, described below. A **phase** is a stage of CodeUp! as a whole, described under "Phases" in `CODEUP-PLAN.md`. Most pieces belong to Phase 1. **Phase 2 is being finished, and Phase 3 is well along.**
 
@@ -20,6 +20,7 @@ A **piece** is work in Domo Modeler, described below. A **phase** is a stage of 
 | **1. Assemble and report** | Every piece that it requires is built. Its whole "Done when" list hasn't been run yet, to close it | None required. 16 and 17 run beside it, and block nothing. 32 corrects the report |
 | **2. The CLI and generation** | Built. Left: a run with a real `dcu_` key, a check of a context with no Domain Model, and packaging | None |
 | **3. Claude writes the behavior** | The skill works: four trial runs, and the last two passed every test. Left: the partial shipments change, whose draft waits for Vaughn's review | None. 23 puts the trial results in the user docs |
+| **Sagas** | Decided 2027-01-01 (D67 to D71), and not started. They come before the contracts between contexts | 33 |
 | **Contracts between contexts** | On hold, waiting for Vaughn's 14 decisions | Not written yet. 5, the docs on flat and rich contracts, is independent |
 | **3a. Event sourcing, and no Aggregate** | Not started | None yet |
 | **3b. Timers** | Not started. It comes after Phase 3a | 30 |
@@ -660,11 +661,14 @@ shown horizontally: a design-level model that tells the whole story, Thread by T
 - **Running it again** puts a new lane in its place in the flow. Those below move down with their elements, and nothing else about them changes. (The first half puts it last.)
 - **The Context Map** is the same until a suggestion is confirmed. Each Saga / Process is then new there, beside the Policy.
 
-**Two questions for the CodeUp! team:**
+**Two questions for the CodeUp! team, answered 2027-01-01:**
 
 1. **Can CodeUp! generate a simple Saga / Process?** It can't generate any Saga yet, so a design like this one would have to wait. One that reacts to one Event and
    issues one Command keeps nothing between steps, and could be generated as a Message Listener is, or as a Policy is when the Event is the context's own. One that waits for several Events would still wait.
+   **Not yet, and it won't be generated as a listener or a Policy.** A process is one Saga with all its rules, `OrderSaga`, and every kind of Saga is generated the same way (D67). Until then the report is right to say that a Saga can't be
+   generated yet, and Event Modeling's Message Listeners still are. The lanes need no change for it. See piece 33.
 2. **Does the plan change?** "No arrow crosses into or out of a Thread," under "Threads" in the plan, and "An arrow that crossed Subdomains becomes a pair of reference points" no longer hold for now.
+   **Yes, and it has.** Arrows can join one Thread to another, and reference points come later, if at all.
 
 **Done when,** with Harborline's big picture:
 
@@ -687,7 +691,7 @@ shown horizontally: a design-level model that tells the whole story, Thread by T
 - **Lines between lanes are badges** (Vaughn). Each end names the other, as in `→ Reserve Stock` and `← Order Placed`, and a click goes there, with a way back. The line is drawn
   while an element at either end is hovered or selected, or always, with "Show long lines". It stays in the model, so nothing changes for CodeUp!. An Event Model does the same for
   an arrow past the next Thread.
-- **Still open:** whether a simple Saga / Process can be generated, the first question above. `SAGA-DESIGN.md` is the draft for it.
+- **Until piece 33's first half is built, don't sync the Context Map after confirming a Saga / Process that has copies in several Subdomains.** It would be in the context of each, and it runs in only one.
 
 ## 15. Published Language sync reads the Fields table
 
@@ -1417,3 +1421,58 @@ The live scenario has `""` already. `samples/ordering.specification.json` has wh
 - With `OrderStatusScreen.reason` Optional, there is one suggestion, which names the Screen. With it required, there is none. `buyerId` brings none in either case.
 - The live "Refuses to cancel without a reason" has `""` for `reason` in the specification, and its generated test passes `''`.
 - The report still agrees with every shared case.
+
+## 33. Saga / Process: one process, one element, in one context
+
+Vaughn, 2027-01-01 (D67 to D71). `SAGA-DESIGN.md`, beside this file, has the whole design; this is Domo Modeler's part. **A process that runs across contexts is one Saga,** with a rule in each Thread: an Event comes in, and a Command goes out. Harborline's
+`OrderSaga` has nine rules, in Ordering, Inventory, Billing, and Shipping. It runs in only one of them.
+
+**It has two halves.** The first needs nothing from `DomoCodeUp`. The second waits until the specification format is settled there by a reference written by hand.
+
+### First half: what a Saga / Process says about itself
+
+For EventStorming's Saga / Process, and Event Modeling's Saga and Process Manager. All of it is the same for every copy, by `logicalId`:
+
+- **Runs in:** one context. Every copy is that context's, whatever its Thread's Subdomain is. Suggest the one whose Aggregate most of its Commands go to: Ordering, for `OrderSaga`.
+- **Its controlling Aggregate, and the Field that holds the progress:** Order, and `status`. Suggest the same Aggregate. Only one can be chosen. It can be left empty, for a process that no Aggregate follows, and it then says: "No Aggregate
+  records this process's progress, so the Saga will keep its own."
+- **Which values end the process:** Dispatched, Canceled, and Rejected. They are picked from the Field's Enum in the linked Domain Model when there is one, its type's own Enum Field included, as `OrderStatus.code` is a `Stage`. Otherwise they are typed.
+- **No value is guessed** (D29). A suggestion is shown, and a person accepts it.
+
+**Each copy also has words of its own,** for its rule: "When an order is placed, reserve stock". They are kept with that copy, and not by `logicalId`. In piece 14's lanes, the Policy's words go there, in place of a line in the shared Purpose.
+
+**The Context Map** gets one Saga / Process, in the context that it runs in. With no **Runs in,** it is as it was. An arrow from `OrderPlaced` in Ordering to `ReserveStock` in Inventory still shows that the two are related.
+
+### Second half: one kind, its rules, and the report
+
+**Don't start this before `DomoCodeUp` has settled the format.** Until then, a Message Listener must stay one, since it is what can be generated.
+
+- **In Event Modeling, Saga / Process takes the place of Message Listener, Process Manager, and Saga.** Those stored in a model still read, with no migration, and keep their names. Separate names stay separate Sagas. Processor stays, and its meaning
+  is only to work through a to-do list (a View).
+- **The Thread is what pairs an Event with its Command.** Today the assembler joins an Automation's copies into one `receives` and one `issues`, so which Event leads to which Command is lost. A Saga keeps its pairs: one rule for each
+  Thread, with the copy's words, the Fields that it uses, and its condition if it has one.
+- **A Saga's Fields are shared by all its rules, and a rule needs only its own.** `paymentId` comes from `PaymentCaptured`, for `RecordPayment`. Neither the completeness check nor the report may ask for it from `StockReserved`.
+- **Auto-fill follows the same rule:** a Field that the Saga gets in one Thread isn't "needed" in another whose Command doesn't take it.
+
+**The readiness report:**
+
+- **Needed:** **Runs in,** when it is empty; the progress Field and the values that end the process, when a controlling Aggregate is named; and a rule with no Event or no Command.
+- **A suggestion:** when two Sagas pass the same process along, as Harborline's nine listeners do, say that they can be one, by giving them one name. It is never needed, since nine with one rule each work too.
+- **Saga, Process Manager, and Message Listener leave the list of what can't be generated** when `DomoCodeUp` can generate a Saga / Process, and not before. Processor and Timer stay on it.
+
+`docs/user/` needs it: both editors' chapters, the Context Map's, and `24-codeup.md`.
+
+**First half done when,** on copies of Harborline's models:
+
+- With nine copies of `OrderSaga` in lanes of four Subdomains, a synced Context Map has one, in Ordering. Changing **Runs in** on any copy moves it, and one undo takes it back.
+- Each of the nine copies keeps its own words, after a reload, and after the Saga is renamed.
+- `status` offers the six values of `Stage`, and the three that are chosen are kept.
+- A model with no Saga / Process, and the specification that Ordering gives, are the same as before.
+
+**Second half done when:**
+
+- Ordering's live Event Model, unchanged, is still ready, and the code generated from it follows the format that `DomoCodeUp` settled.
+- With the nine named `OrderSaga`, the specification has one Saga with nine rules, each with its own Event and Command, and rules 3 and 5 both issue `CapturePayment`.
+- An EventStorming with the same lanes gives the same Saga.
+- Nothing asks for `paymentId` from `StockReserved`.
+- A Saga / Process with no **Runs in** is needed once, and not once for each copy.

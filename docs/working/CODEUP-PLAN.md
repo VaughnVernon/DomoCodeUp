@@ -3,8 +3,8 @@
 Generate working, tested code for Bounded Contexts from the models in Domo Modeler, deployable as a modular monolith or
 as microservices.
 
-**Status (2026-12-31):** Phase 0 is complete. Every required part of Phase 1 is built, and its "Done when" list is still to be run as a whole. Phase 2 is built, except for a run with a real `dcu_` key, a check of a
-context with no Domain Model, and packaging. Phase 3 is well along: the last two of four trial runs passed every test. Nothing later has started. `DOMO-MODELER-BRIEF.md` has this as a table, with the pieces that are left.
+**Status (2027-01-01):** Phase 0 is complete. Every required part of Phase 1 is built, and its "Done when" list is still to be run as a whole. Phase 2 is built, except for a run with a real `dcu_` key, a check of a
+context with no Domain Model, and packaging. Phase 3 is well along: the last two of four trial runs passed every test. Nothing later has started. **Sagas are decided (D67 to D71), and come before the contracts between contexts.** `DOMO-MODELER-BRIEF.md` has this as a table, with the pieces that are left.
 Decisions made are under "Decisions"; the rest are open.
 
 **Where the work is:** this repository holds the CLI, the generator, the Claude Code skill, the reference code, and all
@@ -62,11 +62,11 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D41** | **On a screen's Field, a Mapped From together with a Session origin means that the two must match.** The Order Status Screen's `buyer` comes from the View's `buyer` and from the session, so the View is shown only to its own Buyer; anyone else is told what they would be told if it did not exist. CodeUp! generates that check, on the server. **A Command still takes the person from the session only,** never from a screen, since a browser could send someone else's id. | 2026-12-26 |
 | **D42** | **A Field can have more than one Mapped From,** each from a different element. The View finds the order that each Event is about by that Event's `orderId`, and Cancel Order's Fields come from the screen or from the Payment Declined listener. Without this, CodeUp! would have to guess. | 2026-12-26 |
 | **D43** | **Inventory says when back-ordered lines have stock,** with its Event Back-Order Filled, which names those lines. Ordering records it with Record Back-Order Fill, and emits Back-Order Fill Recorded, which also names any lines still back-ordered. The Order stays Reserved. When none is left, Billing captures the payment, once (D44). **The Order ships whole for now;** shipping the lines in stock first is ADR-0003, still only proposed. A repeat is recognized by the lines themselves (D21). | 2026-12-26 |
-| **D44** | **A Policy between contexts is fulfilled by a Message Listener in the context that acts** (Vaughn). A Policy in a big-picture EventStorming says what must follow an Event; the listener is how that is done, and its Definition names the Policy it fulfills. Inventory's Order Placed Listener issues Reserve Stock. Billing's Reservation Recorded Listener issues Capture Payment, or its Back-Order Fill Recorded Listener does when lines were back-ordered; each does nothing while any line still is. So Ordering announces facts and asks nothing of either, and publishes Reservation Recorded and Back-Order Fill Recorded. Replaces an earlier D44, where Ordering's Policies issued those Commands. | 2026-12-26 |
+| **D44** | **Replaced by D67, 2027-01-01.** The reference, the live models, and the generator still follow it until Sagas are built. **A Policy between contexts is fulfilled by a Message Listener in the context that acts** (Vaughn). A Policy in a big-picture EventStorming says what must follow an Event; the listener is how that is done, and its Definition names the Policy it fulfills. Inventory's Order Placed Listener issues Reserve Stock. Billing's Reservation Recorded Listener issues Capture Payment, or its Back-Order Fill Recorded Listener does when lines were back-ordered; each does nothing while any line still is. So Ordering announces facts and asks nothing of either, and publishes Reservation Recorded and Back-Order Fill Recorded. Replaces an earlier D44, where Ordering's Policies issued those Commands. | 2026-12-26 |
 | **D45** | **Anyone, on any plan, can configure a CodeUp! artifact and see its readiness report.** Only generating code needs Pro and the CodeUp! add-on: the CLI, its keys, and the specification it reads. The server checks the purchase, not only the plan. | 2026-12-26 |
 | **D46** | **The readiness report helps; it never sells and never scares.** It is short, says what is ready first, and fixes what it can with one click. It is the same on every plan, and what a plan lacks is never one of its items. See "The readiness report". | 2026-12-26 |
 | **D47** | **Partial shipments come later, as a test of regeneration.** For now an order ships whole, and Inventory keeps the lines it holds while any other is back-ordered (added to ADR-0001). Once CodeUp! can generate and regenerate Ordering, the change is made in the models, with the user's handlers already written. See "Partial shipments". | 2026-12-26 |
-| **D48** | **What a Policy becomes** (Vaughn). *Between contexts,* a Message Listener where the action is (D44). Within one, its tag says which kind it is. **No tag:** a reaction, from an Event to a Command, with a handler that says whether to act. **Rule:** a business rule, which covers a constraint and a Specification too, since those differ in how the rule is written, not in what is needed. It can declare functions, such as `isSatisfiedBy(order: Order): boolean`, and is then a class of its own beside the Aggregate, with a handler for each; without any, it is a rule that the Command's own handler carries out. **Projection:** how Events become a View's Fields. The View's Mapped Froms already say so, so drawing one is optional, and adds its name and Definition to the generated projection. | 2026-12-26 |
+| **D48** | **What a Policy becomes** (Vaughn). *Between contexts,* a rule of a Saga (D67). Until Sagas are built, a Message Listener where the action is (D44). Within one, its tag says which kind it is. **No tag:** a reaction, from an Event to a Command, with a handler that says whether to act. **Rule:** a business rule, which covers a constraint and a Specification too, since those differ in how the rule is written, not in what is needed. It can declare functions, such as `isSatisfiedBy(order: Order): boolean`, and is then a class of its own beside the Aggregate, with a handler for each; without any, it is a rule that the Command's own handler carries out. **Projection:** how Events become a View's Fields. The View's Mapped Froms already say so, so drawing one is optional, and adds its name and Definition to the generated projection. | 2026-12-26 |
 | **D49** | **Code is generated from a contract's newest version that isn't Deprecated,** a Draft included, since contracts and code are often written together (Vaughn). **A Draft brings a friendly reminder to publish,** and never blocks: in the readiness report, at the end of `generate`, and in the comment on the generated contract. | 2026-12-26 |
 | **D50** | **The specification holds only Threads that are ready,** so the CLI never meets anything unfinished. The others are named, and what was generated for one earlier is kept. | 2026-12-26 |
 | **D51** | **The Domain's ADR Logs and Glossary are written into the codebase** (Vaughn), as Markdown in `docs/adr/` and `docs/glossary/`, so that people and Claude Code know why the code is as it is and what its words mean. The artifact selects them: a linked one is selected to start with, and can be taken out. They are generated files, so a change is made in Domo Modeler. Every decision is there with its status, and only an Accepted one is to be followed. | 2026-12-26 |
@@ -85,6 +85,11 @@ carries implementation. Its section on securing a plaintext MCP path also stands
 | **D64** | **Example data fills itself in, from one end of a model to the other** (Vaughn). Choosing an element for a scenario fills in its values, changing one changes every value that comes from it, and nobody types JSON. What a rule decides or calculates is never made up, since the generated tests would then expect it. See "Example data". | 2026-12-29 |
 | **D65** | **What a person is comes from where the person is.** The session belongs to the Screen, so a Command mapped from it takes it from the session, and the browser is never asked for it. A Message Listener has no session. | 2026-12-29 |
 | **D66** | **Time can start a Thread, and a Thread can end on purpose** (Vaughn). A **Timer** is a kind of Automation that always begins its Thread and leads to an Event. With no arrow into it, it repeats; with one, from an Event in another Thread, it is a deadline. An **End** says that the chain stops here, for a process that only works in the background; it has no Fields, is never required, and generates nothing. Piece 30 in the brief adds both to Domo Modeler, and Phase 3b generates the Timer. | 2026-12-31 |
+| **D67** | **A process that runs across contexts is one Saga** (Vaughn). It is a Saga Participant, an Adapter (a Message Translator), and a Content-Based Router at once: its rules say what each message leads to. `OrderSaga` has all nine of Harborline's. It runs in one context, which is Ordering's by default, since most of its Commands go there. Every context that takes part, that one included, has a `SagaParticipant`, which hides the messaging technology, and **always listens:** that is a rule, and not a setting. Each process has one topic, such as `ordering-process`. A model may still have several Sagas with one rule each. Replaces D44, and what D48 says of a Policy between contexts. See "Sagas". | 2027-01-01 |
+| **D68** | **A process has one controlling state by default, and never more than two** (Vaughn). The default is the Aggregate that records its progress, as Order does in `status`, and the Saga then saves nothing. A message counts as handled only after its Command is sent, so none is lost. Only where no Aggregate records progress, or a rule needs what it doesn't know, does the Saga have a stream of its own, by **Message Sourcing:** every Command, Query, Event, and answer that it receives or issues, appended together for each step. Nothing else is kept for a process: no list, no count, and no record of ticks. | 2027-01-01 |
+| **D69** | **The controlling state says when a process is stuck** (Vaughn), and a repeated signal wakes the Saga to check. What is overdue has its latest Event sent again, so the same rule issues the same Command, with the same `id`. To begin with, one minute and three retries, both in the configuration; then it is reported as stuck. **A participant that ignores a repeat sends its original Event again,** or a lost answer could never be recovered. The domain model still only ignores it (D21). | 2027-01-01 |
+| **D70** | **A participant that refuses a Command sends `CommandRefused`,** with the Command's `id` and the reason (D26), since nobody waits for an answer on a topic. With no rule for it, it is reported to the people who run the system. | 2027-01-01 |
+| **D71** | **One element, Saga / Process, in EventStorming and Event Modeling.** It takes the place of Event Modeling's Message Listener, Process Manager, and Saga. Processor stays, only for working through a to-do list. A Saga / Process says where it runs, its controlling Aggregate, the Field that holds the progress, and which values end it. Piece 33 in the brief adds this. | 2027-01-01 |
 
 ### How it runs
 
@@ -701,7 +706,7 @@ the hash of the specification it came from. It is what makes a rename a rename: 
 **This is a setting in the customer's project, not something modeled.** The same generated context runs either way:
 
 - One module per Bounded Context, and no imports from another context's internals. A generated test enforces it.
-- Contexts communicate only through Published Language contracts.
+- Contexts communicate only through Published Language contracts. **In a process, they do so as Saga Participants on its topic** (D67).
 - A monolith connects them with an in-process bus; services use a broker adapter.
 
 The default is a modular monolith. A context can be moved out later without changing its domain code.
@@ -761,11 +766,11 @@ edited; the seeding script is out of date):
 | Cancel Order for Payment Declined | Cancel Order → Order Canceled, from Billing's Payment Declined, with no buyer (split from the one above, 2026-12-29) | Canceled |
 | View Order Status: Placed, Reserved, Back-Order Filled, Captured, Dispatched, Canceled | The one View, after each of the six Events (D24) | One in each Thread, for its stage. Back-Order Filled has a second, for back-orders filled in turn |
 
-- **Another context's Event arrives through a Message Listener,** which translates it into Ordering's Command. It was a
+- **Another context's Event arrives through a Message Listener,** until Sagas are built (D67). It translates it into Ordering's Command. It was a
   Policy here before; Event Modeling expects a Command to come from a screen or an Automation. The Event is in its own
   context's Thread (D23): Reserve Stock (Inventory), Capture Payment and Decline Payment (Billing), and Dispatch Shipment
   (Shipping). CodeUp! generates nothing for those when it generates Ordering, except what Ordering needs to receive them.
-- **Inventory and Billing act on Ordering's Events** (D44), in the order ADR-0001 gives: Inventory reserves on Order Placed, and
+- **Until Sagas are built, Inventory and Billing act on Ordering's Events** (D44), in the order ADR-0001 gives: Inventory reserves on Order Placed, and
   Billing captures once every line is held. The Policies that say so are in the EventStorming, and each listener names its own.
 - **Names confirmed** (Vaughn, 2026-12-25): Reservation Recorded and Payment Recorded. They say what Ordering knows; Stock
   Reserved and Payment Captured stay the facts of Inventory and Billing. Each sets the stage in D18.
@@ -782,17 +787,14 @@ EventStorming stays big picture: it shows where a team starts.
 
 ### An Orders Interchange Context
 
-An idea to weigh later (Vaughn, 2026-12-26). An Order Saga, in a context of its own, listens for every Event of the process and
-sends each next Command, by message or by API. For now each context listens for itself (D44), which is enough while the process is
-a short chain.
+**Now a later setting** (D67): a Saga runs in the context that it names, or in an Interchange Context. Moving it there changes no participant.
 
-- **For it:** the whole process is in one place, with its timeouts and what undoes a step, such as releasing stock when a payment is
-  declined. Partial shipments (D47) would make that worth more.
-- **Against it:** one more context, with state of its own to store, and one more thing that every step depends on.
+- **For it:** the process isn't inside any one context that takes part. Partial shipments (D47) would make that worth more.
+- **Against it:** one more context, and one more thing that every step depends on. It needs no state of its own while an Aggregate has the process's progress (D68).
 - **Pricing could have been its first use** (Vaughn, 2026-12-27): on Order Placed, the Saga sends Check Pricing to the Catalog, takes
   the answer to Ordering as Confirm Pricing, and Order Confirmed starts the rest, all within a second or two. A Command, unlike a query,
   also lets the Catalog record something, such as for analytics. The first implementation queries instead (D54).
-- **To keep straight:** only Ordering writes order state (ADR-0002). The Saga knows where the process is, not what the order is.
+- **To keep straight:** only Ordering writes order state (ADR-0002). The Saga reads how far the process got from there, and keeps no copy.
 
 ### Partial shipments
 
@@ -948,7 +950,7 @@ has one right answer is put back by its Fix.
 | `dcu_` keys, and the entitlement check | Built in Domo Modeler (piece 19) |
 | Packaging and release | Not started |
 
-**It stops, and says why,** instead of guessing (D29), for: Java and C#, event sourcing, a Command with no Aggregate (Phase 3a), Timers (Phase 3b), Processors, Process Managers, and Sagas, a
+**It stops, and says why,** instead of guessing (D29), for: Java and C#, event sourcing, a Command with no Aggregate (Phase 3a), Timers (Phase 3b), Processors, Process Managers, and Sagas (D67, until they are built), a
 scenario that starts from another Aggregate's Event, and a name that generated code already uses, such as `Promise`.
 
 **When it stops, the readiness report was wrong,** since only what the report calls ready is generated (Vaughn, 2026-12-29). So `check` tries to generate too, and both commands say plainly that the report and the
@@ -1028,10 +1030,29 @@ These last three were made in the Domo models, and regenerating did as it should
 **Then change the business:** add partial shipments to Ordering's models (D47), and regenerate. **Done when** the generated files follow, no
 handler is lost or overwritten, and the ones that need attention are named.
 
+### Sagas, before the contracts between contexts
+
+The design is `SAGA-DESIGN.md`, accepted by Vaughn on 2027-01-01 (D67 to D71). Piece 14 is built, so the first step can start. It comes before the contracts between contexts, and needs part of them: a contract for each of the
+eight Commands that `OrderSaga` issues. Until a context publishes its own, types made from Ordering's models stand in, marked PROVISIONAL.
+
+| Step | What it is | Where | State |
+| --- | --- | --- | --- |
+| **1. By hand** | `OrderSaga` with no state, the channel in one process, the signal, and `OrderingParticipant`, with small stand-ins for Inventory, Billing, and Shipping. It settles the specification format | `reference/` | Not started |
+| **2. Storage** | The reader for `document_sources`, and finding what hasn't changed | `domo-tactical-storage` | Not started |
+| **3. The models** | Saga / Process, with what it runs in and its controlling Aggregate | Piece 33, its first half | Not started |
+| **4. The specification** | The format, the assembler, and the readiness report | Piece 33, its second half, after step 1 | Not started |
+| **5. Generate** | The generator writes what was written by hand. The nine listeners' generated code is replaced | Here | Not started |
+| **6. Harborline** | The nine listeners become `OrderSaga` in the live models | The live models | Not started |
+| **7. Later** | The Kafka protocol and the Interchange Context setting, with Phase 4. A message-sourced Saga, and the journal reader that it needs, when a model first has one | Here, and `domo-tactical-storage` | Not started |
+
+**Ordering's listeners keep working until step 6.** No step before it changes what an unchanged model generates.
+
+**Done when** the design's "Done when" list passes.
+
 ### Contracts between contexts, before Phase 4
 
 How one context uses another's Events, Commands, and Queries, with contracts on both sides. **It is at least 80% of the reason to have a schema registry** (Vaughn, 2026-12-29), and Phase 4
-can't be finished without it. The design is a draft, in `PUBLISHER-CONSUMER-CONTRACTS.md`. Nothing in it is decided or built. **On hold until Vaughn takes it up** (Vaughn, 2026-12-29).
+can't be finished without it. The design is a draft, in `PUBLISHER-CONSUMER-CONTRACTS.md`. Nothing in it is decided or built, and its "Prefer Events" has to change: within a process, a Saga sends Commands (D67). **On hold until Vaughn takes it up** (Vaughn, 2026-12-29).
 
 | Step | What it is | State |
 | --- | --- | --- |
@@ -1158,7 +1179,7 @@ before it ships (`PLAN-POLICIES.md` §9.2).
     - Settled 2026-12-26: scenarios now say that a quantity is at least one, and that a dispatch reported for a canceled
       order is refused.
     - A scenario compares Events only, so it cannot see a change that no Event shows.
-    - Settled by D44: Ordering asks nothing of Inventory or Billing; they act on its Events.
+    - Settled by D44, and then by D67: `OrderSaga` asks Inventory, Billing, and Shipping, and Ordering's domain model knows nothing of them.
     - Settled 2026-12-27 by D22 and D54: what Ordering asks of the Catalog is the Domain Service Order Pricing. **Order Rejected has its
       own Thread,** "Place Order: Rejected", since a cell holds one element. Its three warnings, that nothing maps from its Fields yet, are
       true: no View shows a rejected Order, and the shopper is told in the answer to Place Order.
@@ -1167,7 +1188,9 @@ before it ships (`PLAN-POLICIES.md` §9.2).
 11. **What `domo-tactical` and `domo-actors` need.** Open:
     - `StoredStateEntity`, now in `reference/`;
     - a reader for the Events that the document store saves with the state (`document_sources`), so that none is lost
-      between saving and delivery;
+      between saving and delivery. **Every Saga needs it** (D67), so it goes in `domo-tactical-storage`;
+    - a way to find documents that haven't changed for a while, by `updated_at`, for what is stuck (D69);
+    - a journal reader that saves its position only after sending, and doesn't pass a transaction still open, for message-sourced Sagas (D68);
     - `domo-actors`: after `stage().close()`, the root supervisor is not created again, so an actor that faults later
       stays suspended.
 12. **What identifies a product, and what is `pimId`?** Settled 2026-12-26 by D36: `sku`, and `pimId` is gone.
